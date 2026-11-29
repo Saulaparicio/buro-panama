@@ -163,7 +163,7 @@ const MemberLayout: React.FC<{ children: React.ReactNode, role: UserRole, onRole
       </main>
 
       {/* Floating Architecture Nav */}
-      <div className="fixed bottom-12 left-1/2 -translate-x-1/2 z-[100] px-4 py-3 bg-[#11171D] rounded-xl shadow-2xl flex items-center gap-1 group transition-all duration-700">
+      <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] px-2 py-1.5 bg-[#11171D]/95 backdrop-blur-xl rounded-2xl border border-white/10 shadow-2xl flex items-center gap-1 transition-all duration-300">
         {[
           { path: '/', label: t('home'), icon: 'grid_view' },
           { path: '/reservations', label: t('reservations'), icon: 'desk' },
@@ -175,11 +175,11 @@ const MemberLayout: React.FC<{ children: React.ReactNode, role: UserRole, onRole
             key={item.path} 
             to={item.path}
             onMouseEnter={() => prefetchRoute(item.path)}
-            className={`flex items-center justify-center gap-3 px-6 py-4 min-w-[64px] rounded-lg transition-all duration-500 overflow-hidden ${isActive(item.path) ? 'bg-[var(--primary-container)] text-black' : 'text-white/40 hover:text-white hover:bg-white/5'}`}
+            className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl transition-all duration-300 overflow-hidden ${isActive(item.path) ? 'bg-[#FDE910] text-[#11171D] font-bold shadow-sm' : 'text-stone-300 hover:text-white hover:bg-white/10'}`}
           >
-            <Icon name={item.icon} className="!text-xl" />
+            <Icon name={item.icon} className="!text-lg" />
             {isActive(item.path) && (
-              <span className="label-md font-bold whitespace-nowrap animate-slide-in">{item.label}</span>
+              <span className="text-xs font-black tracking-wider whitespace-nowrap animate-slide-in">{item.label}</span>
             )}
           </Link>
         ))}
