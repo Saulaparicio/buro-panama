@@ -23,6 +23,28 @@ interface ReservationsProps {
   role: UserRole;
 }
 
+const getReservationDate = (res: any): Date | null => {
+  const raw = res?.start_time || res?.date;
+  if (!raw) return null;
+  try {
+    const parsed = typeof raw === 'string' ? parseISO(raw) : new Date(raw);
+    return isNaN(parsed.getTime()) ? null : parsed;
+  } catch {
+    return null;
+  }
+};
+
+const formatReservationTime = (start?: string, end?: string) => {
+  if (!start) return 'Horario por confirmar';
+  try {
+    const s = start.includes('T') ? format(parseISO(start), 'hh:mm a') : start;
+    const e = end ? (end.includes('T') ? format(parseISO(end), 'hh:mm a') : end) : '';
+    return e ? `${s} — ${e}` : s;
+  } catch {
+    return `${start}${end ? ' — ' + end : ''}`;
+  }
+};
+
 const Reservations: React.FC<ReservationsProps> = ({ role }) => {
   const navigate = useNavigate();
   const { tenant } = useTenant();
@@ -75,16 +97,45 @@ const Reservations: React.FC<ReservationsProps> = ({ role }) => {
 
   const handleMoveReservation = async (id: string, newDate: Date) => {
     try {
-      const dateStr = format(newDate, 'yyyy-MM-dd');
+      const currentRes = reservations.find(r => r.id === id);
+      const prevDate = currentRes ? getReservationDate(currentRes) : null;
       
+      const newStartTime = new Date(newDate);
+      if (prevDate) {
+        newStartTime.setHours(prevDate.getHours(), prevDate.getMinutes(), prevDate.getSeconds(), 0);
+      } else {
+        newStartTime.setHours(9, 0, 0, 0);
+      }
+
+      let newEndTimeIso: string | null = null;
+      if (currentRes?.end_time && prevDate) {
+        try {
+          const prevEndTime = parseISO(currentRes.end_time);
+          if (!isNaN(prevEndTime.getTime())) {
+            const durationMs = prevEndTime.getTime() - prevDate.getTime();
+            const newEndTime = new Date(newStartTime.getTime() + Math.max(durationMs, 30 * 60 * 1000));
+            newEndTimeIso = newEndTime.toISOString();
+          }
+        } catch {
+          // fallback
+        }
+      }
+
+      const newStartIso = newStartTime.toISOString();
+
       // Update local state for immediate feedback
       setReservations(prev => prev.map(res => 
-        res.id === id ? { ...res, date: dateStr } : res
+        res.id === id ? { ...res, start_time: newStartIso, end_time: newEndTimeIso || res.end_time } : res
       ));
+
+      const updatePayload: Record<string, any> = { start_time: newStartIso };
+      if (newEndTimeIso) {
+        updatePayload.end_time = newEndTimeIso;
+      }
 
       const { error } = await supabase
         .from('reservations')
-        .update({ date: dateStr })
+        .update(updatePayload)
         .eq('id', id)
         .eq('tenant_id', tenant?.id);
 
@@ -121,7 +172,10 @@ const Reservations: React.FC<ReservationsProps> = ({ role }) => {
   });
 
   const getDayReservations = (date: Date) => {
-    return filteredReservations.filter(res => isSameDay(parseISO(res.date), date));
+    return filteredReservations.filter(res => {
+      const resDate = getReservationDate(res);
+      return resDate ? isSameDay(resDate, date) : false;
+    });
   };
 
   const renderCalendar = () => {
@@ -130,9 +184,9 @@ const Reservations: React.FC<ReservationsProps> = ({ role }) => {
     const days = eachDayOfInterval({ start, end });
 
     return (
-      <div className="grid grid-cols-7 gap-px bg-[var(--outline-variant)]/20 rounded-xl overflow-hidden border border-[var(--outline-variant)]/20 animate-fade shadow-2xl">
+      <div className="grid grid-cols-7 gap-px bg-stone-200 rounded-2xl overflow-hidden border border-stone-200 shadow-sm animate-fade">
         {['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'].map(d => (
-          <div key={d} className="bg-[var(--surface-container-low)] p-6 text-center label-md text-[10px] opacity-40 font-black tracking-[0.2em]">{d}</div>
+          <div key={d} className="bg-stone-50 p-4 text-center text-[10px] text-stone-500 font-black tracking-[0.2em]">{d}</div>
         ))}
         {days.map((day, idx) => {
           const dayRes = getDayReservations(day);
@@ -150,32 +204,40 @@ const Reservations: React.FC<ReservationsProps> = ({ role }) => {
                 const resId = e.dataTransfer.getData('resId');
                 if (resId) handleMoveReservation(resId, day);
               }}
-              className={`min-h-[160px] p-6 transition-all duration-700 cursor-pointer group hover:z-10 relative ${
-                isSelected ? 'bg-[var(--primary)]' : isCurrentMonth ? 'bg-[var(--surface)] hover:bg-[var(--on-primary-fixed)]' : 'bg-[var(--surface-container-low)] opacity-30 grayscale'
+              className={`min-h-[140px] p-4 transition-all duration-300 cursor-pointer group relative ${
+                isSelected 
+                  ? 'bg-[#11171D] text-white shadow-inner' 
+                  : isCurrentMonth 
+                    ? 'bg-white hover:bg-stone-50 text-stone-900' 
+                    : 'bg-stone-50/60 opacity-40 text-stone-400'
               }`}
             >
-              <div className="flex justify-between items-start mb-4">
-                <span className={`label-md text-xs font-black tracking-widest transition-colors duration-700 ${
-                  isSelected ? 'text-[var(--on-primary-fixed)]' : isTodayDay ? 'text-[var(--primary)]' : 'text-[var(--on-primary-fixed)] group-hover:text-white'
+              <div className="flex justify-between items-start mb-3">
+                <span className={`text-xs font-black tracking-widest ${
+                  isSelected ? 'text-white' : isTodayDay ? 'text-[#11171D] font-black underline decoration-2 underline-offset-4' : 'text-stone-700'
                 }`}>{format(day, 'd')}</span>
-                  <div className="size-2 rounded-lg bg-[var(--primary)] group-hover:bg-white animate-pulse"></div>
+                {dayRes.length > 0 && (
+                  <div className={`size-2 rounded-full ${isSelected ? 'bg-[#FDE910]' : 'bg-[#11171D]'}`}></div>
+                )}
               </div>
               
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 {dayRes.slice(0, 2).map(res => (
                   <div 
                     key={res.id} 
                     draggable
                     onDragStart={(e) => e.dataTransfer.setData('resId', res.id)}
-                    className={`text-[9px] p-2 rounded-lg truncate font-bold uppercase tracking-widest cursor-move active:opacity-50 ${
-                      isSelected ? 'bg-[var(--on-primary-fixed)]/10 text-[var(--on-primary-fixed)]' : 'bg-[var(--on-primary-fixed)]/5 text-[var(--on-primary-fixed)] group-hover:bg-white/10 group-hover:text-white'
+                    className={`text-[9px] p-2 rounded-lg truncate font-bold uppercase tracking-wider cursor-move active:opacity-50 transition-colors ${
+                      isSelected 
+                        ? 'bg-white/10 text-stone-100 hover:bg-white/20' 
+                        : 'bg-stone-100 text-stone-800 hover:bg-stone-200'
                     }`}
                   >
                     {res.space?.name || 'ESPACIO'}
                   </div>
                 ))}
                 {dayRes.length > 2 && (
-                  <p className={`text-[8px] font-black uppercase text-center mt-2 ${isSelected ? 'text-[var(--on-primary-fixed)]/40' : 'text-[var(--on-primary-fixed)]/30 group-hover:text-white/30'}`}>
+                  <p className={`text-[8px] font-black uppercase text-center mt-1.5 ${isSelected ? 'text-stone-300' : 'text-stone-500'}`}>
                     +{dayRes.length - 2} ADICIONALES
                   </p>
                 )}
@@ -189,85 +251,85 @@ const Reservations: React.FC<ReservationsProps> = ({ role }) => {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'confirmed': return 'text-green-500 bg-green-500/5';
-      case 'pending': return 'text-[var(--primary)] bg-[var(--primary)]/5';
-      case 'cancelled': return 'text-red-500 bg-red-500/5';
-      default: return 'text-stone-400 bg-stone-400/5';
+      case 'confirmed': return 'text-emerald-700 bg-emerald-50 border border-emerald-200';
+      case 'pending': return 'text-amber-800 bg-amber-50 border border-amber-200';
+      case 'cancelled': return 'text-rose-700 bg-rose-50 border border-rose-200';
+      default: return 'text-stone-600 bg-stone-100 border border-stone-200';
     }
   };
 
   return (
-    <div className="space-y-12 animate-fade pb-20">
+    <div className="space-y-8 animate-fade pb-20">
       {/* Minimalist Header */}
-      <header className="flex flex-col md:flex-row md:items-center justify-between gap-8 pb-10 border-b border-[var(--outline-variant)]/10">
+      <header className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-8 border-b border-stone-200">
         <div className="flex flex-col">
-            <div className="flex items-center gap-5 mb-4">
-                <div className="size-12 bg-[#6b6d00] text-white rounded-xl flex items-center justify-center shadow-md">
+            <div className="flex items-center gap-4 mb-2">
+                <div className="size-11 bg-[#11171D] text-[#FDE910] rounded-xl flex items-center justify-center shadow-md">
                     <Icon name="calendar_month" className="!text-2xl" />
                 </div>
-                <h1 className="text-xl md:text-2xl font-black tracking-tight uppercase leading-none">Reservas & Agenda</h1>
+                <h1 className="text-xl md:text-2xl font-black tracking-tight text-[#11171D] uppercase leading-none">Reservas & Agenda</h1>
             </div>
-            <p className="text-sm font-medium opacity-60 font-jakarta leading-relaxed max-w-2xl">
+            <p className="text-sm font-medium text-stone-500 leading-relaxed max-w-2xl font-jakarta">
                 Gestión logística de espacios, salas de juntas y bureau management en tiempo real.
             </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto">
+        <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
             <button 
                 onClick={() => navigate('/home')}
-                className="w-full md:w-auto px-8 py-3.5 bg-[var(--on-primary-fixed)] text-[var(--primary)] rounded-xl text-[10px] font-black uppercase tracking-[0.2em] shadow-xl hover:scale-105 transition-all duration-500 flex items-center justify-center gap-2"
+                className="w-full md:w-auto px-6 py-3 bg-[#11171D] text-white hover:bg-black rounded-xl text-xs font-bold tracking-wider shadow-md hover:scale-[1.02] transition-all flex items-center justify-center gap-2"
             >
-                <Icon name="add" className="!text-sm" />
+                <Icon name="add" className="!text-base" />
                 Nueva Reserva
             </button>
             
-            <div className="flex bg-[var(--surface-container-low)] p-1.5 rounded-xl border border-[var(--outline-variant)]/10 shadow-sm">
+            <div className="flex bg-stone-100 p-1 rounded-xl border border-stone-200 shadow-sm">
                 <button 
                     onClick={() => setView('calendar')}
-                    className={`px-6 py-2 rounded-lg transition-all duration-500 flex items-center justify-center ${view === 'calendar' ? 'bg-white text-[var(--on-primary-fixed)] shadow-md' : 'text-[var(--on-primary-fixed)]/30 hover:text-[var(--on-primary-fixed)]'}`}
+                    className={`px-5 py-2 rounded-lg transition-all flex items-center justify-center ${view === 'calendar' ? 'bg-white text-stone-900 shadow-sm font-bold' : 'text-stone-400 hover:text-stone-700'}`}
                 >
-                    <Icon name="calendar_view_month" className="!text-xl" />
+                    <Icon name="calendar_view_month" className="!text-lg" />
                 </button>
                 <button 
                     onClick={() => setView('list')}
-                    className={`px-6 py-2 rounded-lg transition-all duration-500 flex items-center justify-center ${view === 'list' ? 'bg-white text-[var(--on-primary-fixed)] shadow-md' : 'text-[var(--on-primary-fixed)]/30 hover:text-[var(--on-primary-fixed)]'}`}
+                    className={`px-5 py-2 rounded-lg transition-all flex items-center justify-center ${view === 'list' ? 'bg-white text-stone-900 shadow-sm font-bold' : 'text-stone-400 hover:text-stone-700'}`}
                 >
-                    <Icon name="view_list" className="!text-xl" />
+                    <Icon name="view_list" className="!text-lg" />
                 </button>
             </div>
         </div>
       </header>
 
-      <div className="space-y-12">
+      <div className="space-y-8">
         {/* Controls - Date Switcher & Filters */}
-        <div className="flex flex-col md:flex-row justify-between items-center gap-12">
-          <div className="flex items-center gap-10">
+        <div className="flex flex-col md:flex-row justify-between items-center gap-6">
+          <div className="flex items-center gap-4">
              <button 
                 onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}
-                className="size-12 rounded-xl border border-[var(--outline-variant)]/30 flex items-center justify-center hover:bg-[var(--on-primary-fixed)] hover:text-white transition-all duration-500"
+                className="size-10 rounded-xl border border-stone-200 bg-white text-stone-700 flex items-center justify-center hover:bg-stone-100 transition-all shadow-sm"
               >
                 <Icon name="chevron_left" className="!text-xl" />
               </button>
-              <h2 className="text-lg sm:text-xl font-bold uppercase tracking-tight text-[var(--on-primary-fixed)] min-w-[180px] text-center">
+              <h2 className="text-base sm:text-lg font-black uppercase tracking-tight text-[#11171D] min-w-[200px] text-center">
                 {format(currentMonth, 'MMMM yyyy', { locale: es })}
               </h2>
               <button 
                 onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
-                className="size-12 rounded-xl border border-[var(--outline-variant)]/30 flex items-center justify-center hover:bg-[var(--on-primary-fixed)] hover:text-white transition-all duration-500"
+                className="size-10 rounded-xl border border-stone-200 bg-white text-stone-700 flex items-center justify-center hover:bg-stone-100 transition-all shadow-sm"
               >
                 <Icon name="chevron_right" className="!text-xl" />
               </button>
           </div>
 
-          <div className="flex gap-4 overflow-x-auto no-scrollbar pb-4 md:pb-0 w-full md:w-auto">
+          <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2 md:pb-0 w-full md:w-auto">
             {['all', 'confirmed', 'pending', 'cancelled'].map(status => (
               <button
                 key={status}
                 onClick={() => setStatusFilter(status)}
-                className={`px-8 py-3 rounded-xl label-md font-black uppercase text-[10px] tracking-widest transition-all duration-500 border whitespace-nowrap ${
+                className={`px-5 py-2.5 rounded-xl font-bold uppercase text-[11px] tracking-wider transition-all border whitespace-nowrap ${
                   statusFilter === status 
-                    ? 'bg-[var(--on-primary-fixed)] text-white border-black' 
-                    : 'bg-white text-[var(--on-primary-fixed)]/40 border-[var(--outline-variant)]/20 hover:border-[var(--on-primary-fixed)]'
+                    ? 'bg-[#11171D] text-white border-[#11171D] shadow-sm' 
+                    : 'bg-white text-stone-600 border-stone-200 hover:border-stone-400'
                 }`}
               >
                 {status === 'all' ? 'Ver Todo' : status === 'confirmed' ? 'Confirmadas' : status === 'pending' ? 'Pendientes' : 'Canceladas'}
@@ -277,92 +339,99 @@ const Reservations: React.FC<ReservationsProps> = ({ role }) => {
         </div>
 
         {/* Main Content Area */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
           {/* Main View Column */}
           <div className="lg:col-span-8">
             {loading ? (
-              <div className="h-[600px] flex items-center justify-center card-workspace">
+              <div className="h-[500px] flex items-center justify-center bg-white rounded-2xl border border-stone-200">
                 <LabeledProgressIndicator labels={['Buscando reservas...']} intervalMs={1500} />
               </div>
             ) : view === 'calendar' ? (
               renderCalendar()
             ) : (
-              <div className="space-y-6">
+              <div className="space-y-4">
                 {filteredReservations.length === 0 ? (
-                  <div className="py-40 text-center space-y-6 opacity-20 card-workspace">
-                    <Icon name="event_busy" className="!text-7xl" />
-                    <p className="label-md tracking-[0.5em] uppercase font-black">Sin registros en este periodo</p>
+                  <div className="py-24 text-center space-y-4 bg-white rounded-2xl border border-stone-200">
+                    <Icon name="event_busy" className="!text-5xl text-stone-300" />
+                    <p className="text-xs tracking-[0.3em] uppercase font-bold text-stone-400">Sin registros en este periodo</p>
                   </div>
                 ) : (
-                  filteredReservations.map(res => (
-                    <div 
-                      key={res.id} 
-                      draggable={res.status !== 'cancelled'}
-                      onDragStart={(e) => e.dataTransfer.setData('resId', res.id)}
-                      className={`card-workspace p-8 md:p-10 flex flex-col md:flex-row md:items-center justify-between gap-8 group hover:shadow-2xl hover:-translate-y-1 transition-all duration-700 ${res.status !== 'cancelled' ? 'cursor-move' : 'opacity-60'}`}
-                    >
-                      <div className="flex items-center gap-8">
-                        <div className="size-16 rounded-xl bg-[var(--surface-container-low)] flex flex-col items-center justify-center border border-[var(--outline-variant)]/10 text-[var(--on-primary-fixed)] group-hover:bg-[var(--on-primary-fixed)] group-hover:text-white transition-all duration-700">
-                          <span className="label-md text-[9px] font-black uppercase tracking-widest">{format(parseISO(res.date), 'MMM', { locale: es })}</span>
-                          <span className="text-2xl font-bold tracking-tighter leading-none">{format(parseISO(res.date), 'dd')}</span>
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-4 mb-2">
-                            <h3 className="title-md font-display uppercase tracking-tighter text-[var(--on-primary-fixed)]">{res.space?.name || 'Estación de Trabajo'}</h3>
-                            <span className={`px-4 py-1 rounded-lg label-md text-[8px] font-black uppercase tracking-[0.2em] ${getStatusColor(res.status)}`}>
-                              {res.status}
+                  filteredReservations.map(res => {
+                    const resDate = getReservationDate(res);
+                    return (
+                      <div 
+                        key={res.id} 
+                        draggable={res.status !== 'cancelled'}
+                        onDragStart={(e) => e.dataTransfer.setData('resId', res.id)}
+                        className={`bg-white border border-stone-200/80 rounded-2xl p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-sm hover:shadow-md hover:border-stone-300 transition-all ${res.status !== 'cancelled' ? 'cursor-move' : 'opacity-60'}`}
+                      >
+                        <div className="flex items-center gap-6">
+                          <div className="size-16 rounded-xl bg-stone-100 flex flex-col items-center justify-center border border-stone-200 text-stone-900 group-hover:bg-[#11171D] group-hover:text-white transition-all">
+                            <span className="text-[10px] font-black uppercase tracking-widest text-stone-500">
+                              {resDate ? format(resDate, 'MMM', { locale: es }) : 'N/A'}
+                            </span>
+                            <span className="text-2xl font-bold tracking-tighter leading-none text-stone-900">
+                              {resDate ? format(resDate, 'dd') : '--'}
                             </span>
                           </div>
-                          <p className="label-md text-[10px] opacity-40 uppercase tracking-widest flex items-center gap-2">
-                             <Icon name="schedule" className="!text-base" />
-                             {res.start_time} — {res.end_time}
-                          </p>
+                          <div>
+                            <div className="flex items-center gap-3 mb-1.5">
+                              <h3 className="text-base font-bold text-stone-900">{res.space?.name || 'Estación de Trabajo'}</h3>
+                              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${getStatusColor(res.status)}`}>
+                                {res.status}
+                              </span>
+                            </div>
+                            <p className="text-xs text-stone-500 font-medium flex items-center gap-1.5">
+                               <Icon name="schedule" className="!text-sm text-stone-400" />
+                               {formatReservationTime(res.start_time, res.end_time)}
+                            </p>
+                          </div>
+                        </div>
+                        
+                        <div className="flex items-center gap-4">
+                          {role === 'admin' && (
+                             <div className="text-right hidden sm:block mr-2">
+                                <p className="text-[10px] text-stone-400 uppercase tracking-wider font-bold">Reservado por</p>
+                                <p className="text-xs font-bold text-stone-900">{res.profile?.name || 'Miembro'}</p>
+                             </div>
+                          )}
+                          {res.status !== 'cancelled' && (
+                            <button 
+                              onClick={() => handleCancelReservation(res.id)}
+                              className="size-10 rounded-xl border border-red-200 text-red-500 flex items-center justify-center hover:bg-red-500 hover:text-white transition-all"
+                              title="Anular Reserva"
+                            >
+                              <Icon name="close" className="!text-lg" />
+                            </button>
+                          )}
                         </div>
                       </div>
-                      
-                      <div className="flex items-center gap-6">
-                        {role === 'admin' && (
-                           <div className="text-right hidden sm:block mr-4">
-                              <p className="label-md text-[9px] opacity-30 uppercase tracking-widest font-black">Reservado por</p>
-                              <p className="label-md text-[11px] font-bold text-[var(--on-primary-fixed)] uppercase">{res.profile?.name || 'Miembro'}</p>
-                           </div>
-                        )}
-                        {res.status !== 'cancelled' && (
-                          <button 
-                            onClick={() => handleCancelReservation(res.id)}
-                            className="size-14 rounded-xl border border-red-200 text-red-500 flex items-center justify-center hover:bg-red-500 hover:text-white transition-all duration-500"
-                            title="Anular Reserva"
-                          >
-                            <Icon name="close" className="!text-xl" />
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  ))
+                    );
+                  })
                 )}
               </div>
             )}
           </div>
 
           {/* Sidebar Area - Daily Focus */}
-          <div className="lg:col-span-4 space-y-12">
-            <div className="card-workspace p-10 space-y-10">
+          <div className="lg:col-span-4 space-y-6">
+            <div className="bg-white border border-stone-200/80 rounded-2xl p-8 space-y-6 shadow-sm">
               <div className="flex items-center gap-4">
-                <span className="label-md opacity-30 text-[9px] uppercase tracking-widest">Enfoque Diario</span>
-                <div className="h-px flex-1 bg-[var(--on-primary-fixed)]/10"></div>
+                <span className="text-[10px] text-stone-400 font-bold uppercase tracking-wider">Enfoque Diario</span>
+                <div className="h-px flex-1 bg-stone-100"></div>
               </div>
               
-              <div className="space-y-4">
-                <p className="label-md text-[10px] opacity-40 uppercase tracking-widest font-black">Cronograma para</p>
-                <h3 className="text-xl font-bold uppercase tracking-tight text-[var(--on-primary-fixed)]">
+              <div className="space-y-1">
+                <p className="text-xs text-stone-400 font-bold uppercase tracking-wider">Cronograma para</p>
+                <h3 className="text-lg font-black uppercase tracking-tight text-[#11171D]">
                   {format(selectedDate, "eeee dd 'de' MMMM", { locale: es })}
                 </h3>
               </div>
 
-              <div className="space-y-6 pt-10 border-t border-[var(--outline-variant)]/10">
+              <div className="space-y-4 pt-4 border-t border-stone-100">
                 {getDayReservations(selectedDate).length === 0 ? (
-                  <div className="py-12 text-center opacity-30 label-md text-[10px] lowercase tracking-widest">
-                    no hay eventos programados para esta fecha
+                  <div className="py-8 text-center text-stone-400 text-xs font-medium">
+                    No hay eventos programados para esta fecha
                   </div>
                 ) : (
                   getDayReservations(selectedDate).map(res => (
@@ -370,10 +439,12 @@ const Reservations: React.FC<ReservationsProps> = ({ role }) => {
                       key={res.id} 
                       draggable={res.status !== 'cancelled'}
                       onDragStart={(e) => e.dataTransfer.setData('resId', res.id)}
-                      className={`relative pl-8 before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:bg-[var(--primary)] before:rounded-lg ${res.status !== 'cancelled' ? 'cursor-move' : 'opacity-50'}`}
+                      className={`relative pl-4 border-l-2 border-[#11171D] ${res.status !== 'cancelled' ? 'cursor-move' : 'opacity-50'}`}
                     >
-                       <p className="label-md text-[11px] font-black uppercase text-[var(--on-primary-fixed)]">{res.start_time} — {res.end_time}</p>
-                       <p className="label-md text-[10px] opacity-40 uppercase mt-1 tracking-widest">{res.space?.name || 'Area Común'}</p>
+                       <p className="text-xs font-bold text-stone-900">
+                         {formatReservationTime(res.start_time, res.end_time)}
+                       </p>
+                       <p className="text-[11px] text-stone-500 uppercase mt-0.5 tracking-wider">{res.space?.name || 'Área Común'}</p>
                     </div>
                   ))
                 )}
@@ -381,26 +452,26 @@ const Reservations: React.FC<ReservationsProps> = ({ role }) => {
 
               <button 
                 onClick={() => navigate('/home')}
-                className="w-full py-4 bg-[var(--on-primary-fixed)] text-[var(--primary)] rounded-xl label-md font-black uppercase tracking-[0.2em] transition-all duration-700 hover:scale-[1.02] shadow-lg"
+                className="w-full py-3.5 bg-[#11171D] text-white hover:bg-black rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-md"
               >
                 Gestionar Bloque
               </button>
             </div>
 
             {/* Room Availability Legend */}
-            <div className="p-8 bg-[var(--surface-container-low)] rounded-xl border border-[var(--outline-variant)]/20 space-y-6">
-              <p className="label-md text-[10px] opacity-40 uppercase tracking-widest font-black">Protocolos de Espacio</p>
-              <div className="space-y-6">
+            <div className="p-6 bg-white rounded-2xl border border-stone-200/80 space-y-4 shadow-sm">
+              <p className="text-xs text-stone-400 font-bold uppercase tracking-wider">Protocolos de Espacio</p>
+              <div className="space-y-3">
                 {[
-                  { label: 'Confirmed', desc: 'Acceso validado y garantizado', color: 'bg-green-500' },
-                  { label: 'Pending', desc: 'En cola de sincronización', color: 'bg-[var(--primary)]' },
-                  { label: 'Cancelled', desc: 'Espacio liberado para re-uso', color: 'bg-red-500' }
+                  { label: 'Confirmed', desc: 'Acceso validado y garantizado', color: 'bg-emerald-500' },
+                  { label: 'Pending', desc: 'En cola de sincronización', color: 'bg-[#FDE910]' },
+                  { label: 'Cancelled', desc: 'Espacio liberado para re-uso', color: 'bg-rose-500' }
                 ].map(item => (
-                  <div key={item.label} className="flex gap-4">
-                    <div className={`size-3 rounded-lg mt-1.5 shrink-0 ${item.color}`}></div>
+                  <div key={item.label} className="flex gap-3 items-center">
+                    <div className={`size-2.5 rounded-full shrink-0 ${item.color}`}></div>
                     <div>
-                      <p className="label-md text-[11px] font-black uppercase text-[var(--on-primary-fixed)]">{item.label}</p>
-                      <p className="label-md text-[9px] opacity-40 lowercase mt-0.5">{item.desc}</p>
+                      <p className="text-xs font-bold text-stone-900 uppercase">{item.label}</p>
+                      <p className="text-[10px] text-stone-500">{item.desc}</p>
                     </div>
                   </div>
                 ))}
