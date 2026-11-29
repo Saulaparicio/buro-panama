@@ -864,24 +864,37 @@ const ManageReservations: React.FC = () => {
             })()}
 
             <style>{`
-                .fc { font-family: 'Cairo', sans-serif; --fc-border-color: rgba(0,0,0,0.05); }
-                .fc .fc-toolbar-title { font-size: 1.2rem; font-weight: 900; text-transform: uppercase; color: var(--secondary); }
-                .fc .fc-button { background: var(--surface) !important; border: 1px solid var(--outline-variant) !important; color: var(--on-surface) !important; font-size: 9px !important; font-weight: 900 !important; border-radius: 8px !important; }
-                .fc .fc-button-active { background: var(--secondary) !important; color: white !important; }
+                .fc { font-family: 'Manrope', 'Plus Jakarta Sans', sans-serif !important; --fc-border-color: #E2E8F0 !important; }
+                .fc .fc-toolbar-title { font-size: 1.25rem !important; font-weight: 900 !important; text-transform: uppercase !important; letter-spacing: -0.02em !important; color: #11171D !important; font-family: 'Manrope', sans-serif !important; }
+                .fc .fc-button { background: #FFFFFF !important; border: 1px solid #E2E8F0 !important; color: #11171D !important; font-size: 11px !important; font-weight: 800 !important; border-radius: 12px !important; padding: 8px 16px !important; text-transform: uppercase !important; letter-spacing: 0.1em !important; box-shadow: 0 1px 3px rgba(0,0,0,0.04) !important; transition: all 0.2s ease !important; }
+                .fc .fc-button:hover { background: #F8F8F7 !important; border-color: #CBD5E1 !important; color: #11171D !important; }
+                .fc .fc-button-active, .fc .fc-button-primary:not(:disabled).fc-button-active { background: #11171D !important; color: #FDE910 !important; border-color: #11171D !important; font-weight: 900 !important; box-shadow: 0 4px 12px rgba(17, 23, 29, 0.2) !important; }
                 
+                /* Column Headers (Sun, Mon, Tue...) - 100% High Contrast */
+                .fc .fc-col-header-cell { padding: 12px 0 !important; background-color: #F8F8F7 !important; border-bottom: 2px solid #E2E8F0 !important; }
+                .fc .fc-col-header-cell-cushion, .fc a.fc-col-header-cell-cushion { font-size: 11px !important; font-weight: 800 !important; text-transform: uppercase !important; letter-spacing: 0.15em !important; color: #11171D !important; text-decoration: none !important; }
+                
+                /* Day numbers in Month/Day grids */
+                .fc .fc-daygrid-day-number, .fc a.fc-daygrid-day-number { font-size: 13px !important; font-weight: 800 !important; color: #11171D !important; text-decoration: none !important; padding: 8px 10px !important; }
+                .fc .fc-day-other .fc-daygrid-day-number, .fc .fc-day-other a.fc-daygrid-day-number { color: #94A3B8 !important; opacity: 0.6 !important; }
+                .fc .fc-day-today { background-color: rgba(253, 233, 16, 0.08) !important; }
+                .fc .fc-day-today .fc-daygrid-day-number, .fc .fc-day-today a.fc-daygrid-day-number { background-color: #11171D !important; color: #FDE910 !important; border-radius: 8px !important; padding: 2px 8px !important; margin: 4px !important; display: inline-block !important; }
+
+                /* Time slot labels */
+                .fc .fc-timegrid-slot-label-cushion, .fc .fc-timegrid-axis-cbox { font-size: 11px !important; font-weight: 700 !important; color: #11171D !important; font-family: 'JetBrains Mono', monospace !important; }
+                .fc-timegrid-slot { height: 50px !important; border-bottom: 1px solid #F1F1F0 !important; }
+                .fc-theme-custom .fc-scrollgrid { border-radius: 24px !important; overflow: hidden !important; border: 1px solid #E2E8F0 !important; background: #FFFFFF !important; box-shadow: 0 4px 16px rgba(0,0,0,0.03) !important; }
+
                 /* FIX PARA DRAG & DROP OFFSET: Eliminar transiciones durante el arrastre */
                 .fc-event { 
                     border: none !important; 
                     border-radius: 12px !important; 
                     box-shadow: 0 4px 12px rgba(0,0,0,0.1) !important; 
                     cursor: move !important;
-                    transition: none !important; /* Deshabilitado para evitar desfase del puntero */
+                    transition: none !important;
                 }
                 .fc-event:hover { transform: scale(1.02); z-index: 50 !important; transition: transform 0.2s ease !important; }
                 .fc-event-dragging { transform: none !important; opacity: 0.8 !important; }
-
-                .fc-timegrid-slot { height: 50px !important; border-bottom: 1px solid rgba(0,0,0,0.02) !important; }
-                .fc-theme-custom .fc-scrollgrid { border-radius: 24px !important; overflow: hidden !important; border: 1px solid var(--outline-variant) !important; }
 
                 /* FIX DEFINITIVO PARA DESFASE FANTASMA (OFFSET FIX) */
                 .fc-event-mirror {
