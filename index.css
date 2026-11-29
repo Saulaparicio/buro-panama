@@ -445,62 +445,136 @@ body.fc-unselectable .relative {
 ::-webkit-scrollbar-thumb { background: var(--outline-variant); opacity: 0.2; border-radius: 10px; }
 
 /* Refined Modal & Popups */
+/* Standardized Modal Dialogs (Stitch Design System / Buró Architecture) */
 .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background-color: var(--modal-backdrop);
-    backdrop-filter: blur(8px);
-    z-index: 1000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 1.5rem;
-    animation: fade-in 0.4s var(--ease-premium);
+    position: fixed !important;
+    inset: 0 !important;
+    background: rgba(17, 23, 29, 0.72) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    z-index: 1000 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 1.5rem !important;
+    animation: modalBackdropFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+@keyframes modalBackdropFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes modalContainerSlideUp {
+    from {
+        opacity: 0;
+        transform: scale(0.96) translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
 }
 
 .modal-container {
-    background-color: var(--card);
+    background-color: #FFFFFF !important;
     width: 100%;
-    max-width: 800px;
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-2xl);
-    border: 1px solid var(--outline-variant);
-    position: relative;
-    overflow: hidden;
-    animation: slide-up 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* Hide Native Browser Icons for Date/Time Inputs */
-input[type="date"]::-webkit-inner-spin-button,
-input[type="date"]::-webkit-calendar-picker-indicator,
-input[type="time"]::-webkit-inner-spin-button,
-input[type="time"]::-webkit-calendar-picker-indicator {
-    opacity: 0;
-    -webkit-appearance: none;
-    cursor: pointer;
+    max-width: 840px;
+    border-radius: 28px !important;
+    box-shadow: 0 25px 60px -15px rgba(17, 23, 29, 0.4), 0 0 0 1px rgba(226, 232, 240, 0.9) !important;
+    border: 1px solid #E2E8F0 !important;
+    position: relative !important;
+    overflow: hidden !important;
+    animation: modalContainerSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    font-family: 'Manrope', 'Plus Jakarta Sans', sans-serif !important;
 }
 
 .modal-header {
-    padding: 3rem 3rem 2rem;
-    border-bottom: 1px solid rgba(0,0,0,0.03);
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
+    padding: 2.25rem 2.5rem 1.5rem !important;
+    border-bottom: 1px solid #F1F5F9 !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: flex-start !important;
+    background: #FFFFFF !important;
+}
+
+.modal-header h2,
+.modal-header h3 {
+    font-size: 1.5rem !important;
+    font-weight: 900 !important;
+    text-transform: uppercase !important;
+    letter-spacing: -0.02em !important;
+    color: #11171D !important;
+    line-height: 1.2 !important;
+}
+
+.modal-header p {
+    font-size: 0.75rem !important;
+    font-weight: 700 !important;
+    color: #64748B !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.08em !important;
+    margin-top: 0.35rem !important;
 }
 
 .modal-body {
-    padding: 3rem;
-    max-height: 70vh;
-    overflow-y: auto;
+    padding: 2.25rem 2.5rem !important;
+    max-height: calc(85vh - 160px) !important;
+    overflow-y: auto !important;
+    background: #FFFFFF !important;
 }
 
 .modal-footer {
-    padding: 2rem 3rem 3rem;
-    border-top: 1px solid rgba(0,0,0,0.03);
+    padding: 1.5rem 2.5rem 2rem !important;
+    border-top: 1px solid #F1F5F9 !important;
+    display: flex !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+    gap: 1rem !important;
+    background: #FAFAFA !important;
+}
+
+/* Modal Inputs & Buttons default styling */
+.modal-container input:not([type="checkbox"]):not([type="radio"]),
+.modal-container select,
+.modal-container textarea {
+    border: 1.5px solid #E2E8F0 !important;
+    border-radius: 14px !important;
+    padding: 0.75rem 1rem !important;
+    font-family: 'Manrope', sans-serif !important;
+    color: #11171D !important;
+    background-color: #FFFFFF !important;
+    font-weight: 600 !important;
+    transition: all 0.2s ease !important;
+}
+
+.modal-container input:focus,
+.modal-container select:focus,
+.modal-container textarea:focus {
+    outline: none !important;
+    border-color: #11171D !important;
+    box-shadow: 0 0 0 3px rgba(17, 23, 29, 0.1) !important;
+}
+
+/* Modern close button standard */
+.modal-close-btn {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 9999px;
+    background-color: #F1F5F9;
+    color: #475569;
     display: flex;
-    justify-content: flex-end;
-    gap: 1.5rem;
-    background-color: rgba(255, 255, 255, 0.1);
+    align-items: center;
+    justify-content: center;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.modal-close-btn:hover {
+    background-color: #E2E8F0;
+    color: #11171D;
+    transform: scale(1.05);
 }
 
 /* Standardized Neumorphic Inputs */
