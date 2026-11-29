@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Icon } from '../components/ui/Icon';
 
@@ -12,135 +12,127 @@ const SplashScreen: React.FC = () => {
 
   const handleEnter = () => {
     setIsEntering(true);
-    
     setTimeout(() => {
       navigate(destination);
-    }, 1200); // 1.2 seconds for the animation to play
+    }, 800);
   };
 
+  // Auto enter after 3 seconds if user doesn't click
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      handleEnter();
+    }, 3200);
+
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
-    <div className={`fixed inset-0 z-[200] ${isAdmin ? 'bg-slate-900 text-white' : 'bg-[var(--surface)] text-[var(--on-surface)]'} overflow-hidden selection:bg-[var(--primary-container)] selection:text-[var(--on-primary-container)] transition-opacity duration-1000 ease-in-out`}>
-      {/* Background Layer with Professional Overlay */}
-      <div className="fixed inset-0 z-0 h-full w-full">
-        {/* Main Background Image */}
-        <div 
-          className={`h-full w-full bg-cover bg-center transition-transform duration-[10s] ease-linear hover:scale-105 ${isAdmin ? 'grayscale opacity-70' : ''}`} 
-          style={{ backgroundImage: isAdmin ? "url('https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&q=80&w=1600')" : "url('https://lh3.googleusercontent.com/aida-public/AB6AXuBFWEG_SeSMhWfPvMqLeFBvhJYSO-uatOlEdFRvibp8LtNeUC4rvFOow1K8DADc__yXZZhxlCPox3kP5Sj-Qqyphbv9bYtAEZaxQdAozbiEJT_nOh48uJPx62a-Rc0KS_ZAz3Km1VQuUayveh2JkmfbmNMT36SpiYPVSOz83inGDIqBVv5njeArU4ucccOc0zBDB5YvLRgOW61rd3ip_OZaF-IeZVwfBlTrSXfVTMrUZfMhoO3H-77RqcrRnwYhpOhB3AcNb7AKAb0')" }}
-        ></div>
-        {/* Brand Tint Overlay */}
-        <div className={`absolute inset-0 ${isAdmin ? 'bg-indigo-950/60' : 'bg-[var(--primary)]/20'} backdrop-blur-[2px]`}></div>
-        {/* Gradient for legibility */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/80"></div>
+    <div className="fixed inset-0 z-[200] bg-[#11171D] text-white overflow-hidden selection:bg-[#FDE910] selection:text-[#11171D] flex flex-col justify-between font-sans">
+      {/* Background Layer with Chiaroscuro Texture & Architectural Atmosphere */}
+      <div className="fixed inset-0 z-0 h-full w-full pointer-events-none">
+        <div
+          className="h-full w-full bg-cover bg-center opacity-30 mix-blend-luminosity scale-105 transition-transform duration-[10s] ease-out animate-pulse"
+          style={{
+            backgroundImage:
+              "url('https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&q=80&w=1600')"
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#11171D] via-[#11171D]/80 to-[#11171D]/90" />
+        <div className="absolute top-1/4 right-1/4 size-96 bg-[#FDE910]/5 blur-[120px] rounded-full" />
+        <div className="absolute bottom-1/4 left-1/4 size-72 bg-white/5 blur-[100px] rounded-full" />
       </div>
 
       {/* Main Content Canvas */}
-      <main className="relative z-10 flex flex-col items-center justify-between min-h-screen px-4 md:px-10 py-12">
-        {/* Top Section: Brand Identity */}
-        <div className="w-full flex justify-center animate-fade-in-up" style={{ animationDelay: '0.2s', opacity: 0, animationFillMode: 'forwards' }}>
+      <main className="relative z-10 flex flex-col items-center justify-between min-h-screen px-6 sm:px-12 py-10 sm:py-16 w-full max-w-5xl mx-auto">
+        {/* Top Header Identity */}
+        <div className="w-full flex justify-between items-center animate-fade">
           <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 ${isAdmin ? 'bg-white text-black' : 'bg-[var(--primary-container)] text-[var(--on-primary-container)]'} rounded-lg flex items-center justify-center shadow-lg font-black tracking-tighter text-xl`}>
-              {isAdmin ? 'B' : <Icon name="rocket_launch" style={{ fontVariationSettings: "'FILL' 1" }} />}
+            <div className="size-10 bg-[#FDE910] text-[#11171D] rounded-xl flex items-center justify-center font-black text-lg tracking-tighter shadow-md">
+              B
             </div>
-            <h1 className="font-display text-4xl md:text-5xl font-extrabold text-white tracking-tight">
-              {isAdmin ? 'Buró Panamá' : 'Buró Workspace'}
-            </h1>
+            <div className="flex flex-col">
+              <span className="text-xl font-black uppercase tracking-[-0.03em] leading-none text-white">
+                BURÓ <span className="font-light text-stone-400">PANAMÁ</span>
+              </span>
+              <span className="text-[9px] font-bold tracking-[0.25em] text-stone-400 uppercase mt-0.5">
+                Atelier & Workspace
+              </span>
+            </div>
+          </div>
+
+          <div className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/10 text-xs font-mono text-stone-300">
+            <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span>SESIÓN CIFRADA ACTIVA</span>
           </div>
         </div>
 
-        {/* Center Section: Welcome Messaging */}
-        <div className="flex flex-col items-center text-center max-w-4xl animate-fade-in-up" style={{ animationDelay: '0.5s', opacity: 0, animationFillMode: 'forwards' }}>
-          <p className={`label-md text-xs font-bold ${isAdmin ? 'text-indigo-300' : 'text-[var(--primary-container)]'} uppercase tracking-[0.2em] mb-6 opacity-90`}>
-            {isAdmin ? 'Panel de Control' : 'Gestión de espacios inteligente'}
-          </p>
-          <h2 className="text-4xl md:text-6xl font-display font-bold leading-tight md:leading-[1.1] text-white mb-8">
+        {/* Center Welcome Card / Statement */}
+        <div className="flex flex-col items-center text-center max-w-2xl space-y-6 my-auto animate-fade">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/10">
+            <span className="size-2 rounded-full bg-[#FDE910] animate-ping" />
+            <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[#FDE910]">
+              {isAdmin ? 'Centro de Control • Staff' : 'Portal de Miembros'}
+            </span>
+          </div>
+
+          <h2 className="text-4xl sm:text-6xl font-black uppercase tracking-tight font-display text-white leading-[1.08]">
             {isAdmin ? (
               <>
-                Iniciando Portal <br/>
-                <span className="text-indigo-400">Administrativo</span>
+                Iniciando Panel <br />
+                <span className="text-[#FDE910]">Administrativo</span>
               </>
             ) : (
               <>
-                Tu espacio, tu comunidad,<br/>
-                <span className="text-[#ffbb00]">tu mejor trabajo.</span>
+                Bienvenido a <br />
+                <span className="text-[#FDE910]">Buró Panamá</span>
               </>
             )}
           </h2>
-          
-          <div className="mt-8">
-            {/* Primary CTA */}
-            <button 
+
+          <p className="text-sm sm:text-base text-stone-300 font-light max-w-lg leading-relaxed">
+            {isAdmin
+              ? 'Conectando con la base de datos de socios, reservas de salas, finanzas y gobernanza en tiempo real.'
+              : 'Tu espacio de trabajo, tu comunidad ejecutiva y tus privilegios en el atelier.'}
+          </p>
+
+          {/* Primary CTA Button */}
+          <div className="pt-4">
+            <button
               onClick={handleEnter}
               disabled={isEntering}
-              className={`group relative overflow-hidden ${isAdmin ? 'bg-indigo-600 hover:bg-indigo-500' : 'bg-[var(--primary)] hover:bg-[var(--primary)]'} hover:bg-opacity-90 text-white px-12 py-4 rounded-full font-bold text-lg transition-all duration-300 shadow-xl border-none cursor-pointer ${isEntering ? 'scale-95 opacity-80' : 'hover:scale-105 active:scale-95'}`}
+              className={`group px-8 sm:px-10 py-4 bg-[#FDE910] hover:bg-yellow-300 text-[#11171D] rounded-xl text-xs sm:text-sm font-black uppercase tracking-[0.2em] transition-all shadow-xl flex items-center gap-3 active:scale-95 ${
+                isEntering ? 'opacity-80 scale-95' : 'hover:scale-105'
+              }`}
             >
-              <span className="relative z-10 flex items-center gap-2">
-                {isAdmin ? 'Acceder al Panel' : 'Empezar'}
-                <Icon name="arrow_forward" className="group-hover:translate-x-1 transition-transform" />
-              </span>
-              <div className="absolute inset-0 shimmer opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+              <span>{isAdmin ? 'Acceder al Panel Ahora' : 'Entrar al Atelier'}</span>
+              <Icon name="arrow_forward" className="!text-lg group-hover:translate-x-1 transition-transform" />
             </button>
           </div>
 
-          {/* Subtle Loading/Indicator */}
-          <div className={`mt-12 flex flex-col items-center gap-2 transition-opacity duration-500 ${isEntering ? 'opacity-100' : 'opacity-0'}`}>
-            <div className="w-12 h-[2px] bg-white/20 relative overflow-hidden">
-              <div className={`absolute inset-0 ${isAdmin ? 'bg-indigo-400' : 'bg-[#ffbb00]'} w-1/3 animate-shimmer-fast`}></div>
+          {/* Sleek Progress Indicator */}
+          <div className="pt-6 flex flex-col items-center gap-2.5">
+            <div className="w-48 h-1 bg-white/15 rounded-full overflow-hidden relative">
+              <div
+                className="h-full bg-[#FDE910] rounded-full transition-all duration-300 ease-out"
+                style={{ width: isEntering ? '100%' : '75%' }}
+              />
             </div>
-            <span className="text-xs font-bold text-white/60 uppercase tracking-widest">
-              {isAdmin ? 'Verificando credenciales...' : 'Sincronizando flujo de trabajo...'}
+            <span className="text-[10px] font-mono text-stone-400 uppercase tracking-widest">
+              {isEntering ? 'Abriendo espacio seguro...' : 'Sincronizando privilegios...'}
             </span>
           </div>
         </div>
 
-        {/* Footer Section: Secondary Links & Copyright */}
-        <div className="w-full flex flex-col md:flex-row justify-between items-center gap-4 text-white/50 animate-fade-in-up" style={{ animationDelay: '0.8s', opacity: 0, animationFillMode: 'forwards' }}>
-          <div className="text-sm">
-            © 2026 {isAdmin ? 'Buró Workspace Co.' : 'Buró Workspace'} Todos los derechos reservados.
-          </div>
-          <div className="flex items-center gap-6">
-            <a className="text-sm hover:text-white transition-colors" href="#">Términos</a>
-            <span className="w-1 h-1 rounded-full bg-white/20"></span>
-            <a className="text-sm hover:text-white transition-colors" href="#">Privacidad</a>
-            <span className="w-1 h-1 rounded-full bg-white/20"></span>
-            <a className="text-sm hover:text-white transition-colors flex items-center gap-1" href="#">
-              <Icon name="language" className="text-[16px]" />
-              ES
-            </a>
+        {/* Footer info */}
+        <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500 border-t border-white/10 pt-4 animate-fade">
+          <span>© 2026 Buró Panamá • Atelier & Workspace</span>
+          <div className="flex items-center gap-4 text-[11px] font-mono">
+            <span>CASCO ANTIGUO</span>
+            <span>•</span>
+            <span>COSTA DEL ESTE</span>
           </div>
         </div>
       </main>
-
-      {/* Floating Background Details for Atmosphere */}
-      <div className={`fixed top-1/4 right-1/4 w-96 h-96 ${isAdmin ? 'bg-indigo-600/20' : 'bg-[var(--primary)]/20'} blur-[120px] pointer-events-none rounded-full`}></div>
-      <div className={`fixed bottom-1/4 left-1/4 w-64 h-64 ${isAdmin ? 'bg-slate-400/10' : 'bg-[#ffbb00]/10'} blur-[80px] pointer-events-none rounded-full`}></div>
-
-      <style>{`
-        @keyframes fade-in-up {
-          from { opacity: 0; transform: translateY(15px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fade-in-up {
-          animation-name: fade-in-up;
-          animation-duration: 1.2s;
-          animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        @keyframes shimmer {
-          0% { background-position: -200% 0; }
-          100% { background-position: 200% 0; }
-        }
-        .shimmer {
-          background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-          background-size: 200% 100%;
-          animation: shimmer 2s infinite;
-        }
-        @keyframes shimmer-fast {
-          0% { transform: translateX(-100%); }
-          100% { transform: translateX(300%); }
-        }
-        .animate-shimmer-fast {
-          animation: shimmer-fast 1.5s infinite linear;
-        }
-      `}</style>
     </div>
   );
 };

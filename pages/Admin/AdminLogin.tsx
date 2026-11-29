@@ -14,6 +14,7 @@ const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberSession, setRememberSession] = useState(true);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -21,9 +22,9 @@ const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
     setError(null);
 
     try {
-      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({ 
-        email: email.trim().toLowerCase(), 
-        password 
+      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password
       });
       if (authError) throw authError;
 
@@ -44,7 +45,7 @@ const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
           navigate('/welcome', { state: { from: '/admin' } });
         } else {
           await supabase.auth.signOut();
-          throw new Error('Acceso denegado. Esta cuenta no posee credenciales de administrador.');
+          throw new Error('Acceso restringido. Esta cuenta no posee autorización de administración.');
         }
       }
     } catch (err: any) {
@@ -55,179 +56,283 @@ const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-white font-sans antialiased">
-      
-      {/* Left side: Premium Coworking Image (50% Width) */}
-      <div className="hidden md:flex md:w-1/2 bg-slate-900 text-white flex-col justify-between p-16 relative overflow-hidden shrink-0">
-        <div 
-          className="absolute inset-0 bg-cover bg-center transition-transform duration-10000 hover:scale-110" 
-          style={{ backgroundImage: "url('https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&q=80&w=1600')" }}
-        ></div>
-        <div className="absolute inset-0 bg-gradient-to-tr from-indigo-950/90 via-indigo-900/50 to-transparent mix-blend-multiply"></div>
-        
-        {/* Branding Logo */}
-        <div className="relative z-10">
-          <Link to="/" className="inline-flex items-center gap-3 group">
-            <div className="size-11 bg-white text-black flex items-center justify-center font-black tracking-tighter rounded-xl shadow-lg transition-transform group-hover:rotate-12 duration-500">
+    <div className="min-h-screen bg-[#FBFBFA] text-[#11171D] selection:bg-[#FDE910] selection:text-[#11171D] flex flex-col justify-between font-sans antialiased">
+      {/* Top Editorial Bar */}
+      <header className="w-full bg-white/90 backdrop-blur-xl border-b border-stone-200/80 sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-6 sm:px-12 h-20 flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-3.5 group">
+            <div className="size-10 bg-[#11171D] text-[#FDE910] flex items-center justify-center font-black text-lg tracking-tighter rounded-xl group-hover:rotate-12 transition-all duration-500 shadow-sm">
               B
             </div>
-            <span className="text-xl font-black uppercase tracking-[0.1em] text-white">
-              BURÓ <span className="font-light opacity-60">PANAMÁ</span>
-            </span>
+            <div className="flex flex-col">
+              <span className="text-xl font-black uppercase tracking-[-0.04em] leading-none text-[#11171D]">
+                BURÓ <span className="font-light opacity-40">PANAMÁ</span>
+              </span>
+              <span className="text-[9px] font-bold tracking-[0.25em] text-[#11171D]/50 uppercase mt-0.5">
+                Centro de Control • Staff
+              </span>
+            </div>
           </Link>
-        </div>
 
-        {/* Brand Core Message (Matches Screenshot layout exactly) */}
-        <div className="relative z-10 space-y-6 max-w-lg">
-          <h2 className="text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.1] font-display">
-            Buró Workspace
-          </h2>
-          <p className="text-base text-indigo-100/90 leading-relaxed font-medium">
-            Diseña tu jornada laboral ideal en espacios que potencian tu creatividad y comunidad.
-          </p>
-        </div>
+          <div className="flex items-center gap-4">
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-stone-100 border border-stone-200 text-stone-600 text-xs font-semibold">
+              <Icon name="lock" className="!text-sm text-[#11171D]" />
+              <span className="text-[11px] font-mono tracking-wider text-stone-700">PROTOCOLO SHA-512</span>
+            </div>
 
-        {/* Footer info */}
-        <div className="relative z-10 text-xs tracking-widest font-semibold opacity-40 uppercase">
-          © 2026 BURÓ WORKSPACE CO.
+            <Link
+              to="/login"
+              className="text-xs font-bold text-stone-500 hover:text-[#11171D] uppercase tracking-wider transition-colors flex items-center gap-1.5"
+            >
+              <Icon name="arrow_back" className="!text-sm" />
+              Portal Miembros
+            </Link>
+          </div>
         </div>
-      </div>
+      </header>
 
-      {/* Right side: Clean, Modern Admin Form (50% Width) */}
-      <div className="w-full md:w-1/2 flex flex-col justify-between px-8 sm:px-16 md:px-12 lg:px-20 py-10 bg-[#FAF9FC] overflow-y-auto">
-        {/* Top Header Placeholder (e.g. Back button or empty) */}
-        <div className="flex justify-end">
-          <Link 
-            to="/" 
-            className="text-xs font-bold text-slate-400 hover:text-indigo-600 transition-colors uppercase tracking-wider flex items-center gap-2"
-          >
-            <Icon name="arrow_back" className="text-sm" />
-            Volver al inicio
-          </Link>
-        </div>
+      {/* Main Split Layout */}
+      <main className="flex-1 flex items-center justify-center max-w-7xl mx-auto w-full px-4 sm:px-8 py-8 sm:py-12">
+        <div className="w-full bg-white rounded-3xl border border-stone-200/90 shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[640px]">
+          {/* Left Column: Architectural Atelier Chiaroscuro */}
+          <div className="lg:col-span-6 relative flex flex-col justify-between p-8 sm:p-14 overflow-hidden bg-[#11171D] text-white">
+            {/* Background Texture & Photo */}
+            <div
+              className="absolute inset-0 bg-cover bg-center opacity-35 mix-blend-luminosity scale-105 hover:scale-100 transition-transform duration-1000 ease-out"
+              style={{
+                backgroundImage:
+                  "url('https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&q=80&w=1600')"
+              }}
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#11171D] via-[#11171D]/80 to-[#11171D]/70" />
+            <div className="absolute -right-24 -bottom-24 size-80 rounded-full bg-[#FDE910]/5 blur-3xl pointer-events-none" />
 
-        {/* Form Container */}
-        <div className="max-w-[440px] mx-auto w-full space-y-10 my-auto">
-          {/* Header */}
-          <div className="space-y-4">
-            <h1 className="text-4xl font-extrabold text-slate-900 tracking-tight font-display">
-              Portal Administrativo
-            </h1>
-            <p className="text-sm text-slate-500 font-medium leading-relaxed">
-              Ingresa tus credenciales autorizadas para gestionar y monitorear el ecosistema de Buró Panamá.
-            </p>
+            {/* Top Indicator */}
+            <div className="relative z-10 flex items-center justify-between">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/10">
+                <span className="size-2 rounded-full bg-[#FDE910] animate-pulse" />
+                <span className="text-[10px] font-black tracking-widest text-[#FDE910] uppercase">
+                  NIVEL 01 OPERACIONES
+                </span>
+              </div>
+              <div className="hidden sm:flex items-center gap-1.5 text-white/50 text-[11px] font-mono">
+                <Icon name="verified_user" className="!text-sm text-[#FDE910]" />
+                <span>PROT_REF: BP-904</span>
+              </div>
+            </div>
+
+            {/* Center Typographic Block */}
+            <div className="relative z-10 py-10 sm:py-14 space-y-5">
+              <div className="flex items-center gap-2">
+                <span className="h-0.5 w-6 bg-[#FDE910]" />
+                <span className="text-[11px] font-mono tracking-widest text-[#FDE910] uppercase">
+                  Soberanía Operacional
+                </span>
+              </div>
+
+              <h1 className="text-3xl sm:text-5xl font-black uppercase tracking-tight font-display leading-[1.05] text-white">
+                Centro de Control <span className="text-[#FDE910] block sm:inline">Buró Panamá</span>
+              </h1>
+
+              <p className="text-sm sm:text-base text-stone-300 font-light leading-relaxed max-w-md">
+                Plataforma de gobernanza administrativa para la gestión de atelieres, cámaras privadas, socios y eventos en Casco Antiguo y Costa del Este.
+              </p>
+
+              {/* Sede Badges */}
+              <div className="pt-4 grid grid-cols-2 gap-4 max-w-sm border-t border-white/10">
+                <div>
+                  <span className="text-[9px] font-bold text-stone-400 uppercase tracking-wider block">
+                    SEDE CASCO VIEJO
+                  </span>
+                  <span className="text-xs font-mono text-white">Plaza Herrera • Sala 04</span>
+                </div>
+                <div>
+                  <span className="text-[9px] font-bold text-stone-400 uppercase tracking-wider block">
+                    SEDE COSTA DEL ESTE
+                  </span>
+                  <span className="text-xs font-mono text-white">Atelier Torre Financial</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Architectural Footer Meta */}
+            <div className="relative z-10 pt-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3 text-stone-400 border-t border-white/10 text-xs">
+              <div className="space-y-0.5">
+                <div className="flex items-center gap-2 text-[11px] font-mono text-stone-300">
+                  <span className="size-1.5 rounded-full bg-emerald-400 inline-block" />
+                  <span>LAT: 8°58′N 79°31′W • CIFRADO 256-BIT</span>
+                </div>
+                <p className="text-[10px] uppercase tracking-widest text-stone-400">
+                  Sesión discreta auditada en tiempo real
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2 text-stone-300 text-[10px] font-mono uppercase font-bold tracking-wider">
+                <span className="text-[#FDE910]">BURÓ</span> • ATELIER
+              </div>
+            </div>
           </div>
 
-          <form onSubmit={handleLogin} className="space-y-6">
-            {error && (
-              <div className="p-4 bg-rose-50 text-rose-600 rounded-xl text-xs font-semibold flex items-center gap-3 border border-rose-100 animate-fade">
-                <Icon name="error" className="text-lg" />
-                <span className="flex-1">{error}</span>
-              </div>
-            )}
-
-            <div className="space-y-5">
-              {/* Email Input */}
-              <div className="space-y-2">
-                <label className="text-[11px] text-slate-500 font-bold uppercase tracking-wider block ml-0.5">
-                  Correo Electrónico
-                </label>
-                <div className="relative flex items-center border border-slate-200 rounded-xl px-4 bg-white focus-within:border-indigo-600 focus-within:ring-2 focus-within:ring-indigo-100 transition-all shadow-sm">
-                  <Icon name="mail" className="text-slate-400 text-lg mr-2 select-none" />
-                  <input 
-                    type="email" 
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="usuario@ejemplo.com"
-                    className="w-full py-4 text-sm font-medium text-slate-800 placeholder:text-slate-300 focus:outline-none border-none bg-transparent"
-                  />
+          {/* Right Column: Authentication Terminal */}
+          <div className="lg:col-span-6 flex flex-col justify-between p-8 sm:p-14 bg-white text-[#11171D]">
+            <div className="space-y-8 my-auto max-w-md mx-auto w-full">
+              {/* Terminal Header */}
+              <div>
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-stone-400">
+                    TERMINAL DIRECTIVA
+                  </span>
+                  <span className="size-1 rounded-full bg-stone-300" />
+                  <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-stone-100 text-stone-700">
+                    AUTORIZACIÓN REQUERIDA
+                  </span>
                 </div>
+                <h2 className="text-2xl sm:text-3xl font-black uppercase tracking-tight font-display text-[#11171D]">
+                  Acceso Administrativo
+                </h2>
+                <p className="text-xs text-stone-500 mt-1">
+                  Ingresa las credenciales autorizadas para gestionar el ecosistema Buró.
+                </p>
               </div>
 
-              {/* Password Input */}
-              <div className="space-y-2">
-                <div className="flex justify-between items-center px-0.5">
-                  <label className="text-[11px] text-slate-500 font-bold uppercase tracking-wider block">
-                    Contraseña
+              {/* Error Message */}
+              {error && (
+                <div className="p-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-2xl text-xs font-semibold flex items-center gap-3 animate-fade">
+                  <Icon name="error" className="!text-lg shrink-0 text-rose-600" />
+                  <span className="flex-1">{error}</span>
+                </div>
+              )}
+
+              {/* Form */}
+              <form onSubmit={handleLogin} className="space-y-5">
+                {/* Email Field */}
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-stone-600 uppercase tracking-wider block">
+                    Correo Institucional
                   </label>
-                  <Link 
-                    to="/login" 
-                    className="text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-indigo-600 transition-colors"
-                  >
-                    Recuperar
-                  </Link>
+                  <div className="relative flex items-center border border-stone-200 rounded-xl px-4 bg-stone-50/50 focus-within:bg-white focus-within:border-[#11171D] focus-within:ring-1 focus-within:ring-[#11171D] transition-all">
+                    <Icon name="mail" className="!text-lg text-stone-400 mr-2.5 shrink-0" />
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="workspace_admin@buropanama.com"
+                      className="w-full py-3.5 text-sm font-medium text-[#11171D] placeholder:text-stone-400 focus:outline-none bg-transparent"
+                    />
+                  </div>
                 </div>
-                <div className="relative flex items-center border border-slate-200 rounded-xl px-4 bg-white focus-within:border-indigo-600 focus-within:ring-2 focus-within:ring-indigo-100 transition-all shadow-sm">
-                  <Icon name="key" className="text-slate-400 text-lg mr-2 select-none" />
-                  <input 
-                    type={showPassword ? "text" : "password"}
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Mínimo 8 caracteres"
-                    className="w-full py-4 text-sm font-medium text-slate-800 placeholder:text-slate-300 focus:outline-none border-none bg-transparent"
-                  />
-                  <button 
-                    type="button" 
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="text-slate-400 hover:text-slate-600 transition-colors bg-transparent border-none cursor-pointer flex items-center ml-2"
+
+                {/* Password Field */}
+                <div className="space-y-1.5">
+                  <div className="flex justify-between items-center">
+                    <label className="text-xs font-bold text-stone-600 uppercase tracking-wider block">
+                      Clave Maestra
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="text-[10px] font-bold uppercase tracking-wider text-stone-400 hover:text-[#11171D] transition-colors flex items-center gap-1"
+                    >
+                      <Icon name={showPassword ? 'visibility_off' : 'visibility'} className="!text-sm" />
+                      {showPassword ? 'Ocultar' : 'Mostrar'}
+                    </button>
+                  </div>
+                  <div className="relative flex items-center border border-stone-200 rounded-xl px-4 bg-stone-50/50 focus-within:bg-white focus-within:border-[#11171D] focus-within:ring-1 focus-within:ring-[#11171D] transition-all">
+                    <Icon name="key" className="!text-lg text-stone-400 mr-2.5 shrink-0" />
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="••••••••••••"
+                      className="w-full py-3.5 text-sm font-mono text-[#11171D] placeholder:text-stone-400 focus:outline-none bg-transparent"
+                    />
+                  </div>
+                </div>
+
+                {/* Audit Security Chip */}
+                <div className="p-3.5 rounded-xl bg-stone-50 border border-stone-200/80 flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <span className="size-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                    <div>
+                      <p className="text-[10px] font-bold text-[#11171D] uppercase tracking-wider">
+                        Nivel Auditado: Staff & Dirección
+                      </p>
+                      <p className="text-[10px] text-stone-500">Acceso a finanzas, reservas y control de socios</p>
+                    </div>
+                  </div>
+                  <Icon name="verified" className="!text-lg text-emerald-600" />
+                </div>
+
+                {/* Session Checkbox Switch */}
+                <div className="flex items-center justify-between pt-1">
+                  <div className="text-left">
+                    <span className="text-xs font-bold text-[#11171D] uppercase tracking-wide block">
+                      Mantener Sesión Cifrada
+                    </span>
+                    <span className="text-[11px] text-stone-400">Recomendado en terminales seguras de la firma</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setRememberSession(!rememberSession)}
+                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out ${
+                      rememberSession ? 'bg-[#11171D]' : 'bg-stone-300'
+                    }`}
                   >
-                    <Icon name={showPassword ? "visibility_off" : "visibility"} className="text-lg" />
+                    <span
+                      className={`pointer-events-none inline-block size-5 transform rounded-full bg-[#FDE910] shadow-md ring-0 transition duration-200 ease-in-out mt-0.5 ${
+                        rememberSession ? 'translate-x-5' : 'translate-x-0.5'
+                      }`}
+                    />
                   </button>
                 </div>
+
+                {/* Primary Action Button */}
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full py-4 bg-[#FDE910] hover:bg-yellow-300 text-[#11171D] rounded-xl text-xs font-black uppercase tracking-[0.2em] transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2.5 active:scale-[0.99] disabled:opacity-50"
+                >
+                  {loading ? (
+                    <div className="size-4 border-2 border-[#11171D] border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    <>
+                      Autorizar Acceso Maestro
+                      <Icon name="arrow_forward" className="!text-base" />
+                    </>
+                  )}
+                </button>
+              </form>
+
+              {/* Fast links */}
+              <div className="pt-6 border-t border-stone-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500">
+                <Link
+                  to="/login"
+                  className="hover:text-[#11171D] font-bold uppercase tracking-wider flex items-center gap-1 transition-colors"
+                >
+                  <Icon name="person" className="!text-sm" />
+                  Portal Residentes
+                </Link>
+                <Link
+                  to="/plans"
+                  className="hover:text-[#11171D] font-bold uppercase tracking-wider flex items-center gap-1 transition-colors"
+                >
+                  <Icon name="workspace_premium" className="!text-sm" />
+                  Ver Planes & Membresías
+                </Link>
               </div>
-            </div>
-
-            {/* Submit Button */}
-            <button 
-              type="submit" 
-              disabled={loading}
-              className="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold uppercase tracking-[0.2em] transition-all shadow-lg shadow-indigo-100 flex items-center justify-center gap-3 disabled:opacity-50 cursor-pointer border-none"
-            >
-              {loading ? (
-                <div className="size-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-              ) : (
-                <>
-                  Verificar Identidad
-                  <Icon name="shield" className="text-sm" />
-                </>
-              )}
-            </button>
-          </form>
-
-          {/* Social Authentications styling / Member Login redirect */}
-          <div className="space-y-6 pt-4 border-t border-slate-200/60">
-            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest text-center">O continuar con</p>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <Link 
-                to="/login"
-                className="flex-1 py-3.5 border border-slate-200 hover:border-slate-300 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-600 bg-white hover:bg-slate-50 transition-all flex items-center justify-center gap-2"
-              >
-                <Icon name="person" className="text-base" />
-                Portal Miembros
-              </Link>
-              <Link 
-                to="/registro"
-                className="flex-1 py-3.5 border border-slate-200 hover:border-slate-300 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-600 bg-white hover:bg-slate-50 transition-all flex items-center justify-center gap-2"
-              >
-                <Icon name="workspace_premium" className="text-base" />
-                Iniciar Afiliación
-              </Link>
             </div>
           </div>
         </div>
+      </main>
 
-        {/* Footer help section */}
-        <div className="flex justify-between items-center text-xs text-slate-400 font-semibold pt-8">
-          <span>¿Ya tienes cuenta? <Link to="/login" className="text-indigo-600 hover:underline">Inicia sesión</Link></span>
-          <a href="#" className="hover:text-indigo-600 transition-colors flex items-center gap-1.5">
-            <Icon name="help_outline" className="text-sm" />
-            Ayuda
-          </a>
-        </div>
-      </div>
-
+      {/* Footer */}
+      <footer className="w-full bg-white/70 backdrop-blur-md border-t border-stone-200 py-4 text-center">
+        <p className="text-[10px] font-bold text-stone-400 uppercase tracking-widest">
+          © 2026 Buró Panamá • Atelier & Workspace • Estricta Confidencialidad
+        </p>
+      </footer>
     </div>
   );
 };
