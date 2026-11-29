@@ -125,32 +125,39 @@ const MemberLayout: React.FC<{ children: React.ReactNode, role: UserRole, onRole
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--surface)] text-[var(--on-surface)] selection:bg-[var(--primary-container)] selection:text-black">
+    <div className="min-h-screen flex flex-col bg-[#FBFBFA] text-[#11171D] selection:bg-[#FDE910] selection:text-[#11171D]">
       {/* Top Editorial Header */}
-      <header className="fixed top-0 left-0 w-full h-20 z-[100] px-8 md:px-16 flex items-center justify-between border-b border-[var(--outline-variant)] bg-white/95 backdrop-blur-3xl">
-        <Link to="/" className="flex items-center gap-4 group">
-            <div className="size-10 bg-[var(--secondary)] text-[var(--primary-container)] flex items-center justify-center font-extrabold tracking-tighter rounded-xl group-hover:rotate-12 transition-all duration-700">
+      <header className="fixed top-0 left-0 w-full h-20 z-[100] px-6 sm:px-12 md:px-16 flex items-center justify-between border-b border-stone-200/80 bg-white/95 backdrop-blur-3xl">
+        <Link to="/" className="flex items-center gap-3.5 group">
+            <div className="size-10 bg-[#11171D] text-[#FDE910] flex items-center justify-center font-black text-lg tracking-tighter rounded-xl group-hover:rotate-12 transition-all duration-500 shadow-sm">
                B
             </div>
-            <span className="text-xl font-black uppercase tracking-[-0.05em] text-[var(--secondary)]">BURÓ <span className="font-light opacity-30">PANAMÁ</span></span>
+            <div className="flex flex-col">
+              <span className="text-xl font-black uppercase tracking-[-0.04em] leading-none text-[#11171D]">
+                BURÓ <span className="font-light opacity-40">PANAMÁ</span>
+              </span>
+              <span className="text-[9px] font-bold tracking-[0.25em] text-[#11171D]/50 uppercase mt-0.5">
+                Atelier & Workspace
+              </span>
+            </div>
         </Link>
         
-        <div className="flex items-center gap-12">
+        <div className="flex items-center gap-6 sm:gap-10">
           {/* Language Switcher Editorial Style */}
           <button 
             onClick={() => i18n.changeLanguage(i18n.language === 'es' ? 'en' : 'es')}
-            className="label-md opacity-40 hover:opacity-100 transition-opacity border-none bg-transparent cursor-pointer"
+            className="text-xs font-bold uppercase tracking-wider text-stone-400 hover:text-stone-900 transition-colors border-none bg-transparent cursor-pointer"
           >
             {i18n.language === 'es' ? 'English' : 'Español'}
           </button>
 
-          <Link to="/profile" className="flex items-center gap-4 group">
-            <div className="text-right">
-              <p className="label-md opacity-40 mb-1">{t('socio')}</p>
-              <h4 className="title-sm font-display uppercase tracking-tighter">{profile?.name?.split(' ')[0] || 'Member'}</h4>
+          <Link to="/profile" className="flex items-center gap-3.5 group">
+            <div className="text-right hidden sm:block">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-stone-400 leading-tight">{t('socio')}</p>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[#11171D] leading-tight">{profile?.name?.split(' ')[0] || 'Member'}</h4>
             </div>
-            <div className="size-10 rounded-lg overflow-hidden border border-[var(--outline-variant)] p-0.5 group-hover:scale-105 transition-transform">
-              <img src={profile?.avatar_url || placeholderAvatar(profile?.name || 'User')} alt="Avatar" className="w-full h-full object-cover rounded-[calc(var(--radius-md)-2px)]" />
+            <div className="size-10 rounded-xl overflow-hidden border border-stone-200 p-0.5 group-hover:scale-105 transition-transform bg-stone-50">
+              <img src={profile?.avatar_url || placeholderAvatar(profile?.name || 'User')} alt="Avatar" className="w-full h-full object-cover rounded-lg" />
             </div>
           </Link>
         </div>

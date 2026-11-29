@@ -6,10 +6,10 @@
     --primary-rgb: 61, 74, 216;
     --primary-container: #13202E; /* Navy Blue */
     --primary-container-rgb: 19, 32, 46;
-    --secondary: #7b5800;         /* Gold/Yellow - Accent */
-    --secondary-rgb: 123, 88, 0;
-    --secondary-container: #ffbb00;
-    --secondary-container-rgb: 255, 187, 0;
+    --secondary: #11171D;         /* Charcoal Foundation */
+    --secondary-rgb: 17, 23, 29;
+    --secondary-container: #FDE910; /* Buró Yellow Accent */
+    --secondary-container-rgb: 253, 233, 16;
     --tertiary: #006a48;          /* Emerald - Available / Success */
     --tertiary-rgb: 0, 106, 72;
     --tertiary-container: #00865c;
