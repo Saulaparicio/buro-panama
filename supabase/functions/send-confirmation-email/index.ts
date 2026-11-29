@@ -1,11 +1,24 @@
 // @ts-nocheck
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY")
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || ""
+const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") || ""
 
 const corsHeaders = {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+}
+
+function escapeHtml(text: any): string {
+    if (text === null || text === undefined) return '';
+    return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
 }
 
 serve(async (req) => {
@@ -15,6 +28,25 @@ serve(async (req) => {
     }
 
     try {
+        const authHeader = req.headers.get('Authorization')
+        if (!authHeader) {
+            return new Response(JSON.stringify({ error: 'No autorizado: token requerido.' }), {
+                headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+                status: 401,
+            })
+        }
+
+        const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+            global: { headers: { Authorization: authHeader } }
+        })
+        const { data: { user }, error: authError } = await supabase.auth.getUser()
+        if (authError || !user) {
+            return new Response(JSON.stringify({ error: 'Sesión inválida o expirada.' }), {
+                headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+                status: 401,
+            })
+        }
+
         const { to, subject, memberName, reservationDate, spaceName, type } = await req.json()
 
         const isEvent = type === 'event'
@@ -30,16 +62,16 @@ serve(async (req) => {
            <span style="font-size: 32px;">${icon}</span>
         </div>
         <h1 style="font-size: 28px; font-weight: 900; tracking: -0.05em; margin-bottom: 8px;">${title}</h1>
-        <p style="color: #666; font-size: 14px; margin-bottom: 32px;">Hola <strong>${memberName}</strong>, ${isEvent ? 'te hemos anotado en la lista de invitados.' : 'tu espacio de trabajo te espera.'}</p>
+        <p style="color: #666; font-size: 14px; margin-bottom: 32px;">Hola <strong>${escapeHtml(memberName)}</strong>, ${isEvent ? 'te hemos anotado en la lista de invitados.' : 'tu espacio de trabajo te espera.'}</p>
         
         <div style="background-color: #f9fafb; padding: 24px; border-radius: 16px; margin-bottom: 32px;">
           <div style="margin-bottom: 16px;">
-            <p style="text-transform: uppercase; font-size: 10px; font-weight: 900; color: #9ca3af; letter-spacing: 0.1em; margin: 0 0 4px 0;">${labelPrimary}</p>
-            <p style="font-weight: 900; font-size: 16px; margin: 0;">${spaceName}</p>
+            <p style="text-transform: uppercase; font-size: 10px; font-weight: 900; color: #9ca3af; letter-spacing: 0.1em; margin: 0 0 4px 0;">${escapeHtml(labelPrimary)}</p>
+            <p style="font-weight: 900; font-size: 16px; margin: 0;">${escapeHtml(spaceName)}</p>
           </div>
           <div>
             <p style="text-transform: uppercase; font-size: 10px; font-weight: 900; color: #9ca3af; letter-spacing: 0.1em; margin: 0 0 4px 0;">Fecha y Detalle</p>
-            <p style="font-weight: 900; font-size: 16px; margin: 0;">${reservationDate}</p>
+            <p style="font-weight: 900; font-size: 16px; margin: 0;">${escapeHtml(reservationDate)}</p>
           </div>
         </div>
 

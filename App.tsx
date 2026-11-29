@@ -118,8 +118,10 @@ const MemberLayout: React.FC<{ children: React.ReactNode, role: UserRole, onRole
   const isActive = (path: string) => location.pathname === path;
 
   const handleAdminAccess = () => {
-    onRoleChange('admin');
-    navigate('/admin');
+    if (profile?.role === 'admin' || profile?.role === 'staff') {
+      onRoleChange('admin');
+      navigate('/admin');
+    }
   };
 
   return (
@@ -460,7 +462,13 @@ const App: React.FC = () => {
     }
   };
 
-  const toggleRole = (role: UserRole) => setUserRole(role);
+  const toggleRole = (role: UserRole) => {
+    if (role === 'admin' && profile?.role !== 'admin' && profile?.role !== 'staff') {
+      console.warn('Unauthorized role change attempt blocked');
+      return;
+    }
+    setUserRole(role);
+  };
   const toggleDarkMode = () => setDarkMode(!darkMode);
 
   // If loading is true, we just return null or a small loader so it doesn't flash
@@ -484,7 +492,20 @@ const App: React.FC = () => {
           <Route path="/onboarding" element={<Onboarding />} />
 
           <Route path="/app" element={<MobileApp />} />
-          <Route path="/" element={<MemberRoute profile={profile}><MemberLayout role={userRole} onRoleChange={toggleRole} profile={profile} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><Home /></MemberLayout></MemberRoute>} />
+          <Route path="/" element={profile ? (
+            <MemberLayout role={userRole} onRoleChange={toggleRole} profile={profile} darkMode={darkMode} toggleDarkMode={toggleDarkMode}>
+              <Home />
+            </MemberLayout>
+          ) : (
+            <LandingPageAlt />
+          )} />
+          <Route path="/home" element={
+            <MemberRoute profile={profile}>
+              <MemberLayout role={userRole} onRoleChange={toggleRole} profile={profile} darkMode={darkMode} toggleDarkMode={toggleDarkMode}>
+                <Home />
+              </MemberLayout>
+            </MemberRoute>
+          } />
           <Route path="/reservations" element={<MemberRoute profile={profile}><MemberLayout role={userRole} onRoleChange={toggleRole} profile={profile} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><Reservations role={userRole} /></MemberLayout></MemberRoute>} />
           <Route path="/community" element={<MemberRoute profile={profile}><MemberLayout role={userRole} onRoleChange={toggleRole} profile={profile} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><Community /></MemberLayout></MemberRoute>} />
           <Route path="/events" element={<MemberRoute profile={profile}><MemberLayout role={userRole} onRoleChange={toggleRole} profile={profile} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><Events /></MemberLayout></MemberRoute>} />

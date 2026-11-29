@@ -7,6 +7,16 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+function escapeHtml(text: any): string {
+  if (text === null || text === undefined) return '';
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
 // ─────────────────────────────────────────────
 // Email Templates
 // ─────────────────────────────────────────────
@@ -24,7 +34,7 @@ function welcomeTemplate(data: any) {
   return `
   <div style="${baseStyles}">
     <h2>¡Bienvenido a BURÓ Panamá!</h2>
-    <p>Hola ${data.memberName},</p>
+    <p>Hola ${escapeHtml(data.memberName)},</p>
     <p>Esta es una prueba del servidor SMTP configurado en el panel de administración.</p>
     <p>Si recibes esto, significa que tus credenciales SMTP funcionan correctamente.</p>
   </div>`;
@@ -34,16 +44,16 @@ function quoteTemplate(data: any) {
   const itemsHtml = (data.items || []).map((item: any) => `
     <tr>
       <td style="padding: 12px 12px 12px 0; border-bottom: 1px solid #E5E7EB; color: #11171D;">
-        <strong style="display: block; font-size: 14px;">${item.description}</strong>
+        <strong style="display: block; font-size: 14px;">${escapeHtml(item.description)}</strong>
         <span style="font-size: 12px; color: #6B7280;">Servicio Premium</span>
       </td>
-      <td style="padding: 12px; border-bottom: 1px solid #E5E7EB; text-align: center; color: #4B5563;">${item.quantity}</td>
-      <td style="padding: 12px; border-bottom: 1px solid #E5E7EB; text-align: right; color: #4B5563;">$${item.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-      <td style="padding: 12px; border-bottom: 1px solid #E5E7EB; text-align: right; font-weight: bold; color: #11171D;">$${(item.quantity * item.price).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+      <td style="padding: 12px; border-bottom: 1px solid #E5E7EB; text-align: center; color: #4B5563;">${escapeHtml(item.quantity)}</td>
+      <td style="padding: 12px; border-bottom: 1px solid #E5E7EB; text-align: right; color: #4B5563;">$${Number(item.price || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+      <td style="padding: 12px; border-bottom: 1px solid #E5E7EB; text-align: right; font-weight: bold; color: #11171D;">$${(Number(item.quantity || 1) * Number(item.price || 0)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
     </tr>
   `).join('');
 
-  const subtotal = data.total;
+  const subtotal = Number(data.total || 0);
   const tax = subtotal * 0.07;
   const finalTotal = subtotal + tax;
 
@@ -52,25 +62,25 @@ function quoteTemplate(data: any) {
     <div style="background-color: #FFFFFF; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); max-width: 600px; margin: 0 auto; font-family: 'Inter', Arial, sans-serif;">
       
       <!-- Header -->
-      <div style="background-color: #13202E; padding: 40px; text-align: center; color: ${data.tenant?.brand_color || '#FDE910'};">
+      <div style="background-color: #13202E; padding: 40px; text-align: center; color: ${escapeHtml(data.tenant?.brand_color || '#FDE910')};">
         ${data.tenant?.logo_url ? 
-          `<img src="${data.tenant.logo_url}" alt="Logo" style="max-height: 48px; margin: 0 auto 20px; display: inline-block;" />` : 
+          `<img src="${escapeHtml(data.tenant.logo_url)}" alt="Logo" style="max-height: 48px; margin: 0 auto 20px; display: inline-block;" />` : 
           `<div style="width: 48px; height: 48px; background-color: rgba(255,255,255,0.1); border-radius: 12px; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; line-height: 48px; color: #FFFFFF;">B</div>`
         }
-        <p style="font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px;">${data.tenant?.name || 'BURÓ Panamá'}</p>
+        <p style="font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px;">${escapeHtml(data.tenant?.name || 'BURÓ Panamá')}</p>
         <h1 style="margin: 0; font-size: 28px; font-weight: 900; letter-spacing: -0.5px;">Propuesta Comercial</h1>
       </div>
 
       <!-- Content -->
       <div style="padding: 40px;">
-        <p style="font-size: 16px; color: #4B5563; margin-bottom: 24px; line-height: 1.6;">Hola <strong style="color: #11171D;">${data.clientName}</strong>,</p>
+        <p style="font-size: 16px; color: #4B5563; margin-bottom: 24px; line-height: 1.6;">Hola <strong style="color: #11171D;">${escapeHtml(data.clientName)}</strong>,</p>
         
         <p style="font-size: 16px; color: #4B5563; margin-bottom: 32px; line-height: 1.6;">Adjunto encontrarás nuestra propuesta detallada para los servicios solicitados en BURÓ Panamá.</p>
 
         <!-- Terms / Notes -->
         ${data.notes ? `
         <div style="background-color: #F3F4F6; border-radius: 12px; padding: 20px; margin-bottom: 32px; border-left: 4px solid #4F46E5;">
-          <p style="margin: 0; font-size: 14px; color: #4B5563; line-height: 1.6;"><strong>Descripción:</strong> ${data.notes}</p>
+          <p style="margin: 0; font-size: 14px; color: #4B5563; line-height: 1.6;"><strong>Descripción:</strong> ${escapeHtml(data.notes)}</p>
         </div>` : ''}
 
         <!-- Services Summary -->
@@ -165,14 +175,30 @@ Deno.serve(async (req) => {
     const body = await req.json();
     const { type, to, subject, tenantId, ...data } = body;
 
-    // 1. Initialize Supabase Client
+    // 1. Initialize Supabase Client and verify authentication
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: "No autorizado: encabezado de autorización requerido." }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      });
+    }
+
     const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
     const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY") || "";
     
     // Create client with the user's authorization header to honor RLS
     const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-      global: { headers: { Authorization: req.headers.get("Authorization")! } }
+      global: { headers: { Authorization: authHeader } }
     });
+
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    if (authError || !user) {
+      return new Response(JSON.stringify({ error: "Sesión inválida o no autorizada." }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      });
+    }
 
     // 2. Fetch Tenant Settings for SMTP
     let smtpConfig = null;
@@ -189,7 +215,27 @@ Deno.serve(async (req) => {
             .single();
             
         if (error) throw new Error("Error fetching tenant settings: " + error.message);
-        smtpConfig = tenant?.settings?.smtp;
+        
+        // Fetch secure SMTP credentials from tenant_secrets
+        const { data: secretData } = await supabase
+            .from('tenant_secrets')
+            .select('*')
+            .eq('tenant_id', tenantId)
+            .maybeSingle();
+
+        if (secretData && secretData.smtp_host) {
+            smtpConfig = {
+                host: secretData.smtp_host,
+                port: secretData.smtp_port,
+                username: secretData.smtp_username,
+                password: secretData.smtp_password,
+                sender_name: secretData.smtp_sender_name,
+                sender_email: secretData.smtp_sender_email
+            };
+        } else {
+            smtpConfig = tenant?.settings?.smtp;
+        }
+
         tenantData = {
           name: tenant.name,
           logo_url: tenant.settings?.logo_url,

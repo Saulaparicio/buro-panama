@@ -62,16 +62,16 @@ const Login: React.FC = () => {
       // Ensure profile exists
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
-        const { data: profile } = await supabase.from('profiles').select('id, settings').eq('id', user.id).single();
+        const { data: profile } = await supabase.from('profiles').select('id, settings, role').eq('id', user.id).single();
         if (!profile) {
           await supabase.from('profiles').insert([
-            { id: user.id, name: user.user_metadata.name || user.user_metadata.full_name || 'Nuevo Miembro' }
+            { id: user.id, name: user.user_metadata?.name || user.user_metadata?.full_name || 'Nuevo Miembro' }
           ]);
           navigate('/onboarding');
         } else if (!profile.settings?.onboardingCompleted) {
           navigate('/onboarding');
         } else {
-          navigate('/welcome', { state: { from: '/' } });
+          navigate('/', { replace: true });
         }
       }
     } catch (err: any) {
@@ -82,131 +82,171 @@ const Login: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-[#FAF9FC] font-sans antialiased">
+    <div className="min-h-screen flex flex-col md:flex-row bg-[#FBFBFA] font-sans antialiased text-[#11171D] selection:bg-[#FDE910] selection:text-[#11171D]">
       
-      {/* Left side: Premium branding image (continuity with registration page) */}
-      <div className="hidden md:flex md:w-[45%] lg:w-[40%] bg-slate-900 text-white flex-col justify-between p-12 relative overflow-hidden shrink-0">
-        <div className="absolute inset-0 bg-cover bg-center opacity-80" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&q=80&w=1200')" }}></div>
-        <div className="absolute inset-0 bg-gradient-to-tr from-indigo-950/90 via-indigo-900/60 to-transparent mix-blend-multiply"></div>
+      {/* Left side: Architectural Editorial Branding Showcase */}
+      <div className="hidden md:flex md:w-[45%] lg:w-[42%] bg-[#11171D] text-white flex-col justify-between p-12 lg:p-16 relative overflow-hidden shrink-0">
+        <div 
+          className="absolute inset-0 bg-cover bg-center opacity-40 scale-105" 
+          style={{ backgroundImage: "url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=1400')" }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#11171D] via-[#11171D]/60 to-[#11171D]/30" />
         
+        {/* Top Logo */}
         <div className="relative z-10">
-          <Link to="/" className="inline-flex items-center gap-3">
-            <div className="size-10 bg-white text-black flex items-center justify-center font-black tracking-tighter rounded-xl shadow-lg">
+          <Link to="/" className="inline-flex items-center gap-3.5 group">
+            <div className="size-11 bg-[#FDE910] text-[#11171D] flex items-center justify-center font-black tracking-tighter rounded-xl shadow-lg group-hover:rotate-6 transition-transform duration-500">
               B
             </div>
-            <span className="text-lg font-black uppercase tracking-[0.1em] text-white">BURÓ <span className="font-light opacity-60">PANAMÁ</span></span>
+            <div className="flex flex-col">
+              <span className="text-xl font-black uppercase tracking-[-0.05em] text-white leading-none">
+                BURÓ <span className="font-light opacity-50">PANAMÁ</span>
+              </span>
+              <span className="text-[9px] font-bold tracking-[0.25em] text-white/50 uppercase mt-0.5">
+                Workspace & Atelier
+              </span>
+            </div>
           </Link>
         </div>
 
-        <div className="relative z-10 space-y-4">
-          <h2 className="text-4xl lg:text-5xl font-black uppercase tracking-tight text-white leading-[1.1] font-display">
-            Buró Workspace
+        {/* Center Philosophy Statement */}
+        <div className="relative z-10 space-y-6 max-w-sm">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[9px] font-black uppercase tracking-[0.25em] text-[#FDE910]">
+            <span className="size-1.5 rounded-full bg-[#FDE910]" />
+            <span>Portal de Socios Residentes</span>
+          </div>
+          
+          <h2 className="text-4xl lg:text-5xl font-black uppercase tracking-tight text-white leading-[0.95]">
+            Tu entorno <br />
+            <span className="font-light italic text-white/70">de trabajo</span> <br />
+            inteligente.
           </h2>
-          <p className="text-sm text-indigo-200/90 leading-relaxed font-medium max-w-sm">
-            Accede a tu panel y gestiona tu entorno de trabajo inteligente y colaborativo.
+          
+          <p className="text-xs lg:text-sm text-white/70 leading-relaxed font-medium">
+            Accede para gestionar reservas de salas de juntas, verificar créditos disponibles y sincronizar tu membresía en Torre Las Américas.
           </p>
         </div>
 
-        <div className="relative z-10 text-[10px] tracking-widest font-bold opacity-30 uppercase">
-          © 2026 BURÓ WORKSPACE CO.
+        {/* Bottom Metadata */}
+        <div className="relative z-10 flex items-center justify-between text-[9px] tracking-[0.2em] font-black text-white/40 uppercase pt-8 border-t border-white/10">
+          <span>© 2026 BURÓ WORKSPACE CO.</span>
+          <Link to="/" className="text-[#FDE910] hover:underline flex items-center gap-1">
+            <span>Visitar Sitio</span>
+            <Icon name="arrow_forward" className="!text-xs" />
+          </Link>
         </div>
       </div>
 
-      {/* Right side: Login Form matching screenshot editorial guidelines */}
-      <div className="w-full md:w-[55%] lg:w-[60%] flex flex-col justify-center px-6 sm:px-12 md:px-16 lg:px-24 py-12 overflow-y-auto">
-        <div className="max-w-[480px] mx-auto w-full space-y-12">
+      {/* Right side: Architectural Editorial Login Form */}
+      <div className="w-full md:w-[55%] lg:w-[58%] flex flex-col justify-center px-6 sm:px-12 md:px-16 lg:px-24 py-12 overflow-y-auto">
+        <div className="max-w-[460px] mx-auto w-full space-y-10">
           
-          {/* Header styled exactly like screenshot */}
-          <div className="text-center space-y-4">
-            <h1 className="text-5xl font-light uppercase tracking-[0.1em] text-slate-800 font-display">
-              Acceso <br />
-              <span className="font-black text-indigo-600">Privado</span>
+          {/* Header Title */}
+          <div className="space-y-3">
+            <Link to="/" className="md:hidden inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#11171D]/60 hover:text-[#11171D] mb-4">
+              <Icon name="arrow_back" className="!text-sm" />
+              <span>Volver a Inicio</span>
+            </Link>
+
+            <span className="text-[10px] font-black text-[#11171D]/50 tracking-[0.3em] uppercase block">
+              Identidad Corporativa • Acceso Seguro
+            </span>
+            <h1 className="text-4xl sm:text-5xl font-black uppercase tracking-tight text-[#11171D] leading-none">
+              Acceso a <br />
+              <span className="relative inline-block">
+                tu Espacio.
+                <span className="absolute -bottom-1.5 left-0 w-full h-2.5 bg-[#FDE910] -z-10 opacity-70" />
+              </span>
             </h1>
-            <p className="text-[9px] font-black text-slate-400 opacity-60 tracking-[0.35em] uppercase">Protocolo de Identidad Corporativa</p>
           </div>
 
-          {/* Form Box container */}
-          <div className="bg-white p-10 md:p-12 rounded-[2rem] border border-slate-200/60 shadow-xl relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-full h-1.5 bg-indigo-600"></div>
+          {/* Form Box Container */}
+          <div className="bg-white p-8 sm:p-10 rounded-3xl border border-[#11171D]/10 shadow-xl relative overflow-hidden">
+            <div className="absolute top-0 left-0 w-full h-1 bg-[#11171D]" />
 
-            <form onSubmit={isResetMode ? handleResetPassword : handleLogin} className="space-y-8">
+            <form onSubmit={isResetMode ? handleResetPassword : handleLogin} className="space-y-6">
               {error && (
-                <div className="p-4 bg-red-50 text-red-600 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-3 border border-red-100">
-                  <Icon name="error" className="text-lg" />
+                <div className="p-4 bg-red-50 text-red-700 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-3 border border-red-200">
+                  <Icon name="error" className="!text-lg shrink-0" />
                   <span className="flex-1">{error}</span>
                 </div>
               )}
+              
               {message && (
-                <div className="p-4 bg-green-50 text-green-600 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-3 border border-green-100">
-                  <Icon name="check_circle" className="text-lg" />
+                <div className="p-4 bg-emerald-50 text-emerald-800 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-3 border border-emerald-200">
+                  <Icon name="check_circle" className="!text-lg shrink-0" />
                   <span className="flex-1">{message}</span>
                 </div>
               )}
 
-              <div className="space-y-6">
-                {/* Email field in screenshot style */}
-                <div className="space-y-2">
-                  <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Correo Electrónico</label>
-                  <div className="relative flex items-center border border-slate-200 rounded-2xl px-5 bg-white focus-within:border-indigo-500 transition-all shadow-sm">
-                    <Icon name="mail" className="text-slate-400 text-xl mr-3 select-none" />
+              <div className="space-y-5">
+                {/* Email Field */}
+                <div className="space-y-1.5">
+                  <label className="text-[10px] text-[#11171D]/60 font-black uppercase tracking-widest block">
+                    Correo Electrónico
+                  </label>
+                  <div className="relative flex items-center border border-[#11171D]/15 rounded-xl px-4 bg-[#FBFBFA] focus-within:border-[#11171D] focus-within:bg-white transition-all">
+                    <Icon name="mail" className="text-[#11171D]/40 !text-lg mr-3 select-none" />
                     <input 
                       type="email" 
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="usuario@ejemplo.com"
-                      className="w-full py-4.5 text-sm font-bold text-slate-800 placeholder:text-slate-300 focus:outline-none bg-transparent tracking-wider border-none [&:-webkit-autofill]:shadow-[0_0_0px_1000px_white_inset] [&:-webkit-autofill]:[-webkit-text-fill-color:#1e293b]"
+                      placeholder="usuario@buropanama.com"
+                      className="w-full py-3.5 text-xs font-bold text-[#11171D] placeholder:text-[#11171D]/30 focus:outline-none bg-transparent tracking-wide border-none"
                     />
                   </div>
                 </div>
 
-                {/* Password field in screenshot style */}
+                {/* Password Field */}
                 {!isResetMode && (
-                  <div className="space-y-2">
+                  <div className="space-y-1.5">
                     <div className="flex justify-between items-center">
-                      <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Contraseña</label>
+                      <label className="text-[10px] text-[#11171D]/60 font-black uppercase tracking-widest block">
+                        Contraseña
+                      </label>
                       <button 
                         type="button" 
                         onClick={() => { setIsResetMode(true); setError(null); setMessage(null); }}
-                        className="text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 bg-transparent border-none cursor-pointer"
+                        className="text-[10px] font-black uppercase tracking-widest text-[#11171D]/50 hover:text-[#11171D] bg-transparent border-none cursor-pointer transition-colors"
                       >
-                        Recuperar
+                        ¿Olvidaste tu clave?
                       </button>
                     </div>
-                    <div className="relative flex items-center border border-slate-200 rounded-2xl px-5 bg-white focus-within:border-indigo-500 transition-all shadow-sm">
-                      <Icon name="key" className="text-slate-400 text-xl mr-3 select-none" />
+                    <div className="relative flex items-center border border-[#11171D]/15 rounded-xl px-4 bg-[#FBFBFA] focus-within:border-[#11171D] focus-within:bg-white transition-all">
+                      <Icon name="lock" className="text-[#11171D]/40 !text-lg mr-3 select-none" />
                       <input 
                         type={showPassword ? "text" : "password"}
                         required
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Mínimo 8 caracteres"
-                        className="w-full py-4.5 text-sm font-bold text-slate-800 placeholder:text-slate-300 focus:outline-none bg-transparent tracking-widest border-none [&:-webkit-autofill]:shadow-[0_0_0px_1000px_white_inset] [&:-webkit-autofill]:[-webkit-text-fill-color:#1e293b]"
+                        placeholder="••••••••••••"
+                        className="w-full py-3.5 text-xs font-bold text-[#11171D] placeholder:text-[#11171D]/30 focus:outline-none bg-transparent tracking-widest border-none"
                       />
                       <button 
                         type="button" 
                         onClick={() => setShowPassword(!showPassword)}
-                        className="text-slate-400 hover:text-slate-600 transition-colors bg-transparent border-none cursor-pointer flex items-center"
+                        className="text-[#11171D]/40 hover:text-[#11171D] transition-colors bg-transparent border-none cursor-pointer flex items-center p-1"
                       >
-                        <Icon name={showPassword ? "visibility_off" : "visibility"} className="!text-xl" />
+                        <Icon name={showPassword ? "visibility_off" : "visibility"} className="!text-lg" />
                       </button>
                     </div>
                   </div>
                 )}
               </div>
 
-              {/* Submit button in screenshot style */}
+              {/* Submit Button */}
               <button 
                 type="submit" 
                 disabled={loading}
-                className="w-full py-5 mt-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl text-sm font-bold uppercase tracking-[0.15em] transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-3 disabled:opacity-50 cursor-pointer border-none"
+                className="w-full py-4 bg-[#11171D] hover:bg-black text-[#FDE910] rounded-xl text-[11px] font-black uppercase tracking-[0.2em] transition-all shadow-md hover:shadow-xl flex items-center justify-center gap-3 disabled:opacity-50 cursor-pointer border-none active:scale-[0.99]"
               >
                 {loading ? (
-                  <div className="size-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                  <div className="size-4 border-2 border-[#FDE910] border-t-transparent rounded-full animate-spin" />
                 ) : (
                   <>
-                    {isResetMode ? 'Enviar Enlace' : 'Verificar Identidad'}
-                    <Icon name={isResetMode ? 'send' : 'shield'} className="!text-xl" />
+                    <span>{isResetMode ? 'Enviar Enlace de Recuperación' : 'Ingresar al Workspace'}</span>
+                    <Icon name={isResetMode ? 'send' : 'arrow_forward'} className="!text-sm" />
                   </>
                 )}
               </button>
@@ -215,27 +255,29 @@ const Login: React.FC = () => {
                 <button 
                   type="button" 
                   onClick={() => { setIsResetMode(false); setError(null); setMessage(null); }}
-                  className="w-full text-[10px] font-bold uppercase tracking-widest text-slate-400 hover:text-slate-600 transition-colors cursor-pointer bg-transparent border-none mt-4 block text-center"
+                  className="w-full text-[10px] font-black uppercase tracking-widest text-[#11171D]/60 hover:text-[#11171D] transition-colors cursor-pointer bg-transparent border-none block text-center"
                 >
-                  Volver al acceso
+                  ← Volver al Acceso
                 </button>
               )}
 
               {!isResetMode && (
                 <>
                   <div className="relative flex items-center pt-2 pb-2">
-                    <div className="flex-grow border-t border-slate-200"></div>
-                    <span className="flex-shrink-0 mx-4 text-[9px] font-bold text-slate-400 uppercase tracking-widest">O continuar con</span>
-                    <div className="flex-grow border-t border-slate-200"></div>
+                    <div className="flex-grow border-t border-[#11171D]/10" />
+                    <span className="flex-shrink-0 mx-4 text-[9px] font-black text-[#11171D]/40 uppercase tracking-widest">
+                      O continuar con
+                    </span>
+                    <div className="flex-grow border-t border-[#11171D]/10" />
                   </div>
 
                   <button 
                     type="button" 
                     onClick={handleGoogleLogin}
-                    className="w-full py-4.5 bg-white border-2 border-slate-100 hover:border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-bold uppercase tracking-[0.15em] transition-all flex items-center justify-center gap-3 cursor-pointer"
+                    className="w-full py-3.5 bg-white border border-[#11171D]/15 hover:border-[#11171D] hover:bg-[#FBFBFA] text-[#11171D] rounded-xl text-[10px] font-black uppercase tracking-[0.15em] transition-all flex items-center justify-center gap-3 cursor-pointer shadow-sm"
                   >
-                    <img src="https://www.svgrepo.com/show/475656/google-color.svg" className="w-5 h-5" alt="Google" />
-                    Acceso con Google
+                    <img src="https://www.svgrepo.com/show/475656/google-color.svg" className="w-4 h-4" alt="Google" />
+                    <span>Acceso con Google</span>
                   </button>
                 </>
               )}
@@ -243,9 +285,11 @@ const Login: React.FC = () => {
           </div>
 
           {/* Bottom link to Register */}
-          <div className="text-center text-xs font-bold uppercase tracking-wider text-slate-400">
-            ¿No posee credenciales?{' '}
-            <Link to="/registro" className="text-indigo-600 hover:underline ml-1">Iniciar Afiliación</Link>
+          <div className="text-center text-xs font-bold text-[#11171D]/50">
+            ¿Aún no eres miembro de BURÓ?{' '}
+            <Link to="/registro" className="text-[#11171D] font-black uppercase tracking-wider hover:underline ml-1">
+              Solicitar Afiliación →
+            </Link>
           </div>
 
         </div>

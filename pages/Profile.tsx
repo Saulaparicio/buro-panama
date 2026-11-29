@@ -238,7 +238,10 @@ const Profile: React.FC<ProfileProps> = ({ role, onRoleChange }) => {
     navigate('/login');
   };
 
+  const isStaffOrAdmin = profile?.role === 'admin' || profile?.role === 'staff';
+
   const handleRoleToggle = () => {
+    if (!isStaffOrAdmin) return;
     if (role === 'admin') {
       onRoleChange('member');
     } else {
@@ -427,19 +430,21 @@ const Profile: React.FC<ProfileProps> = ({ role, onRoleChange }) => {
             </div>
           </div>
 
-          {/* Role Toggle Switcher */}
-          <div className="flex items-center justify-between p-8 bg-[var(--surface-container-low)] rounded-3xl border border-[var(--outline-variant)]/20 animate-fade group">
-            <div>
-              <p className="label-md text-[10px] opacity-40 uppercase tracking-widest mb-1 font-black">Modo de Interacción</p>
-              <p className="title-md font-display uppercase tracking-tighter text-[var(--on-primary-fixed)]">{role === 'admin' ? 'WORKSPACE STAFF' : 'MEMBRESÍA ACTIVA'}</p>
+          {/* Role Toggle Switcher - Only visible to verified staff/admin */}
+          {isStaffOrAdmin && (
+            <div className="flex items-center justify-between p-8 bg-[var(--surface-container-low)] rounded-3xl border border-[var(--outline-variant)]/20 animate-fade group">
+              <div>
+                <p className="label-md text-[10px] opacity-40 uppercase tracking-widest mb-1 font-black">Modo de Interacción</p>
+                <p className="title-md font-display uppercase tracking-tighter text-[var(--on-primary-fixed)]">{role === 'admin' ? 'WORKSPACE STAFF' : 'MEMBRESÍA ACTIVA'}</p>
+              </div>
+              <button 
+                onClick={handleRoleToggle}
+                className={`px-6 py-3 rounded-xl label-md font-black uppercase text-[10px] tracking-widest transition-all duration-500 shadow-xl border ${role === 'admin' ? 'bg-[var(--on-primary-fixed)] text-white border-black' : 'bg-white text-[var(--on-primary-fixed)] hover:bg-[var(--on-primary-fixed)] hover:text-white border-[var(--outline-variant)]/30'}`}
+              >
+                {role === 'admin' ? 'STAFF ACTIVO' : 'PANELES ADMIN'}
+              </button>
             </div>
-            <button 
-              onClick={handleRoleToggle}
-              className={`px-6 py-3 rounded-xl label-md font-black uppercase text-[10px] tracking-widest transition-all duration-500 shadow-xl border ${role === 'admin' ? 'bg-[var(--on-primary-fixed)] text-white border-black' : 'bg-white text-[var(--on-primary-fixed)] hover:bg-[var(--on-primary-fixed)] hover:text-white border-[var(--outline-variant)]/30'}`}
-            >
-              {role === 'admin' ? 'STAFF ACTIVO' : 'PANELES ADMIN'}
-            </button>
-          </div>
+          )}
         </div>
 
         {/* Right Column - User Data & Controls */}

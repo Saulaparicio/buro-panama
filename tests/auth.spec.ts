@@ -10,8 +10,10 @@ test.describe('Autenticación y Control de Acceso', () => {
     await expect(page.locator('text=Portal Administrativo')).toBeVisible();
 
     // 3. Llenar credenciales
-    await page.fill('input[type="email"]', 'workspace_admin@buropanama.com');
-    await page.fill('input[type="password"]', 'buro211431*');
+    const adminEmail = process.env.ADMIN_TEST_EMAIL || 'workspace_admin@buropanama.com';
+    const adminPassword = process.env.ADMIN_TEST_PASSWORD || 'buro211431*';
+    await page.fill('input[type="email"]', adminEmail);
+    await page.fill('input[type="password"]', adminPassword);
 
     // 4. Hacer clic en "VERIFICAR IDENTIDAD"
     await page.click('button:has-text("VERIFICAR IDENTIDAD")');

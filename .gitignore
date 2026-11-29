@@ -27,3 +27,15 @@ dist-ssr
 test-results/
 playwright-report/
 playwright/.cache/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Scratch and test scripts
+test-*.js
+check-*.js
+create-admin.js
+count-members.js
+tsc_*.txt

@@ -58,16 +58,33 @@ const Settings: React.FC = () => {
                     logoUrl: settings.logo_url || ''
                 });
 
-                const smtp = settings.smtp || {};
+                // Load secure SMTP credentials from tenant_secrets
+                const { data: secretData } = await supabase
+                    .from('tenant_secrets')
+                    .select('*')
+                    .eq('tenant_id', data.id)
+                    .maybeSingle();
 
-                setSmtpData({
-                    host: smtp.host || '',
-                    port: smtp.port || 587,
-                    username: smtp.username || '',
-                    password: smtp.password || '',
-                    senderEmail: smtp.sender_email || '',
-                    senderName: smtp.sender_name || ''
-                });
+                if (secretData) {
+                    setSmtpData({
+                        host: secretData.smtp_host || '',
+                        port: secretData.smtp_port || 587,
+                        username: secretData.smtp_username || '',
+                        password: secretData.smtp_password || '',
+                        senderEmail: secretData.smtp_sender_email || '',
+                        senderName: secretData.smtp_sender_name || ''
+                    });
+                } else if (settings.smtp) {
+                    const smtp = settings.smtp;
+                    setSmtpData({
+                        host: smtp.host || '',
+                        port: smtp.port || 587,
+                        username: smtp.username || '',
+                        password: smtp.password || '',
+                        senderEmail: smtp.sender_email || '',
+                        senderName: smtp.sender_name || ''
+                    });
+                }
             }
         } catch (err: any) {
             console.error('Error loading settings:', err);
@@ -123,31 +140,21 @@ const Settings: React.FC = () => {
         setSaving(true);
 
         try {
-            // Get current settings object to merge
-            const { data: currentTenant } = await supabase
-                .from('tenants')
-                .select('settings')
-                .eq('id', tenant?.id)
-                .single();
+            if (!tenant?.id) throw new Error('Tenant no identificado.');
 
-            const mergedSettings = {
-                ...(currentTenant?.settings || {}),
-                smtp: {
-                    host: smtpData.host,
-                    port: smtpData.port,
-                    username: smtpData.username,
-                    password: smtpData.password,
-                    sender_email: smtpData.senderEmail,
-                    sender_name: smtpData.senderName
-                }
-            };
-
+            // Upsert into secure tenant_secrets table
             const { error } = await supabase
-                .from('tenants')
-                .update({
-                    settings: mergedSettings
-                })
-                .eq('id', tenant?.id);
+                .from('tenant_secrets')
+                .upsert({
+                    tenant_id: tenant.id,
+                    smtp_host: smtpData.host,
+                    smtp_port: smtpData.port,
+                    smtp_username: smtpData.username,
+                    smtp_password: smtpData.password,
+                    smtp_sender_email: smtpData.senderEmail,
+                    smtp_sender_name: smtpData.senderName,
+                    updated_at: new Date().toISOString()
+                }, { onConflict: 'tenant_id' });
 
             if (error) throw error;
 
