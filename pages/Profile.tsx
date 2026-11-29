@@ -16,49 +16,75 @@ interface ProfileProps {
 const PaymentsModal: React.FC<{ payments: Payment[]; onClose: () => void }> = ({ payments, onClose }) => {
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-6 animate-fade">
-      <div className="absolute inset-0 bg-[var(--on-primary-fixed)]/80 backdrop-blur-3xl" onClick={onClose}></div>
-      <div className="relative w-full max-w-2xl bg-[var(--surface)] rounded-3xl p-8 sm:p-20 shadow-2xl flex flex-col max-h-[85vh] border border-[var(--outline-variant)]/20 shadow-[0_100px_200px_-50px_rgba(0,0,0,0.5)] overflow-hidden">
-        <div className="flex justify-between items-start mb-16 shrink-0">
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+      <div className="relative w-full max-w-2xl bg-white rounded-3xl p-6 sm:p-10 shadow-2xl flex flex-col max-h-[85vh] border border-stone-200 overflow-hidden">
+        <div className="flex justify-between items-start mb-6 shrink-0 border-b border-stone-100 pb-5">
           <div>
-            <span className="label-md opacity-40 mb-2 block tracking-[0.4em]">ARCHIVO HISTÓRICO</span>
-            <h2 className="display-lg text-4xl uppercase font-display tracking-tighter text-[var(--on-primary-fixed)]">Transacciones</h2>
+            <span className="text-[10px] font-bold text-stone-400 tracking-[0.25em] uppercase block mb-1">
+              Registro Contable • Buró
+            </span>
+            <h2 className="text-2xl font-black uppercase font-display tracking-tight text-[#11171D]">
+              Historial de Transacciones
+            </h2>
           </div>
           <button
             onClick={onClose}
-            className="size-16 rounded-xl bg-white border border-[var(--outline-variant)]/20 flex items-center justify-center hover:bg-[var(--on-primary-fixed)] hover:text-white transition-all duration-500 active:scale-95 shadow-sm"
+            className="size-10 rounded-xl bg-stone-100 border border-stone-200 flex items-center justify-center text-stone-600 hover:bg-[#11171D] hover:text-[#FDE910] hover:border-[#11171D] transition-all"
+            aria-label="Cerrar modal"
           >
-            <Icon name="close" className="!text-xl" />
+            <Icon name="close" className="!text-lg" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto no-scrollbar space-y-6 pr-2">
+        <div className="flex-1 overflow-y-auto space-y-3 pr-1">
           {payments.length === 0 ? (
-            <div className="py-24 text-center space-y-6 opacity-20">
-              <Icon name="receipt_long" className="!text-6xl" />
-              <p className="label-md tracking-widest uppercase">Sin registros detectados</p>
+            <div className="py-16 text-center space-y-3">
+              <div className="size-14 rounded-2xl bg-stone-100 text-stone-400 flex items-center justify-center mx-auto">
+                <Icon name="receipt_long" className="!text-3xl" />
+              </div>
+              <p className="text-xs font-bold text-stone-500 uppercase tracking-widest">
+                Sin transacciones registradas
+              </p>
+              <p className="text-xs text-stone-400">
+                Tus pagos de membresía y consumos adicionales aparecerán aquí.
+              </p>
             </div>
           ) : (
             payments.map((payment) => (
-              <div 
-                key={payment.id} 
-                className="group p-8 rounded-xl bg-[var(--surface-container-low)] hover:bg-[var(--on-primary-fixed)] transition-all duration-700 flex flex-col sm:flex-row sm:items-center justify-between gap-6 hover:shadow-2xl hover:-translate-y-1"
+              <div
+                key={payment.id}
+                className="p-5 rounded-2xl bg-stone-50 border border-stone-200/80 hover:border-stone-300 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
-                <div className="flex items-center gap-8">
-                  <div className={`size-16 rounded-xl flex items-center justify-center transition-all duration-700 group-hover:bg-white/10 ${
-                    payment.status === 'completed' ? 'bg-[var(--on-primary-fixed)]/5 text-[var(--on-primary-fixed)]' : 'bg-[var(--primary)]/20 text-[var(--on-primary-fixed)]'
-                  } group-hover:text-[var(--primary)]`}>
-                    <Icon name={payment.status === 'completed' ? 'check' : 'pending'} className="!text-3xl" />
+                <div className="flex items-center gap-4">
+                  <div
+                    className={`size-11 rounded-xl flex items-center justify-center shrink-0 ${
+                      payment.status === 'completed'
+                        ? 'bg-[#11171D] text-[#FDE910]'
+                        : 'bg-amber-100 text-amber-700'
+                    }`}
+                  >
+                    <Icon name={payment.status === 'completed' ? 'check' : 'pending'} className="!text-xl" />
                   </div>
                   <div>
-                    <p className="title-md font-display uppercase tracking-tighter text-[var(--on-primary-fixed)] group-hover:text-white transition-colors">{payment.description || 'Cuota de Membresía'}</p>
-                    <p className="label-md text-[10px] opacity-40 mt-1 group-hover:text-white/40 transition-colors uppercase tracking-[0.2em]">
-                      {new Date(payment.created_at).toLocaleDateString('es-PA', { day: '2-digit', month: 'long', year: 'numeric' })}
+                    <p className="text-sm font-bold text-[#11171D] uppercase tracking-tight">
+                      {payment.description || 'Cuota de Membresía'}
+                    </p>
+                    <p className="text-[11px] text-stone-500 font-medium">
+                      {new Date(payment.created_at).toLocaleDateString('es-PA', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric'
+                      })}
                     </p>
                   </div>
                 </div>
                 <div className="text-left sm:text-right">
-                  <p className="display-lg text-3xl font-display tracking-tighter text-[var(--on-primary-fixed)] group-hover:text-white transition-colors">${payment.amount.toLocaleString()}</p>
-                  <p className="label-md text-[10px] uppercase tracking-widest opacity-40 group-hover:text-[var(--primary)] transition-colors">{payment.payment_method}</p>
+                  <p className="text-lg font-black text-[#11171D] tracking-tight">
+                    ${Number(payment.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </p>
+                  <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-stone-500 bg-stone-200/60 px-2 py-0.5 rounded">
+                    {payment.payment_method || 'Tarjeta'}
+                  </span>
                 </div>
               </div>
             ))
@@ -69,7 +95,6 @@ const PaymentsModal: React.FC<{ payments: Payment[]; onClose: () => void }> = ({
   );
 };
 
-
 const Profile: React.FC<ProfileProps> = ({ role, onRoleChange }) => {
   const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -79,7 +104,7 @@ const Profile: React.FC<ProfileProps> = ({ role, onRoleChange }) => {
   const [membership, setMembership] = useState<Membership | null>(null);
   const [payments, setPayments] = useState<Payment[]>([]);
   const [isEditing, setIsEditing] = useState(false);
-  const [editData, setEditData] = useState<any>({});
+  const [editData, setEditData] = useState<{ name?: string; phone?: string; company?: string }>({});
 
   // Modals Visibility
   const [showPasswordModal, setShowPasswordModal] = useState(false);
@@ -87,7 +112,7 @@ const Profile: React.FC<ProfileProps> = ({ role, onRoleChange }) => {
   const [passwords, setPasswords] = useState({ new: '', confirm: '' });
   const [passLoading, setPassLoading] = useState(false);
   const [showNotificationModal, setShowNotificationModal] = useState(false);
-  const [notificationSettings, setNotificationSettings] = useState<any>({
+  const [notificationSettings, setNotificationSettings] = useState<{ notifications: { email: boolean; push: boolean } }>({
     notifications: { email: true, push: true }
   });
 
@@ -117,9 +142,8 @@ const Profile: React.FC<ProfileProps> = ({ role, onRoleChange }) => {
       setNotificationSettings(profileRes.data.settings || { notifications: { email: true, push: true } });
       setMembership(membershipRes.data as unknown as Membership);
       setPayments(paymentsRes.data || []);
-
     } catch (err) {
-      console.error('Error fetching data:', err);
+      console.error('Error fetching profile data:', err);
     } finally {
       setLoading(false);
     }
@@ -140,18 +164,18 @@ const Profile: React.FC<ProfileProps> = ({ role, onRoleChange }) => {
 
       if (error) throw error;
       if (profile) setProfile({ ...profile, name: editData.name, phone: editData.phone, company: editData.company });
-      
+
       confetti({
-        particleCount: 150,
-        spread: 70,
+        particleCount: 100,
+        spread: 60,
         origin: { y: 0.6 },
-        colors: ['#FDE910', '#11171D', '#FFFFFF']
+        colors: ['#FDE910', '#11171D', '#E2E8F0']
       });
 
       setIsEditing(false);
-      toast.success('Perfil actualizado con éxito');
+      toast.success('Perfil actualizado correctamente');
     } catch (err: any) {
-      toast.error('Error: ' + err.message);
+      toast.error('Error al actualizar: ' + err.message);
     } finally {
       setSaving(false);
     }
@@ -164,18 +188,17 @@ const Profile: React.FC<ProfileProps> = ({ role, onRoleChange }) => {
     try {
       setSaving(true);
       const fileExt = file.name.split('.').pop();
-      const fileName = `${profile.id}/avatar-${Math.random()}.${fileExt}`;
-      const filePath = `${fileName}`;
+      const fileName = `${profile.id}/avatar-${Date.now()}.${fileExt}`;
 
       const { error: uploadError } = await supabase.storage
         .from('avatars')
-        .upload(filePath, file);
+        .upload(fileName, file, { upsert: true });
 
       if (uploadError) throw uploadError;
 
       const { data: { publicUrl } } = supabase.storage
         .from('avatars')
-        .getPublicUrl(filePath);
+        .getPublicUrl(fileName);
 
       const { error: updateError } = await supabase
         .from('profiles')
@@ -185,9 +208,9 @@ const Profile: React.FC<ProfileProps> = ({ role, onRoleChange }) => {
       if (updateError) throw updateError;
 
       setProfile({ ...profile, avatar_url: publicUrl });
-      toast.success('Foto de perfil actualizada');
+      toast.success('Fotografía de perfil actualizada');
     } catch (err: any) {
-      toast.error('Error al subir: ' + err.message);
+      toast.error('Error al subir imagen: ' + err.message);
     } finally {
       setSaving(false);
     }
@@ -195,6 +218,10 @@ const Profile: React.FC<ProfileProps> = ({ role, onRoleChange }) => {
 
   const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (passwords.new.length < 6) {
+      toast.error('La contraseña debe tener al menos 6 caracteres');
+      return;
+    }
     if (passwords.new !== passwords.confirm) {
       toast.error('Las contraseñas no coinciden');
       return;
@@ -253,413 +280,569 @@ const Profile: React.FC<ProfileProps> = ({ role, onRoleChange }) => {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <LabeledProgressIndicator labels={['Cargando perfil...']} intervalMs={1500} />
+        <LabeledProgressIndicator labels={['Sincronizando credenciales...', 'Cargando perfil corporativo...']} intervalMs={1200} />
       </div>
     );
   }
 
-  const placeholderAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(profile?.name || 'User')}&background=FDE910&color=11171D`;
+  const placeholderAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(profile?.name || 'User')}&background=11171D&color=FDE910&bold=true`;
+  const tierName = membership?.tier?.name || 'Membresía Individual';
+  const monthlyCredits = membership?.tier?.monthly_credits || 100;
+  const currentCredits = Number(profile?.credits || 0);
+  const creditsPercent = Math.min(Math.round((currentCredits / (monthlyCredits || 1)) * 100), 100);
 
   return (
-    <div className="space-y-12 animate-fade pb-20">
-      {/* Minimalist Header */}
-      <header className="flex flex-col md:flex-row md:items-center justify-between gap-8 pb-10 border-b border-[var(--outline-variant)]/10">
-        <div className="flex flex-col">
-            <div className="flex items-center gap-5 mb-4">
-                <div className="size-14 bg-[#6b6d00] text-white rounded-xl flex items-center justify-center shadow-lg">
-                    <Icon name="person" className="!text-3xl" />
-                </div>
-                <h1 className="text-2xl md:text-3xl font-black tracking-tighter uppercase leading-none">Mi Perfil</h1>
+    <div className="space-y-8 animate-fade pb-36 max-w-7xl mx-auto">
+      {/* Editorial Header */}
+      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-stone-200">
+        <div>
+          <div className="flex items-center gap-3 mb-2">
+            <div className="size-10 bg-[#11171D] text-[#FDE910] rounded-xl flex items-center justify-center font-black shadow-sm">
+              <Icon name="person" className="!text-xl" />
             </div>
-            <p className="text-sm font-medium opacity-60 font-jakarta leading-relaxed max-w-2xl">
-                Configuración de identidad corporativa, gestión de membresía y preferencias de cuenta.
-            </p>
+            <div>
+              <span className="text-[10px] font-bold text-stone-400 uppercase tracking-[0.25em] block">
+                Cuenta & Credenciales
+              </span>
+              <h1 className="text-2xl font-black text-[#11171D] uppercase tracking-tight font-display">
+                Perfil de Miembro
+              </h1>
+            </div>
+          </div>
+          <p className="text-xs text-stone-500 font-medium max-w-xl">
+            Gestión de identidad corporativa, plan de acceso en Buró Panamá y configuración de seguridad.
+          </p>
         </div>
 
-        <div className="flex items-center gap-4">
-             <button 
-                onClick={handleLogout}
-                className="px-6 py-3 bg-red-50 text-red-500 rounded-lg text-[10px] font-black uppercase tracking-[0.2em] hover:bg-red-500 hover:text-white transition-all duration-500 flex items-center gap-2"
-            >
-                <Icon name="logout" className="!text-sm" />
-                Salir
-            </button>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={handleLogout}
+            className="px-4 py-2.5 bg-red-50 text-red-600 hover:bg-red-600 hover:text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 border border-red-200/60 shadow-sm"
+          >
+            <Icon name="logout" className="!text-base" />
+            Cerrar Sesión
+          </button>
         </div>
       </header>
 
-      {/* Profile Overview Banner */}
-      <div className="flex flex-col lg:flex-row items-center gap-12 md:gap-20 p-8 md:p-16 bg-[var(--surface-container-low)] rounded-3xl border border-[var(--outline-variant)]/10">
-        <div className="relative group/avatar shrink-0">
-          <div className="size-48 md:size-64 rounded-3xl overflow-hidden border border-[var(--outline-variant)]/20 p-2 bg-white/50 backdrop-blur-3xl shadow-2xl rotate-3 group-hover:rotate-0 transition-all duration-1000">
-            <img 
-              src={profile?.avatar_url || placeholderAvatar} 
-              alt="Profile" 
-              className="w-full h-full rounded-xl object-cover scale-110 group-hover:scale-100 transition-transform duration-1000 ease-out grayscale group-hover:grayscale-0"
+      {/* Hero Identity Banner */}
+      <div className="bg-white rounded-3xl border border-stone-200 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row items-center md:items-start gap-6 sm:gap-8">
+        {/* Avatar */}
+        <div className="relative shrink-0">
+          <div className="size-28 sm:size-32 rounded-2xl overflow-hidden border-2 border-stone-200 shadow-md bg-stone-100">
+            <img
+              src={profile?.avatar_url || placeholderAvatar}
+              alt={profile?.name || 'Miembro'}
+              className="w-full h-full object-cover"
             />
           </div>
-          <button 
+          <button
             onClick={() => fileInputRef.current?.click()}
-            className="absolute -bottom-4 -right-4 size-16 bg-[var(--on-primary-fixed)] text-[var(--primary)] rounded-lg flex items-center justify-center shadow-2xl hover:scale-110 transition-all duration-500 border border-white/20 z-10"
+            className="absolute -bottom-2 -right-2 size-9 bg-[#11171D] text-[#FDE910] hover:bg-[#FDE910] hover:text-[#11171D] rounded-xl flex items-center justify-center shadow-lg transition-all border-2 border-white"
+            title="Actualizar foto de perfil"
+            disabled={saving}
           >
-            <Icon name="photo_camera" className="!text-2xl" />
+            <Icon name="photo_camera" className="!text-base" />
           </button>
-          <input type="file" ref={fileInputRef} onChange={handleAvatarUpload} className="hidden" accept="image/*" />
+          <input
+            type="file"
+            ref={fileInputRef}
+            onChange={handleAvatarUpload}
+            className="hidden"
+            accept="image/*"
+          />
         </div>
 
-        <div className="flex-1 text-center lg:text-left space-y-6">
-            <div className="space-y-4">
-                <span className="label-md opacity-40 border-l-[3px] border-[var(--on-primary-fixed)] pl-4 tracking-[0.4em] uppercase block font-black text-[10px]">Identidad Corporativa</span>
-                <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tighter leading-none text-[var(--on-primary-fixed)] truncate">
-                    {profile?.name}
-                </h2>
-                <p className="text-lg md:text-xl opacity-40 font-jakarta font-medium lowercase">
-                    {profile?.email}
-                </p>
+        {/* Member Data Summary */}
+        <div className="flex-1 text-center md:text-left space-y-3">
+          <div>
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-stone-100 text-stone-600 text-[10px] font-bold uppercase tracking-wider mb-2">
+              <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              Miembro Activo • Atelier Buró
             </div>
-            <div className="flex flex-wrap justify-center lg:justify-start gap-4">
-                {(() => {
-                    const name = (membership?.tier?.name || '').toLowerCase();
-                    const isPremium = name.includes('premium') || name.includes('elite') || name.includes('gold');
-                    const isPlus = name.includes('plus');
-                    const isBasico = name.includes('basic') || name.includes('básico');
-                    const isFlexible = name.includes('flex');
+            <h2 className="text-2xl sm:text-3xl font-black text-[#11171D] uppercase tracking-tight font-display">
+              {profile?.name || 'Usuario Buró'}
+            </h2>
+            <p className="text-sm text-stone-500 font-medium">
+              {profile?.email}
+            </p>
+          </div>
 
-                    let badgeClass = "bg-white/50 border-[var(--outline-variant)]/30 text-[var(--on-primary-fixed)]";
-                    if (isPremium) badgeClass = "bg-black border-black text-[var(--primary)]";
-                    else if (isPlus) badgeClass = "bg-[#F5F3FF] border-purple-200 text-[#6D28D9]";
-                    else if (isBasico) badgeClass = "bg-[#F0FFF4] border-green-200 text-[#059669]";
-                    else if (isFlexible) badgeClass = "bg-[#F0F9FF] border-blue-200 text-[#0284C7]";
-
-                    return (
-                        <div className={`px-6 py-2 backdrop-blur-xl rounded-lg border ${badgeClass}`}>
-                            <span className="text-[10px] font-bold uppercase tracking-widest font-jakarta">{membership?.tier?.name || 'Invitado'}</span>
-                        </div>
-                    );
-                })()}
-                <div className="px-6 py-2 bg-green-50 rounded-lg border border-green-100">
-                    <span className="text-[10px] font-bold text-green-600 uppercase tracking-widest font-jakarta">Estado: Activo</span>
-                </div>
+          <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 pt-1">
+            <div className="px-3 py-1 bg-[#11171D] text-[#FDE910] rounded-lg text-xs font-black uppercase tracking-wider">
+              {tierName}
             </div>
+            {profile?.company && (
+              <div className="px-3 py-1 bg-stone-100 text-stone-700 rounded-lg text-xs font-semibold flex items-center gap-1.5 border border-stone-200">
+                <Icon name="business" className="!text-xs text-stone-500" />
+                {profile.company}
+              </div>
+            )}
+            <div className="px-3 py-1 bg-emerald-50 text-emerald-700 rounded-lg text-xs font-semibold border border-emerald-200 flex items-center gap-1">
+              <Icon name="verified" className="!text-xs" />
+              Verificado
+            </div>
+          </div>
+        </div>
+
+        {/* Edit Button */}
+        <div className="shrink-0 pt-2">
+          <button
+            onClick={() => {
+              setEditData({ name: profile?.name, phone: profile?.phone, company: profile?.company });
+              setIsEditing(!isEditing);
+            }}
+            className={`px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 border ${
+              isEditing
+                ? 'bg-stone-100 text-stone-700 border-stone-300'
+                : 'bg-[#11171D] text-[#FDE910] border-[#11171D] hover:bg-stone-800'
+            }`}
+          >
+            <Icon name={isEditing ? 'close' : 'edit'} className="!text-sm" />
+            {isEditing ? 'Cancelar Edición' : 'Editar Datos'}
+          </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 md:gap-20">
-        {/* Left Column - Financials & Role */}
-        <div className="lg:col-span-4 space-y-12">
-          {/* Membership Status */}
-          <div className="card-workspace p-10 space-y-10 group relative overflow-hidden">
-            {(() => {
-                const name = (membership?.tier?.name || '').toLowerCase();
-                const isPremium = name.includes('premium') || name.includes('elite') || name.includes('gold');
-                const isPlus = name.includes('plus');
-                const isBasico = name.includes('basic') || name.includes('básico');
-                const isFlexible = name.includes('flex');
+      {/* Main Grid: Left Financials / Right Info & Security */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        {/* Left Column (4 cols) */}
+        <div className="lg:col-span-4 space-y-6">
+          {/* Membership Card */}
+          <div className="bg-white rounded-3xl border border-stone-200 p-6 space-y-6 shadow-sm">
+            <div className="flex items-center justify-between border-b border-stone-100 pb-4">
+              <div>
+                <span className="text-[10px] font-bold text-stone-400 uppercase tracking-widest block">
+                  Categoría
+                </span>
+                <h3 className="text-xl font-black text-[#11171D] uppercase tracking-tight font-display">
+                  {tierName}
+                </h3>
+              </div>
+              <span className="size-8 rounded-xl bg-stone-100 text-[#11171D] flex items-center justify-center">
+                <Icon name="workspace_premium" className="!text-lg" />
+              </span>
+            </div>
 
-                let titleColor = "text-[var(--on-primary-fixed)]";
-                let accentColor = "bg-[var(--on-primary-fixed)]";
-                let containerClass = "";
+            {/* Credits Meter */}
+            <div className="space-y-3">
+              <div className="flex justify-between items-baseline">
+                <span className="text-xs font-bold text-stone-500 uppercase tracking-wider">
+                  Créditos Disponibles
+                </span>
+                <span className="text-2xl font-black text-[#11171D] font-display">
+                  {currentCredits} <span className="text-xs text-stone-400 font-medium">/ {monthlyCredits}</span>
+                </span>
+              </div>
+              <div className="h-2.5 w-full bg-stone-100 rounded-full overflow-hidden p-0.5 border border-stone-200">
+                <div
+                  className="h-full bg-[#11171D] rounded-full transition-all duration-700 ease-out"
+                  style={{ width: `${creditsPercent}%` }}
+                />
+              </div>
+              <p className="text-[11px] text-stone-500">
+                Utilízalos para reservar salas de conferencias, hot desks y áreas privadas.
+              </p>
+            </div>
 
-                if (isPremium) {
-                    titleColor = "text-[var(--primary)]";
-                    accentColor = "bg-[var(--primary)]";
-                    containerClass = "bg-black border-black shadow-[0_40px_80px_-20px_rgba(0,0,0,0.5)]";
-                } else if (isPlus) {
-                    accentColor = "bg-purple-500";
-                    containerClass = "bg-[#F5F3FF] border-purple-100";
-                } else if (isBasico) {
-                    accentColor = "bg-green-500";
-                    containerClass = "bg-[#F0FFF4] border-green-100";
-                } else if (isFlexible) {
-                    accentColor = "bg-blue-500";
-                    containerClass = "bg-[#F0F9FF] border-blue-100";
-                }
-
-                return (
-                    <>
-                        <div className={`transition-all duration-700 p-10 space-y-10 rounded-2xl ${containerClass}`}>
-                            <div className="flex items-center gap-4">
-                                <span className={`label-md opacity-30 text-[9px] uppercase tracking-widest ${isPremium ? 'text-white' : ''}`}>Estado Actual</span>
-                                <div className={`h-px flex-1 ${isPremium ? 'bg-white/10' : 'bg-[var(--on-primary-fixed)]/10'}`}></div>
-                            </div>
-                            <div className="space-y-1">
-                                <p className={`label-md text-[10px] opacity-40 uppercase tracking-widest ${isPremium ? 'text-white' : ''}`}>Plan Vigente</p>
-                                <h3 className={`headline-md text-3xl font-display uppercase tracking-tighter ${isPremium ? 'text-white' : 'text-[var(--on-primary-fixed)]'}`}>{membership?.tier?.name || 'Invitado Global'}</h3>
-                            </div>
-                            
-                            <div className={`space-y-6 pt-8 border-t ${isPremium ? 'border-white/10' : 'border-[var(--outline-variant)]/10'}`}>
-                                <div className="flex justify-between items-end">
-                                    <span className={`label-md text-[10px] font-bold uppercase tracking-widest opacity-40 ${isPremium ? 'text-white' : ''}`}>Créditos de Acceso</span>
-                                    <span className={`display-lg text-4xl tracking-tighter leading-none ${isPremium ? 'text-[var(--primary)]' : 'text-[var(--on-primary-fixed)]'}`}>{Number(profile?.credits || 0).toLocaleString()}</span>
-                                </div>
-                                <div className={`h-2 w-full rounded-lg overflow-hidden ${isPremium ? 'bg-white/5' : 'bg-[var(--surface-container-high)]'}`}>
-                                    <div 
-                                        className={`h-full transition-all duration-1000 ease-in-out ${accentColor}`} 
-                                        style={{ width: `${Math.min(((profile?.credits || 0) / (membership?.tier?.monthly_credits || 100)) * 100, 100)}%` }}
-                                    ></div>
-                                </div>
-                            </div>
-
-                            <button 
-                                onClick={() => navigate('/plans')}
-                                className={`w-full py-6 rounded-xl label-md font-black uppercase tracking-[0.2em] transition-all duration-700 active:scale-95 shadow-lg ${isPremium ? 'bg-[var(--primary)] text-black hover:bg-white' : 'border-2 border-[var(--on-primary-fixed)] text-[var(--on-primary-fixed)] hover:bg-[var(--on-primary-fixed)] hover:text-white'}`}
-                            >
-                                Mejorar Categoría
-                            </button>
-                        </div>
-                    </>
-                );
-            })()}
+            <button
+              onClick={() => navigate('/plans')}
+              className="w-full py-3 bg-stone-100 hover:bg-[#11171D] hover:text-[#FDE910] text-[#11171D] rounded-xl text-xs font-bold uppercase tracking-wider transition-all border border-stone-200 flex items-center justify-center gap-2"
+            >
+              <Icon name="explore" className="!text-sm" />
+              Ver Planes & Upgrades
+            </button>
           </div>
 
-          {/* Balance Card */}
-          <div className="p-10 bg-[var(--on-primary-fixed)] text-white rounded-3xl space-y-10 relative overflow-hidden shadow-2xl group">
-            <div className="absolute top-0 right-0 w-48 h-48 bg-[var(--primary)]/10 blur-[80px] rounded-xl translate-x-1/2 -translate-y-1/2 group-hover:scale-150 transition-transform duration-1000"></div>
-            <div className="flex justify-between items-start relative z-10">
+          {/* Balance / Capital Corporativo */}
+          <div className="bg-[#11171D] text-white rounded-3xl p-6 space-y-6 shadow-md relative overflow-hidden">
+            <div className="flex justify-between items-start">
               <div>
-                <p className="label-md text-[10px] opacity-40 uppercase tracking-widest mb-2 font-black">Capital Corporativo</p>
-                <p className="display-lg text-6xl tracking-tighter font-display leading-none">$0.<span className="opacity-30">00</span></p>
+                <span className="text-[10px] font-bold text-stone-400 uppercase tracking-widest block mb-1">
+                  Saldo de Cuenta
+                </span>
+                <p className="text-4xl font-black tracking-tight font-display text-white">
+                  $0.<span className="text-stone-400 text-2xl">00</span>
+                </p>
               </div>
-              <Icon name="account_balance_wallet" className="!text-4xl text-[var(--primary)]" />
+              <div className="size-11 rounded-xl bg-white/10 text-[#FDE910] flex items-center justify-center">
+                <Icon name="account_balance_wallet" className="!text-xl" />
+              </div>
             </div>
-            <div className="flex gap-4 relative z-10">
-              <button className="flex-1 py-5 bg-white/5 hover:bg-white/10 rounded-xl label-md font-black text-[10px] uppercase tracking-widest transition-all border border-white/10 backdrop-blur-md">Recargar</button>
-              <button 
+
+            <p className="text-xs text-stone-400">
+              Saldo disponible para servicios de cafetería, impresiones y horas extras de reunión.
+            </p>
+
+            <div className="flex gap-3">
+              <button
                 onClick={() => setShowPaymentsModal(true)}
-                className="flex-1 py-5 bg-[var(--primary)] text-[var(--on-primary-fixed)] rounded-xl label-md font-black text-[10px] uppercase tracking-widest transition-all hover:bg-white hover:shadow-2xl active:scale-95"
-              >Historial</button>
+                className="flex-1 py-3 bg-[#FDE910] text-[#11171D] hover:bg-white rounded-xl text-xs font-black uppercase tracking-wider transition-all text-center shadow-sm"
+              >
+                Transacciones
+              </button>
+              <button
+                onClick={() => toast.success('Para recargar saldo, acércate al mostrador de Atelier o contáctanos.')}
+                className="flex-1 py-3 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all border border-white/10 text-center"
+              >
+                Recargar
+              </button>
             </div>
           </div>
 
-          {/* Role Toggle Switcher - Only visible to verified staff/admin */}
+          {/* Admin / Staff Switcher */}
           {isStaffOrAdmin && (
-            <div className="flex items-center justify-between p-8 bg-[var(--surface-container-low)] rounded-3xl border border-[var(--outline-variant)]/20 animate-fade group">
+            <div className="bg-stone-50 rounded-2xl border border-stone-200 p-5 flex items-center justify-between gap-4">
               <div>
-                <p className="label-md text-[10px] opacity-40 uppercase tracking-widest mb-1 font-black">Modo de Interacción</p>
-                <p className="title-md font-display uppercase tracking-tighter text-[var(--on-primary-fixed)]">{role === 'admin' ? 'WORKSPACE STAFF' : 'MEMBRESÍA ACTIVA'}</p>
+                <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">
+                  Rol del Sistema
+                </span>
+                <p className="text-xs font-black text-[#11171D] uppercase">
+                  {role === 'admin' ? 'Modo Staff / Administrador' : 'Modo Miembro Normal'}
+                </p>
               </div>
-              <button 
+              <button
                 onClick={handleRoleToggle}
-                className={`px-6 py-3 rounded-xl label-md font-black uppercase text-[10px] tracking-widest transition-all duration-500 shadow-xl border ${role === 'admin' ? 'bg-[var(--on-primary-fixed)] text-white border-black' : 'bg-white text-[var(--on-primary-fixed)] hover:bg-[var(--on-primary-fixed)] hover:text-white border-[var(--outline-variant)]/30'}`}
+                className="px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider bg-[#11171D] text-[#FDE910] hover:bg-stone-800 transition-all shadow-sm"
               >
-                {role === 'admin' ? 'STAFF ACTIVO' : 'PANELES ADMIN'}
+                {role === 'admin' ? 'Ver como Miembro' : 'Panel Staff'}
               </button>
             </div>
           )}
         </div>
 
-        {/* Right Column - User Data & Controls */}
-        <div className="lg:col-span-8 space-y-20">
-          {/* Main Info Section */}
-          <div className="space-y-16">
-            <div className="flex justify-between items-end border-b border-[var(--outline-variant)]/20 pb-10">
-              <div className="space-y-4">
-                <h2 className="display-lg text-2xl md:text-3xl uppercase font-display tracking-tighter text-[var(--on-primary-fixed)]">Credenciales Corporativas</h2>
-                <p className="label-md text-[11px] opacity-40 uppercase tracking-[0.2em] font-black">Gestión de identidad global dentro del ecosistema BURÓ</p>
-              </div>
-              <button 
-                onClick={() => {
-                  setEditData({...profile});
-                  setIsEditing(prev => !prev);
-                }}
-                className={`label-md text-[10px] font-black uppercase tracking-[0.2em] transition-all duration-500 pb-2 border-b-2 ${isEditing ? 'text-red-500 border-red-500 opacity-100' : 'text-[var(--on-primary-fixed)] border-[var(--primary)] opacity-40 hover:opacity-100'}`}
-              >
-                {isEditing ? 'Descartar Cambios' : 'Editar Particularidades'}
-              </button>
+        {/* Right Column (8 cols) */}
+        <div className="lg:col-span-8 space-y-6">
+          {/* Corporate Credentials Card */}
+          <div className="bg-white rounded-3xl border border-stone-200 p-6 sm:p-8 shadow-sm space-y-6">
+            <div className="border-b border-stone-100 pb-4">
+              <span className="text-[10px] font-bold text-stone-400 uppercase tracking-widest block mb-1">
+                Ficha de Membresía
+              </span>
+              <h3 className="text-xl font-black text-[#11171D] uppercase tracking-tight font-display">
+                Credenciales Corporativas
+              </h3>
             </div>
 
             {isEditing ? (
-              <form onSubmit={handleUpdateProfile} className="grid grid-cols-1 md:grid-cols-2 gap-12 animate-fade">
-                <div className="space-y-4">
-                  <label className="label-md text-[10px] opacity-40 uppercase tracking-widest ml-1 font-black">Nombre Completo / Razón Social</label>
-                  <input 
-                    type="text" required value={editData.name || ''}
-                    onChange={(e) => setEditData({...editData, name: e.target.value})}
-                    className="w-full bg-transparent border-b-2 border-[var(--outline-variant)]/30 focus:border-[var(--on-primary-fixed)] py-5 outline-none transition-all title-md font-display uppercase tracking-widest"
-                  />
+              <form onSubmit={handleUpdateProfile} className="space-y-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-stone-600 uppercase tracking-wider block">
+                      Nombre Completo *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={editData.name || ''}
+                      onChange={(e) => setEditData({ ...editData, name: e.target.value })}
+                      className="w-full px-4 py-3 rounded-xl border border-stone-300 focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D] text-sm text-[#11171D] font-medium outline-none transition-all"
+                      placeholder="Ej. Ana Lucía Morales"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-stone-600 uppercase tracking-wider block">
+                      Empresa / Estudio / Razón Social
+                    </label>
+                    <input
+                      type="text"
+                      value={editData.company || ''}
+                      onChange={(e) => setEditData({ ...editData, company: e.target.value })}
+                      className="w-full px-4 py-3 rounded-xl border border-stone-300 focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D] text-sm text-[#11171D] font-medium outline-none transition-all"
+                      placeholder="Ej. Studio Atelier S.A."
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-stone-600 uppercase tracking-wider block">
+                      Teléfono de Contacto
+                    </label>
+                    <input
+                      type="tel"
+                      value={editData.phone || ''}
+                      onChange={(e) => setEditData({ ...editData, phone: e.target.value })}
+                      className="w-full px-4 py-3 rounded-xl border border-stone-300 focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D] text-sm text-[#11171D] font-medium outline-none transition-all"
+                      placeholder="+507 6000-0000"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-stone-400 uppercase tracking-wider block">
+                      Correo Electrónico (No editable)
+                    </label>
+                    <input
+                      type="email"
+                      disabled
+                      value={profile?.email || ''}
+                      className="w-full px-4 py-3 rounded-xl border border-stone-200 bg-stone-50 text-sm text-stone-400 font-medium cursor-not-allowed outline-none"
+                    />
+                  </div>
                 </div>
-                <div className="space-y-4">
-                  <label className="label-md text-[10px] opacity-40 uppercase tracking-widest ml-1 font-black">Estudio / Consultora / Startup</label>
-                  <input 
-                    type="text" value={editData.company || ''}
-                    onChange={(e) => setEditData({...editData, company: e.target.value})}
-                    className="w-full bg-transparent border-b-2 border-[var(--outline-variant)]/30 focus:border-[var(--on-primary-fixed)] py-5 outline-none transition-all title-md font-display uppercase tracking-widest"
-                  />
-                </div>
-                <div className="space-y-4">
-                  <label className="label-md text-[10px] opacity-40 uppercase tracking-widest ml-1 font-black">Frecuencia de Contacto (Teléfono)</label>
-                  <input 
-                    type="text" value={editData.phone || ''}
-                    onChange={(e) => setEditData({...editData, phone: e.target.value})}
-                    className="w-full bg-transparent border-b-2 border-[var(--outline-variant)]/30 focus:border-[var(--on-primary-fixed)] py-5 outline-none transition-all title-md font-display uppercase tracking-widest"
-                  />
-                </div>
-                <div className="flex items-end pt-6">
-                  <button 
-                    type="submit" disabled={saving}
-                    className="w-full py-6 bg-[var(--on-primary-fixed)] text-[var(--primary)] rounded-lg label-md font-black text-xs uppercase tracking-widest hover:scale-105 transition-all duration-700 active:scale-95 shadow-2xl shadow-black/20"
+
+                <div className="flex items-center justify-end gap-3 pt-3 border-t border-stone-100">
+                  <button
+                    type="button"
+                    onClick={() => setIsEditing(false)}
+                    className="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-stone-100 text-stone-600 hover:bg-stone-200 transition-all"
                   >
-                    {saving ? 'Sincronizando...' : 'Publicar Cambios'}
+                    Descartar
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider bg-[#11171D] text-[#FDE910] hover:bg-stone-800 transition-all shadow-md disabled:opacity-50"
+                  >
+                    {saving ? 'Guardando...' : 'Guardar Cambios'}
                   </button>
                 </div>
               </form>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-16">
-                <div className="space-y-4">
-                  <span className="label-md text-[10px] opacity-30 uppercase tracking-widest font-black">Dirección Digital</span>
-                  <div className="flex items-center gap-4">
-                    <p className="title-md font-display uppercase text-[var(--on-primary-fixed)] truncate">{profile?.email}</p>
-                    <Icon name="verified_user" className="!text-base text-green-500 animate-pulse" />
-                  </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div className="p-4 rounded-2xl bg-stone-50 border border-stone-100 space-y-1">
+                  <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">
+                    Nombre o Titular
+                  </span>
+                  <p className="text-base font-extrabold text-[#11171D]">
+                    {profile?.name || 'No especificado'}
+                  </p>
                 </div>
-                <div className="space-y-4">
-                  <span className="label-md text-[10px] opacity-30 uppercase tracking-widest font-black">Canal de Enlace</span>
-                  <p className="title-md font-display uppercase text-[var(--on-primary-fixed)]">{profile?.phone || 'Sin registro'}</p>
+
+                <div className="p-4 rounded-2xl bg-stone-50 border border-stone-100 space-y-1">
+                  <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">
+                    Empresa / Proyecto
+                  </span>
+                  <p className="text-base font-extrabold text-[#11171D]">
+                    {profile?.company || 'Particular / Independiente'}
+                  </p>
                 </div>
-                <div className="space-y-4">
-                  <span className="label-md text-[10px] opacity-30 uppercase tracking-widest font-black">Curado desde</span>
-                  <p className="title-md font-display uppercase text-[var(--on-primary-fixed)]">
-                    {profile?.created_at ? new Date(profile.created_at).toLocaleDateString('es-PA', { month: 'long', year: 'numeric' }) : '---'}
+
+                <div className="p-4 rounded-2xl bg-stone-50 border border-stone-100 space-y-1">
+                  <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">
+                    Canal de Contacto
+                  </span>
+                  <p className="text-base font-extrabold text-[#11171D]">
+                    {profile?.phone || 'Sin número registrado'}
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-stone-50 border border-stone-100 space-y-1">
+                  <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">
+                    Fecha de Ingreso
+                  </span>
+                  <p className="text-base font-extrabold text-[#11171D]">
+                    {profile?.created_at
+                      ? new Date(profile.created_at).toLocaleDateString('es-PA', {
+                          day: '2-digit',
+                          month: 'long',
+                          year: 'numeric'
+                        })
+                      : 'Activo'}
                   </p>
                 </div>
               </div>
             )}
           </div>
 
-          {/* Quick Actions Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
-            <button 
+          {/* Quick Security & Preferences Actions */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <button
               onClick={() => setShowPasswordModal(true)}
-              className="card-workspace p-10 group hover:shadow-2xl hover:border-[var(--on-primary-fixed)] transition-all duration-1000"
+              className="p-6 bg-white hover:bg-stone-50 rounded-3xl border border-stone-200 transition-all text-left group shadow-sm flex items-start gap-4"
             >
-              <div className="size-16 bg-[var(--surface-container-low)] rounded-xl flex items-center justify-center mb-6 group-hover:bg-[var(--on-primary-fixed)] group-hover:text-[var(--primary)] transition-all">
-                <Icon name="lock" className="!text-3xl" />
-              </div>
-              <p className="label-md font-black uppercase tracking-widest text-[var(--on-primary-fixed)] mt-8">Seguridad</p>
-              <p className="label-md text-[9px] opacity-40 lowercase mt-2 tracking-widest font-light">Gestión de accesos y protocolos</p>
-            </button>
-            
-            <button 
-              onClick={() => setShowNotificationModal(true)}
-              className="card-workspace p-10 group hover:shadow-2xl hover:border-[var(--on-primary-fixed)] transition-all duration-1000"
-            >
-              <div className="size-16 bg-[var(--surface-container-low)] rounded-xl flex items-center justify-center mb-6 group-hover:bg-[var(--on-primary-fixed)] group-hover:text-[var(--primary)] transition-all">
-                <Icon name="notifications_active" className="!text-3xl" />
-              </div>
-              <p className="label-md font-black uppercase tracking-widest text-[var(--on-primary-fixed)] mt-8">Canales</p>
-              <p className="label-md text-[9px] opacity-40 lowercase mt-2 tracking-widest font-light">Preferencias de alerta y avisos</p>
-            </button>
-
-            <button 
-              onClick={handleLogout}
-              className="p-10 bg-red-50 hover:bg-red-500 group transition-all duration-700 rounded-3xl space-y-6 text-left border border-red-100/50 shadow-xl shadow-red-500/5"
-            >
-              <div className="size-16 bg-white/50 backdrop-blur-md rounded-xl flex items-center justify-center group-hover:bg-white group-hover:scale-110 transition-all border border-red-100/20">
-                <Icon name="logout" className="!text-3xl text-red-400 group-hover:text-red-500" />
+              <div className="size-12 rounded-2xl bg-stone-100 text-[#11171D] group-hover:bg-[#11171D] group-hover:text-[#FDE910] transition-all flex items-center justify-center shrink-0">
+                <Icon name="lock" className="!text-xl" />
               </div>
               <div>
-                <p className="label-md font-black uppercase tracking-widest text-red-500 group-hover:text-white">Cerrar Sesión</p>
-                <p className="label-md text-[9px] text-red-300 group-hover:text-white/60 lowercase mt-1 font-light tracking-wide">Finalizar actividad global</p>
+                <p className="text-sm font-black text-[#11171D] uppercase tracking-tight">
+                  Seguridad & Contraseña
+                </p>
+                <p className="text-xs text-stone-500 mt-1">
+                  Actualiza tu clave de acceso al portal y credenciales de red.
+                </p>
+              </div>
+            </button>
+
+            <button
+              onClick={() => setShowNotificationModal(true)}
+              className="p-6 bg-white hover:bg-stone-50 rounded-3xl border border-stone-200 transition-all text-left group shadow-sm flex items-start gap-4"
+            >
+              <div className="size-12 rounded-2xl bg-stone-100 text-[#11171D] group-hover:bg-[#11171D] group-hover:text-[#FDE910] transition-all flex items-center justify-center shrink-0">
+                <Icon name="notifications" className="!text-xl" />
+              </div>
+              <div>
+                <p className="text-sm font-black text-[#11171D] uppercase tracking-tight">
+                  Canales de Alerta
+                </p>
+                <p className="text-xs text-stone-500 mt-1">
+                  Gestiona notificaciones de reservas, eventos y facturación.
+                </p>
               </div>
             </button>
           </div>
         </div>
       </div>
 
-      {/* Security Modals Subdued */}
+      {/* Password Modal */}
       {showPasswordModal && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-8 animate-fade">
-          <div className="absolute inset-0 bg-[#F1F0E8]/95 backdrop-blur-3xl" onClick={() => setShowPasswordModal(false)}></div>
-          <div className="relative w-full max-w-md bg-white rounded-3xl p-12 space-y-12 shadow-[0_100px_200px_-50px_rgba(0,0,0,0.5)] border border-[var(--outline-variant)]/20">
-            <div className="text-center space-y-6">
-              <div className="size-24 bg-[var(--surface-container-low)] rounded-lg mx-auto flex items-center justify-center text-[var(--on-primary-fixed)]">
-                  <Icon name="key_visualizer" className="!text-5xl" />
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-6 animate-fade">
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowPasswordModal(false)} />
+          <div className="relative w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-stone-200 space-y-6">
+            <div className="flex items-center justify-between border-b border-stone-100 pb-4">
+              <div>
+                <span className="text-[10px] font-bold text-stone-400 uppercase tracking-widest block mb-1">
+                  Credencial Maestra
+                </span>
+                <h2 className="text-xl font-black text-[#11171D] uppercase tracking-tight font-display">
+                  Cambiar Contraseña
+                </h2>
               </div>
-              <h2 className="display-lg text-4xl uppercase font-display tracking-tighter text-[var(--on-primary-fixed)]">Acceso Maestro</h2>
+              <button
+                onClick={() => setShowPasswordModal(false)}
+                className="size-9 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center transition-all"
+              >
+                <Icon name="close" className="!text-lg" />
+              </button>
             </div>
 
-            <form onSubmit={handlePasswordChange} className="space-y-8">
-              <div className="space-y-4">
-                <label className="label-md text-[10px] opacity-40 uppercase tracking-widest ml-1 font-black">Nuevo Passcode Digital</label>
+            <form onSubmit={handlePasswordChange} className="space-y-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-stone-600 uppercase tracking-wider block">
+                  Nueva Contraseña
+                </label>
                 <input
-                  type="password" required
-                  className="w-full bg-[var(--surface-container-low)] border-none rounded-xl p-6 text-[var(--on-primary-fixed)] focus:ring-2 focus:ring-[var(--primary)] outline-none transition-all font-display tracking-[0.5em] text-center"
+                  type="password"
+                  required
+                  placeholder="Mínimo 6 caracteres"
+                  className="w-full px-4 py-3 rounded-xl border border-stone-300 focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D] text-sm text-[#11171D] outline-none"
                   value={passwords.new}
-                  onChange={e => setPasswords({ ...passwords, new: e.target.value })}
+                  onChange={(e) => setPasswords({ ...passwords, new: e.target.value })}
                 />
               </div>
-              <div className="space-y-4">
-                <label className="label-md text-[10px] opacity-40 uppercase tracking-widest ml-1 font-black">Confirmar Protocolo</label>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-stone-600 uppercase tracking-wider block">
+                  Confirmar Contraseña
+                </label>
                 <input
-                  type="password" required
-                  className="w-full bg-[var(--surface-container-low)] border-none rounded-xl p-6 text-[var(--on-primary-fixed)] focus:ring-2 focus:ring-[var(--primary)] outline-none transition-all font-display tracking-[0.5em] text-center"
+                  type="password"
+                  required
+                  placeholder="Repite la nueva contraseña"
+                  className="w-full px-4 py-3 rounded-xl border border-stone-300 focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D] text-sm text-[#11171D] outline-none"
                   value={passwords.confirm}
-                  onChange={e => setPasswords({ ...passwords, confirm: e.target.value })}
+                  onChange={(e) => setPasswords({ ...passwords, confirm: e.target.value })}
                 />
               </div>
-              <div className="pt-8 flex gap-4">
+
+              <div className="pt-2 flex gap-3">
                 <button
-                  type="button" onClick={() => setShowPasswordModal(false)}
-                  className="flex-1 py-6 bg-[var(--surface-container-low)] text-[var(--on-primary-fixed)] rounded-xl label-md font-black uppercase text-[10px] tracking-widest hover:bg-stone-200 transition-all active:scale-95 border border-[var(--outline-variant)]/20"
-                >Cancelar</button>
+                  type="button"
+                  onClick={() => setShowPasswordModal(false)}
+                  className="flex-1 py-3 bg-stone-100 text-stone-600 rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-stone-200 transition-all"
+                >
+                  Cancelar
+                </button>
                 <button
-                  type="submit" disabled={passLoading}
-                  className="flex-1 py-6 bg-[var(--on-primary-fixed)] text-[var(--primary)] rounded-xl label-md font-black uppercase text-[10px] tracking-widest hover:scale-105 shadow-2xl disabled:opacity-50 transition-all active:scale-95 shadow-black/20"
-                >{passLoading ? 'Syncing...' : 'Sincronizar'}</button>
+                  type="submit"
+                  disabled={passLoading}
+                  className="flex-1 py-3 bg-[#11171D] text-[#FDE910] rounded-xl text-xs font-black uppercase tracking-wider hover:bg-stone-800 transition-all shadow-md disabled:opacity-50"
+                >
+                  {passLoading ? 'Actualizando...' : 'Guardar Clave'}
+                </button>
               </div>
             </form>
           </div>
         </div>
       )}
 
+      {/* Notification Modal */}
       {showNotificationModal && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-8 animate-fade">
-          <div className="absolute inset-0 bg-[#F1F0E8]/95 backdrop-blur-3xl" onClick={() => setShowNotificationModal(false)}></div>
-          <div className="relative w-full max-w-md bg-white rounded-3xl p-12 space-y-12 shadow-[0_100px_200px_-50px_rgba(0,0,0,0.5)] border border-[var(--outline-variant)]/20">
-            <div className="text-center space-y-6">
-               <div className="size-24 bg-[var(--surface-container-low)] rounded-lg mx-auto flex items-center justify-center text-[var(--on-primary-fixed)]">
-                  <Icon name="settings_input_antenna" className="!text-5xl" />
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-6 animate-fade">
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowNotificationModal(false)} />
+          <div className="relative w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-stone-200 space-y-6">
+            <div className="flex items-center justify-between border-b border-stone-100 pb-4">
+              <div>
+                <span className="text-[10px] font-bold text-stone-400 uppercase tracking-widest block mb-1">
+                  Comunicaciones
+                </span>
+                <h2 className="text-xl font-black text-[#11171D] uppercase tracking-tight font-display">
+                  Canales de Alerta
+                </h2>
               </div>
-              <h2 className="display-lg text-4xl uppercase font-display tracking-tighter text-[var(--on-primary-fixed)]">Canales de Alerta</h2>
+              <button
+                onClick={() => setShowNotificationModal(false)}
+                className="size-9 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center transition-all"
+              >
+                <Icon name="close" className="!text-lg" />
+              </button>
             </div>
 
-            <div className="space-y-8">
-              <div className="flex items-center justify-between p-6 bg-[var(--surface-container-low)] rounded-3xl border border-[var(--outline-variant)]/10">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between p-4 bg-stone-50 rounded-2xl border border-stone-100">
                 <div>
-                  <p className="label-md font-black text-[var(--on-primary-fixed)] uppercase tracking-widest mb-1">Correo Electrónico</p>
-                  <p className="label-md text-[9px] opacity-40 lowercase tracking-widest font-light">Facturación & Reportes</p>
+                  <p className="text-xs font-bold text-[#11171D] uppercase tracking-wide">
+                    Correo Electrónico
+                  </p>
+                  <p className="text-[11px] text-stone-500">
+                    Confirmaciones de reserva, facturación y anuncios.
+                  </p>
                 </div>
                 <button
-                  onClick={() => handleUpdateSettings({
-                    ...notificationSettings,
-                    notifications: { ...notificationSettings.notifications, email: !notificationSettings.notifications.email }
-                  })}
-                  className={`size-14 rounded-xl flex items-center justify-center transition-all duration-700 shadow-xl ${notificationSettings.notifications.email ? 'bg-[var(--on-primary-fixed)] text-[var(--primary)]' : 'bg-white text-[var(--on-primary-fixed)]'}`}
+                  onClick={() =>
+                    handleUpdateSettings({
+                      ...notificationSettings,
+                      notifications: {
+                        ...notificationSettings.notifications,
+                        email: !notificationSettings.notifications.email
+                      }
+                    })
+                  }
+                  className={`size-10 rounded-xl flex items-center justify-center transition-all ${
+                    notificationSettings.notifications.email
+                      ? 'bg-[#11171D] text-[#FDE910]'
+                      : 'bg-stone-200 text-stone-400'
+                  }`}
                 >
-                  <Icon name={notificationSettings.notifications.email ? 'check' : 'close'} className="!text-xl" />
+                  <Icon name={notificationSettings.notifications.email ? 'check' : 'close'} className="!text-base" />
                 </button>
               </div>
 
-              <div className="flex items-center justify-between p-6 bg-[var(--surface-container-low)] rounded-3xl border border-[var(--outline-variant)]/10">
+              <div className="flex items-center justify-between p-4 bg-stone-50 rounded-2xl border border-stone-100">
                 <div>
-                  <p className="label-md font-black text-[var(--on-primary-fixed)] uppercase tracking-widest mb-1">Notificaciones Push</p>
-                  <p className="label-md text-[9px] opacity-40 lowercase tracking-widest font-light">Eventos & Dinámicas</p>
+                  <p className="text-xs font-bold text-[#11171D] uppercase tracking-wide">
+                    Notificaciones en Navegador
+                  </p>
+                  <p className="text-[11px] text-stone-500">
+                    Recordatorios de eventos de la comunidad y aperturas.
+                  </p>
                 </div>
                 <button
-                  onClick={() => handleUpdateSettings({
-                    ...notificationSettings,
-                    notifications: { ...notificationSettings.notifications, push: !notificationSettings.notifications.push }
-                  })}
-                  className={`size-14 rounded-xl flex items-center justify-center transition-all duration-700 shadow-xl ${notificationSettings.notifications.push ? 'bg-[var(--on-primary-fixed)] text-[var(--primary)]' : 'bg-white text-[var(--on-primary-fixed)]'}`}
+                  onClick={() =>
+                    handleUpdateSettings({
+                      ...notificationSettings,
+                      notifications: {
+                        ...notificationSettings.notifications,
+                        push: !notificationSettings.notifications.push
+                      }
+                    })
+                  }
+                  className={`size-10 rounded-xl flex items-center justify-center transition-all ${
+                    notificationSettings.notifications.push
+                      ? 'bg-[#11171D] text-[#FDE910]'
+                      : 'bg-stone-200 text-stone-400'
+                  }`}
                 >
-                  <Icon name={notificationSettings.notifications.push ? 'check' : 'close'} className="!text-xl" />
+                  <Icon name={notificationSettings.notifications.push ? 'check' : 'close'} className="!text-base" />
                 </button>
               </div>
             </div>
 
             <button
               onClick={() => setShowNotificationModal(false)}
-              className="w-full py-6 bg-[var(--on-primary-fixed)] text-[var(--primary)] rounded-lg label-md font-black uppercase text-[10px] tracking-widest shadow-2xl hover:scale-105 transition-all shadow-black/20"
-            >Salvar Configuración</button>
+              className="w-full py-3 bg-[#11171D] text-[#FDE910] rounded-xl text-xs font-black uppercase tracking-wider hover:bg-stone-800 transition-all shadow-md"
+            >
+              Listo
+            </button>
           </div>
         </div>
       )}
