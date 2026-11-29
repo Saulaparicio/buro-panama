@@ -33,7 +33,7 @@ const Plans: React.FC = () => {
       setTiers(tiersRes.data || []);
       setCurrentMembership(membershipRes?.data);
     } catch (err: any) {
-      toast.error('Error: ' + err.message);
+      toast.error('Error al cargar planes: ' + err.message);
     } finally {
       setLoading(false);
     }
@@ -48,8 +48,6 @@ const Plans: React.FC = () => {
 
     try {
       setSelectedTier(tierId);
-      // Logic for subscription simulation or integration would go here
-      // For now, we simulate a successful upgrade
       
       const { error } = await supabase
         .from('memberships')
@@ -64,10 +62,10 @@ const Plans: React.FC = () => {
       if (error) throw error;
 
       confetti({
-        particleCount: 200,
-        spread: 100,
+        particleCount: 120,
+        spread: 80,
         origin: { y: 0.6 },
-        colors: ['#FDE910', '#11171D', '#FFFFFF', '#F1F0E8']
+        colors: ['#FDE910', '#11171D', '#FFFFFF', '#10B981']
       });
 
       toast.success('Membresía activada con éxito');
@@ -82,167 +80,155 @@ const Plans: React.FC = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <LabeledProgressIndicator labels={['Cargando planes...']} intervalMs={1500} />
+        <LabeledProgressIndicator labels={['Sincronizando planes y membresías...']} intervalMs={1500} />
       </div>
     );
   }
 
   return (
-    <div className="space-y-12 animate-fade pb-20">
-      {/* Minimalist Header */}
-      <header className="flex flex-col md:flex-row md:items-center justify-between gap-8 pb-10 border-b border-[var(--outline-variant)]/10">
-        <div className="flex flex-col">
-            <div className="flex items-center gap-5 mb-4">
-                <div className="size-14 bg-[#6b6d00] text-white rounded-2xl flex items-center justify-center shadow-lg">
-                    <Icon name="workspace_premium" className="!text-3xl" />
-                </div>
-                <h1 className="text-3xl md:text-4xl font-black tracking-tighter uppercase leading-none">Planes & Membresías</h1>
+    <div className="space-y-12 animate-fade pb-24 max-w-7xl mx-auto">
+      {/* Editorial Header */}
+      <header className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-stone-200">
+        <div>
+          <div className="flex items-center gap-3 mb-2">
+            <div className="size-10 bg-[#11171D] text-[#FDE910] rounded-xl flex items-center justify-center shadow-md">
+              <Icon name="workspace_premium" className="!text-xl" />
             </div>
-            <p className="text-sm font-medium opacity-60 leading-relaxed max-w-2xl">
-                Privilegios de membresía y accesos curatoriales diseñados para potenciar tu experiencia en el Buró.
-            </p>
+            <div>
+              <span className="text-[10px] font-black uppercase tracking-[0.25em] text-stone-400">Atelier & Membresías</span>
+              <h1 className="text-xl md:text-2xl font-black tracking-tight text-[#11171D] uppercase leading-none">Planes de Membresía</h1>
+            </div>
+          </div>
+          <p className="text-xs md:text-sm font-medium text-stone-500 leading-relaxed max-w-xl">
+            Privilegios curatoriales, créditos mensuales de reservas y acceso a toda la infraestructura de Buró Panamá.
+          </p>
         </div>
       </header>
 
-      <div className="space-y-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {tiers.map((tier, idx) => {
-            const name = tier.name.toLowerCase();
-            const isCurrent = currentMembership?.tier_id === tier.id;
-            const isPremium = name.includes('premium') || name.includes('elite');
+      {/* Plans Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {tiers.map((tier, idx) => {
+          const name = tier.name.toLowerCase();
+          const isCurrent = currentMembership?.tier_id === tier.id;
+          const isFeatured = name.includes('premium') || name.includes('plus') || idx === tiers.length - 1;
 
-            // Style mapping similar to Admin view for consistency
-            let cardStyle = {
-                bg: 'bg-white',
-                text: 'text-slate-900',
-                accent: 'text-indigo-600',
-                badge: 'bg-slate-100 text-slate-600',
-                pattern: 'opacity-10',
-                border: 'border-slate-100',
-                btn: 'bg-slate-900 text-white hover:bg-black'
-            };
+          return (
+            <div 
+              key={tier.id}
+              className={`rounded-3xl p-6 md:p-8 flex flex-col justify-between transition-all duration-300 relative overflow-hidden ${
+                isFeatured
+                  ? 'bg-[#11171D] text-white shadow-xl hover:-translate-y-1.5 border border-white/10'
+                  : 'bg-white text-stone-900 shadow-sm hover:shadow-md hover:-translate-y-1 border border-stone-200/90'
+              }`}
+            >
+              {isFeatured && (
+                <div className="absolute top-0 right-0 bg-[#FDE910] text-[#11171D] text-[9px] font-black uppercase tracking-widest px-4 py-1.5 rounded-bl-xl shadow-sm">
+                  Recomendado
+                </div>
+              )}
 
-            if (isPremium) {
-                cardStyle = {
-                    bg: 'bg-[#11171D]', // Deep Charcoal/Black
-                    text: 'text-white', // Silver-like
-                    accent: 'text-slate-300',
-                    badge: 'bg-white/10 text-slate-300',
-                    pattern: 'opacity-20',
-                    border: 'border-white/10',
-                    btn: 'bg-white text-slate-900 hover:bg-slate-200'
-                };
-            } else {
-                const colors = [
-                    { bg: 'bg-[#4ADE80]', text: 'text-white', accent: 'text-white/80', badge: 'bg-white/20 text-white', pattern: 'opacity-30', border: 'border-white/20', btn: 'bg-white/20 text-white hover:bg-white/30' }, // Green
-                    { bg: 'bg-[#FB923C]', text: 'text-white', accent: 'text-white/80', badge: 'bg-white/20 text-white', pattern: 'opacity-30', border: 'border-white/20', btn: 'bg-white/20 text-white hover:bg-white/30' }, // Orange
-                    { bg: 'bg-[#2563EB]', text: 'text-white', accent: 'text-white/80', badge: 'bg-white/20 text-white', pattern: 'opacity-30', border: 'border-white/20', btn: 'bg-white/20 text-white hover:bg-white/30' }, // Blue
-                    { bg: 'bg-[#A855F7]', text: 'text-white', accent: 'text-white/80', badge: 'bg-white/20 text-white', pattern: 'opacity-30', border: 'border-white/20', btn: 'bg-white/20 text-white hover:bg-white/30' }  // Purple
-                ];
-                cardStyle = colors[idx % colors.length];
-            }
-            
-            return (
-              <div 
-                key={tier.id}
-                className={`group relative ${cardStyle.bg} p-6 rounded-[3rem] border ${cardStyle.border} shadow-xl hover:shadow-2xl hover:-translate-y-4 transition-all duration-700 overflow-hidden flex flex-col min-h-[600px]`}
-              >
-                {/* Architectural Wave Pattern Background */}
-                <div className={`absolute inset-0 pointer-events-none ${cardStyle.pattern} transition-transform duration-[2000ms] group-hover:scale-110`}>
-                    <svg width="100%" height="100%" viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg">
-                        <g fill="none" stroke="currentColor" strokeWidth="0.5">
-                            <path d="M-50 100 Q100 50 200 150 T450 100" />
-                            <path d="M-50 150 Q100 100 200 200 T450 150" />
-                            <path d="M-50 200 Q100 150 200 250 T450 200" />
-                            <path d="M-50 250 Q100 200 200 300 T450 250" />
-                            <path d="M-50 300 Q100 250 200 350 T450 300" />
-                            <path d="M-50 350 Q100 300 200 400 T450 350" />
-                            <path d="M-50 400 Q100 350 200 450 T450 400" />
-                        </g>
-                    </svg>
+              <div className="space-y-6">
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <span className={`text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-lg ${
+                      isFeatured ? 'bg-white/10 text-stone-300' : 'bg-stone-100 text-stone-600'
+                    }`}>
+                      Nivel 0{(idx + 1)}
+                    </span>
+                    {isCurrent && (
+                      <span className="text-[10px] font-black uppercase tracking-wider text-emerald-500 flex items-center gap-1 bg-emerald-500/10 px-2.5 py-0.5 rounded-full">
+                        <Icon name="verified" className="!text-xs" />
+                        Plan Actual
+                      </span>
+                    )}
+                  </div>
+                  <h3 className={`text-2xl font-black uppercase tracking-tight ${isFeatured ? 'text-white' : 'text-stone-900'}`}>
+                    {tier.name}
+                  </h3>
                 </div>
 
-                <div className="relative z-10 flex-1 flex flex-col">
-                    <header className="flex justify-between items-start mb-10">
-                        <div className="space-y-2">
-                            <div className="flex items-center gap-3">
-                                <span className={`label-md text-[9px] font-black uppercase tracking-widest px-3 py-1 rounded-lg border ${cardStyle.badge}`}>
-                                    Tier 0{(idx + 1)}
-                                </span>
-                                {isCurrent && (
-                                    <Icon name="verified" className="!text-lg text-emerald-400 animate-pulse" />
-                                )}
-                            </div>
-                            <h3 className={`text-3xl lg:text-4xl font-black tracking-tighter leading-tight ${cardStyle.text}`}>
-                                {tier.name}
-                            </h3>
-                        </div>
-                        <div className="size-14 bg-white/10 backdrop-blur-lg rounded-xl flex items-center justify-center border border-white/10 text-white shadow-inner">
-                            <Icon name="workspace_premium" className="!text-2xl" />
-                        </div>
-                    </header>
+                <div className="pt-2">
+                  <div className="flex items-baseline gap-1">
+                    <span className={`text-lg font-bold ${isFeatured ? 'text-stone-400' : 'text-stone-500'}`}>$</span>
+                    <span className={`text-5xl font-black tracking-tight leading-none ${isFeatured ? 'text-white' : 'text-stone-900'}`}>
+                      {tier.price}
+                    </span>
+                    <span className={`text-xs font-bold uppercase tracking-wider ${isFeatured ? 'text-stone-400' : 'text-stone-500'}`}>
+                      / mes
+                    </span>
+                  </div>
+                </div>
 
-                    <div className="mb-10">
-                        <div className="flex items-baseline gap-0.5">
-                            <span className={`text-xl font-bold ${cardStyle.accent}`}>$</span>
-                            <span className={`text-6xl font-black ${cardStyle.text} tracking-tighter`}>{tier.price}</span>
-                            <span className={`text-[10px] font-bold ${cardStyle.accent} uppercase tracking-widest ml-2`}>/ mes</span>
-                        </div>
-                    </div>
+                <div className={`p-3 rounded-xl border flex items-center gap-2.5 ${
+                  isFeatured 
+                    ? 'bg-white/5 border-white/10 text-stone-200' 
+                    : 'bg-stone-50 border-stone-200/80 text-stone-700'
+                }`}>
+                  <Icon name="token" className={`!text-lg ${isFeatured ? 'text-[#FDE910]' : 'text-stone-900'}`} />
+                  <span className="text-xs font-black uppercase tracking-wider">
+                    {tier.monthly_credits} Créditos mensuales
+                  </span>
+                </div>
 
-                    <div className="space-y-8 flex-1">
-                        <div className={`h-px ${isPremium ? 'bg-white/10' : 'bg-black/10'}`}></div>
-                        <div className="space-y-6">
-                            <div className="flex items-center gap-4">
-                                <Icon name="token" className="!text-xl opacity-40" />
-                                <p className={`text-[10px] font-black uppercase tracking-widest ${cardStyle.text}`}>{tier.monthly_credits} Créditos Mensuales</p>
-                            </div>
-                            
-                            <ul className="space-y-4">
-                                {(tier.features || ['Acceso Global Workspace', 'Wifi de Alta Fidelidad', 'Cabinas Telefónicas Privativas', 'Gestión de Correspondencia']).slice(0, 5).map((ben, i) => (
-                                    <li key={i} className={`flex items-center gap-4 text-[10px] font-bold uppercase tracking-widest opacity-80 ${cardStyle.text}`}>
-                                        <span className="size-1.5 rounded-full bg-current opacity-40"></span>
-                                        <span className="line-clamp-1">{ben}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    </div>
-
-                    <button
-                        onClick={() => handleSubscribe(tier.id)}
-                        disabled={isCurrent || selectedTier === tier.id}
-                        className={`w-full py-6 rounded-2xl text-[11px] font-black uppercase tracking-[0.3em] transition-all duration-500 active:scale-95 shadow-2xl relative z-10 mt-12 backdrop-blur-sm ${
-                            isCurrent 
-                            ? 'bg-transparent border-2 border-current opacity-40 cursor-default' 
-                            : cardStyle.btn
-                        }`}
-                    >
-                        {isCurrent ? 'Membresía Actual' : selectedTier === tier.id ? 'Procesando...' : 'Seleccionar'}
-                    </button>
+                <div className="space-y-3 pt-2">
+                  <span className={`text-[10px] font-bold uppercase tracking-wider block ${isFeatured ? 'text-stone-400' : 'text-stone-400'}`}>
+                    Privilegios incluidos
+                  </span>
+                  <ul className="space-y-2.5">
+                    {(tier.features || [
+                      'Acceso al Workspace y Salas',
+                      'Wifi corporativo de alta velocidad',
+                      'Cabinas telefónicas privadas',
+                      'Gestión de correspondencia y recepción',
+                      'Descuento en eventos y catering'
+                    ]).slice(0, 5).map((feat, i) => (
+                      <li key={i} className="flex items-start gap-2.5 text-xs font-medium leading-tight">
+                        <Icon name="check" className={`!text-base shrink-0 mt-0.5 ${isFeatured ? 'text-[#FDE910]' : 'text-[#11171D]'}`} />
+                        <span className={isFeatured ? 'text-stone-300' : 'text-stone-600'}>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </div>
-            );
-          })}
-        </div>
 
-        {/* Global Benefits Footer Section */}
-        <div className="mt-40 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 border-t border-[var(--outline-variant)]/20 pt-20">
-          {[
-            { icon: 'architecture', title: 'Diseño Premial', desc: 'Espacios curados por arquitectos de renombre' },
-            { icon: 'groups_3', title: 'Red Global', desc: 'Conecte con líderes de industria en Panamá' },
-            { icon: 'verified_user', title: 'Seguridad 24/7', desc: 'Protocolos de acceso biométrico y vigilancia' },
-            { icon: 'speed', title: 'Velocidad', desc: 'Infraestructura digital de latencia cero' }
-          ].map((item, idx) => (
-            <div key={idx} className="space-y-6 text-center md:text-left animate-fade" style={{ animationDelay: `${idx * 100}ms` }}>
-              <Icon name={item.icon} className="!text-4xl text-[var(--on-primary-fixed)] opacity-20" />
-              <div className="space-y-2">
-                <h4 className="title-md font-display uppercase tracking-tight text-[var(--on-primary-fixed)]">{item.title}</h4>
-                <p className="label-md text-[10px] opacity-40 uppercase tracking-widest font-light">{item.desc}</p>
+              <div className="pt-8">
+                <button
+                  onClick={() => handleSubscribe(tier.id)}
+                  disabled={isCurrent || selectedTier === tier.id}
+                  className={`w-full py-3.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-300 shadow-md ${
+                    isCurrent
+                      ? isFeatured
+                        ? 'bg-white/10 text-stone-400 cursor-default'
+                        : 'bg-stone-100 text-stone-400 cursor-default'
+                      : isFeatured
+                        ? 'bg-[#FDE910] text-[#11171D] hover:bg-yellow-300 font-black'
+                        : 'bg-[#11171D] text-white hover:bg-black'
+                  }`}
+                >
+                  {isCurrent ? 'Tu Plan Actual' : selectedTier === tier.id ? 'Activando...' : 'Seleccionar Plan'}
+                </button>
               </div>
             </div>
-          ))}
-        </div>
+          );
+        })}
+      </div>
+
+      {/* Global Benefits Footer */}
+      <div className="mt-20 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 border-t border-stone-200 pt-12">
+        {[
+          { icon: 'architecture', title: 'Diseño Premial', desc: 'Espacios curados con arquitectura de vanguardia y ergonomía ejecutiva.' },
+          { icon: 'groups_3', title: 'Red de Alto Impacto', desc: 'Comunidad selecta de fundadores, directores y profesionales líderes.' },
+          { icon: 'verified_user', title: 'Seguridad Integral', desc: 'Acceso seguro, vigilancia presencial y confidencialidad garantizada.' },
+          { icon: 'speed', title: 'Alta Conectividad', desc: 'Fibra simétrica redundante de latencia cero y soporte técnico in situ.' }
+        ].map((item, idx) => (
+          <div key={idx} className="bg-white p-6 rounded-2xl border border-stone-200/80 shadow-sm space-y-3">
+            <div className="size-10 rounded-xl bg-stone-100 flex items-center justify-center text-[#11171D]">
+              <Icon name={item.icon} className="!text-xl" />
+            </div>
+            <h4 className="text-sm font-bold uppercase tracking-tight text-stone-900">{item.title}</h4>
+            <p className="text-xs text-stone-500 leading-relaxed font-medium">{item.desc}</p>
+          </div>
+        ))}
       </div>
     </div>
   );
