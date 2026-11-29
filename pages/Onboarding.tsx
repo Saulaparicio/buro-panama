@@ -4,6 +4,22 @@ import { supabase } from '../supabase';
 import { toast } from 'react-hot-toast';
 import { Icon } from '../components/ui/Icon';
 
+const industries = [
+  { id: 'Architecture', label: 'Arquitectura & Diseño', icon: 'architecture' },
+  { id: 'Technology', label: 'Tecnología & Software', icon: 'terminal' },
+  { id: 'Consulting', label: 'Consultoría & Finanzas', icon: 'payments' },
+  { id: 'Legal', label: 'Legal & Corporativo', icon: 'account_balance' },
+  { id: 'Creative', label: 'Creatividad & Medios', icon: 'palette' },
+  { id: 'Other', label: 'Otro Sector', icon: 'apartment' },
+];
+
+const teamSizes = [
+  { id: '1-5', label: '1 - 5 personas', sub: 'Atelier / Solo' },
+  { id: '6-15', label: '6 - 15 personas', sub: 'Estudio Boutique' },
+  { id: '16-50', label: '16 - 50 personas', sub: 'Empresa en Expansión' },
+  { id: '50+', label: '50+ personas', sub: 'Corporativo / Enterprise' },
+];
+
 const Onboarding: React.FC = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
@@ -13,7 +29,7 @@ const Onboarding: React.FC = () => {
   const [formData, setFormData] = useState({
     companyName: '',
     industry: 'Architecture',
-    employeeRange: '1-10',
+    employeeRange: '1-5',
     avatarUrl: ''
   });
 
@@ -41,12 +57,11 @@ const Onboarding: React.FC = () => {
           setFormData({
             companyName: data.company || '',
             industry: data.settings?.industry || 'Architecture',
-            employeeRange: data.settings?.employeeRange || '1-10',
+            employeeRange: data.settings?.employeeRange || '1-5',
             avatarUrl: data.avatar_url || ''
           });
         }
       } else {
-        // Redirect to login if not logged in
         navigate('/login');
       }
     } catch (err) {
@@ -62,13 +77,11 @@ const Onboarding: React.FC = () => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Show a loading toast
     const loadingToast = toast.loading('Subiendo imagen de perfil...');
 
     try {
-      // 1. Try to upload to supabase storage bucket 'avatars'
       const fileExt = file.name.split('.').pop();
-      const fileName = `${profile?.id || Math.random()}-${Math.random()}.${fileExt}`;
+      const fileName = `${profile?.id || Math.random()}-${Date.now()}.${fileExt}`;
       const filePath = `public/${fileName}`;
 
       const { error: uploadError, data } = await supabase.storage
@@ -76,7 +89,6 @@ const Onboarding: React.FC = () => {
         .upload(filePath, file, { cacheControl: '3600', upsert: true });
 
       if (!uploadError && data) {
-        // Get public URL
         const { data: { publicUrl } } = supabase.storage
           .from('avatars')
           .getPublicUrl(filePath);
@@ -84,7 +96,6 @@ const Onboarding: React.FC = () => {
         setFormData(prev => ({ ...prev, avatarUrl: publicUrl }));
         toast.success('¡Imagen subida correctamente!', { id: loadingToast });
       } else {
-        // Fallback: Convert to Base64 if bucket upload fails (very safe for local setups)
         const reader = new FileReader();
         reader.onloadend = () => {
           const base64String = reader.result as string;
@@ -124,8 +135,7 @@ const Onboarding: React.FC = () => {
       if (error) throw error;
 
       toast.success('¡Perfil configurado con éxito!');
-      // Navigate to welcome splash screen
-      navigate('/welcome', { state: { from: '/' } });
+      navigate('/', { replace: true });
     } catch (err: any) {
       toast.error(err.message || 'Error al guardar los datos.');
     } finally {
@@ -134,75 +144,113 @@ const Onboarding: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-[#FAF9FC] font-sans antialiased">
+    <div className="min-h-screen flex flex-col md:flex-row bg-[#FBFBFA] font-sans antialiased text-[#11171D] selection:bg-[#FDE910] selection:text-[#11171D]">
       
-      {/* Left side: Premium branding image (same as registration/login flow) */}
-      <div className="hidden md:flex md:w-[45%] lg:w-[40%] bg-slate-900 text-white flex-col justify-between p-12 relative overflow-hidden shrink-0">
-        <div className="absolute inset-0 bg-cover bg-center opacity-80" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=1200')" }}></div>
-        <div className="absolute inset-0 bg-gradient-to-tr from-indigo-950/90 via-indigo-900/60 to-transparent mix-blend-multiply"></div>
+      {/* Left side: Architectural Editorial Branding Showcase */}
+      <div className="hidden md:flex md:w-[42%] lg:w-[38%] bg-[#11171D] text-white flex-col justify-between p-12 lg:p-16 relative overflow-hidden shrink-0">
+        <div 
+          className="absolute inset-0 bg-cover bg-center opacity-40 scale-105" 
+          style={{ backgroundImage: "url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&q=80&w=1400')" }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#11171D] via-[#11171D]/60 to-[#11171D]/30" />
         
+        {/* Top Logo */}
         <div className="relative z-10">
-          <Link to="/" className="inline-flex items-center gap-3">
-            <div className="size-10 bg-white text-black flex items-center justify-center font-black tracking-tighter rounded-xl shadow-lg">
+          <Link to="/" className="inline-flex items-center gap-3.5 group">
+            <div className="size-11 bg-[#FDE910] text-[#11171D] flex items-center justify-center font-black tracking-tighter rounded-xl shadow-lg group-hover:rotate-6 transition-transform duration-500">
               B
             </div>
-            <span className="text-lg font-black uppercase tracking-[0.1em] text-white">BURÓ <span className="font-light opacity-60">PANAMÁ</span></span>
+            <div className="flex flex-col">
+              <span className="text-xl font-black uppercase tracking-[-0.05em] text-white leading-none">
+                BURÓ <span className="font-light opacity-50">PANAMÁ</span>
+              </span>
+              <span className="text-[9px] font-bold tracking-[0.25em] text-white/50 uppercase mt-0.5">
+                Workspace & Atelier
+              </span>
+            </div>
           </Link>
         </div>
 
-        <div className="relative z-10 space-y-4">
-          <h2 className="text-4xl lg:text-5xl font-black uppercase tracking-tight text-white leading-[1.1] font-display">
-            Buró Workspace
+        {/* Center Philosophy Statement */}
+        <div className="relative z-10 space-y-6 max-w-sm">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[9px] font-black uppercase tracking-[0.25em] text-[#FDE910]">
+            <span className="size-1.5 rounded-full bg-[#FDE910]" />
+            <span>Afiliación Residencial</span>
+          </div>
+          
+          <h2 className="text-4xl lg:text-5xl font-black uppercase tracking-tight text-white leading-[0.95]">
+            Configura <br />
+            <span className="font-light italic text-white/70">la identidad</span> <br />
+            de tu atelier.
           </h2>
-          <p className="text-sm text-indigo-200/90 leading-relaxed font-medium max-w-sm">
-            Diseña tu jornada laboral ideal en espacios que potencian tu creatividad y comunidad.
+          
+          <p className="text-xs lg:text-sm text-white/70 leading-relaxed font-medium">
+            Personaliza el perfil de tu organización para calibrar tus accesos, facturación y presencia dentro de la comunidad de BURÓ Panamá.
           </p>
         </div>
 
-        <div className="relative z-10 text-[10px] tracking-widest font-bold opacity-30 uppercase">
-          © 2026 BURÓ WORKSPACE CO.
+        {/* Bottom Metadata */}
+        <div className="relative z-10 flex items-center justify-between text-[9px] tracking-[0.2em] font-black text-white/40 uppercase pt-8 border-t border-white/10">
+          <span>ETAPA DE INDUCCIÓN</span>
+          <span>PASO 03 DE 04</span>
         </div>
       </div>
 
-      {/* Right side: Onboarding Form (Paso 3 de 4) */}
-      <div className="w-full md:w-[55%] lg:w-[60%] flex flex-col justify-center px-6 sm:px-12 md:px-16 lg:px-24 py-12 overflow-y-auto">
+      {/* Right side: Onboarding Form */}
+      <div className="w-full md:w-[58%] lg:w-[62%] flex flex-col justify-center px-6 sm:px-12 md:px-16 lg:px-20 py-12 overflow-y-auto">
         <div className="max-w-[560px] mx-auto w-full space-y-8">
           
           {/* Progress Indicator */}
-          <div className="flex justify-between items-center text-xs font-bold text-indigo-600">
-            <div className="w-48 h-1.5 bg-slate-100 rounded-full overflow-hidden">
-              <div className="w-3/4 h-full bg-indigo-600 rounded-full"></div>
+          <div className="space-y-2">
+            <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-widest text-[#11171D]/50">
+              <span>Inducción de Membresía</span>
+              <span className="text-[#11171D]">75% Completado</span>
             </div>
-            <span>Paso 3 de 4 • Detalles de Empresa</span>
+            <div className="w-full h-1.5 bg-[#11171D]/10 rounded-full overflow-hidden">
+              <div className="w-3/4 h-full bg-[#11171D] rounded-full transition-all duration-500" />
+            </div>
           </div>
 
-          <div className="space-y-2">
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">Detalles de tu Empresa</h1>
-            <p className="text-xs text-slate-500 font-semibold leading-relaxed">
-              Configura el perfil de tu organización para personalizar tu experiencia en el workspace.
+          {/* Section Header */}
+          <div className="space-y-2 border-b border-[#11171D]/10 pb-6">
+            <h1 className="text-3xl sm:text-4xl font-black uppercase tracking-tight text-[#11171D] leading-none">
+              Perfil Corporativo.
+            </h1>
+            <p className="text-xs text-[#11171D]/60 font-medium leading-relaxed">
+              Ingresa los detalles principales de tu firma o práctica profesional para emitir tus credenciales.
             </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-8">
             
-            {/* Avatar upload component */}
-            <div className="flex flex-col items-center justify-center space-y-3">
+            {/* Avatar / Logo Upload Component */}
+            <div className="flex items-center gap-6 p-6 bg-white rounded-3xl border border-[#11171D]/10 shadow-sm">
               <div 
                 onClick={handleAvatarClick}
-                className="size-28 rounded-full border-2 border-dashed border-slate-200 bg-slate-50/50 hover:bg-slate-50 hover:border-indigo-500 transition-all flex items-center justify-center relative cursor-pointer group overflow-hidden shadow-sm"
+                className="size-20 rounded-2xl border-2 border-dashed border-[#11171D]/20 bg-[#FBFBFA] hover:border-[#11171D] hover:bg-white transition-all flex items-center justify-center relative cursor-pointer group overflow-hidden shrink-0 shadow-inner"
               >
                 {formData.avatarUrl ? (
-                  <img src={formData.avatarUrl} alt="Avatar Preview" className="w-full h-full object-cover rounded-full" />
+                  <img src={formData.avatarUrl} alt="Avatar Preview" className="w-full h-full object-cover" />
                 ) : (
-                  <Icon name="add_a_photo" className="!text-3xl text-slate-400 group-hover:scale-110 transition-transform" />
+                  <Icon name="add_a_photo" className="!text-2xl text-[#11171D]/40 group-hover:scale-110 transition-transform" />
                 )}
                 
-                {/* Pencil indicator icon */}
-                <div className="absolute bottom-1 right-1 size-7 bg-indigo-600 text-white rounded-full flex items-center justify-center border-2 border-white shadow-md">
-                  <Icon name="edit" className="!text-sm" />
+                <div className="absolute bottom-1 right-1 size-6 bg-[#11171D] text-[#FDE910] rounded-lg flex items-center justify-center shadow-md">
+                  <Icon name="edit" className="!text-xs" />
                 </div>
               </div>
-              <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Sube tu logo o foto de perfil</span>
+
+              <div className="space-y-1">
+                <h4 className="text-xs font-black uppercase tracking-wider text-[#11171D]">Logo o Fotografía de Perfil</h4>
+                <p className="text-[10px] text-[#11171D]/50 font-medium">PNG, JPG o WebP. Se mostrará en el directorio de socios y reservas.</p>
+                <button
+                  type="button"
+                  onClick={handleAvatarClick}
+                  className="text-[10px] font-black uppercase tracking-widest text-[#11171D] hover:underline bg-transparent border-none cursor-pointer pt-1 block"
+                >
+                  Seleccionar Archivo →
+                </button>
+              </div>
               
               <input 
                 type="file" 
@@ -213,83 +261,114 @@ const Onboarding: React.FC = () => {
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Nombre de la Empresa</label>
+            {/* Company Name */}
+            <div className="space-y-2">
+              <label className="text-[10px] text-[#11171D]/60 font-black uppercase tracking-widest block">
+                Nombre de la Empresa, Estudio o Razón Social
+              </label>
+              <div className="relative flex items-center border border-[#11171D]/15 rounded-xl px-4 bg-white focus-within:border-[#11171D] transition-all shadow-sm">
+                <Icon name="domain" className="text-[#11171D]/40 !text-lg mr-3 select-none" />
                 <input 
                   type="text" 
                   required
                   value={formData.companyName}
                   onChange={(e) => setFormData({...formData, companyName: e.target.value})}
-                  placeholder="Ej. Creative Dynamics"
-                  className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200/80 rounded-xl text-xs font-bold text-slate-800 placeholder:text-slate-300 focus:outline-none focus:border-indigo-500 focus:bg-white transition-all shadow-sm"
+                  placeholder="Ej. Studio Arq & Partners"
+                  className="w-full py-3.5 text-xs font-bold text-[#11171D] placeholder:text-[#11171D]/30 focus:outline-none bg-transparent tracking-wide border-none"
                 />
               </div>
-
-              <div className="space-y-2">
-                <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Sector de la Industria</label>
-                <div className="relative">
-                  <select 
-                    value={formData.industry}
-                    onChange={(e) => setFormData({...formData, industry: e.target.value})}
-                    className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200/80 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-indigo-500 focus:bg-white transition-all shadow-sm appearance-none cursor-pointer"
-                  >
-                    <option value="Architecture">Arquitectura & Diseño</option>
-                    <option value="Technology">Tecnología & Software</option>
-                    <option value="Consulting">Consultoría & Finanzas</option>
-                    <option value="Marketing">Marketing & Creatividad</option>
-                    <option value="Other">Otro Sector</option>
-                  </select>
-                  <Icon name="expand_more" className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-                </div>
-              </div>
             </div>
 
-            {/* Employee number options (Grid of 4 pills) */}
+            {/* Industry Selector Grid */}
             <div className="space-y-3">
-              <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Número de Empleados</label>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                {['1-10', '11-50', '51-200', '200+'].map((range) => (
-                  <button
-                    key={range}
-                    type="button"
-                    onClick={() => setFormData({...formData, employeeRange: range})}
-                    className={`py-4 rounded-xl text-xs font-bold transition-all border flex items-center justify-center cursor-pointer ${
-                      formData.employeeRange === range 
-                        ? 'bg-white border-indigo-600 text-indigo-600 shadow-md ring-1 ring-indigo-600'
-                        : 'bg-slate-50 border-slate-200/60 text-slate-500 hover:bg-slate-100/50'
-                    }`}
-                  >
-                    {range}
-                  </button>
-                ))}
+              <label className="text-[10px] text-[#11171D]/60 font-black uppercase tracking-widest block">
+                Sector Profesional
+              </label>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                {industries.map((ind) => {
+                  const isSelected = formData.industry === ind.id;
+                  return (
+                    <button
+                      key={ind.id}
+                      type="button"
+                      onClick={() => setFormData({...formData, industry: ind.id})}
+                      className={`p-3.5 rounded-xl border text-left transition-all duration-300 flex flex-col justify-between min-h-[88px] cursor-pointer ${
+                        isSelected 
+                          ? 'bg-[#11171D] text-[#FDE910] border-black shadow-md' 
+                          : 'bg-white text-[#11171D] border-[#11171D]/10 hover:border-[#11171D]/40 hover:bg-[#FBFBFA]'
+                      }`}
+                    >
+                      <div className="flex justify-between items-start">
+                        <Icon name={ind.icon} className={`!text-lg ${isSelected ? 'text-[#FDE910]' : 'text-[#11171D]/60'}`} />
+                        {isSelected && <span className="size-1.5 rounded-full bg-[#FDE910]" />}
+                      </div>
+                      <span className="text-[10px] font-black uppercase tracking-tight leading-tight">
+                        {ind.label}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
+            {/* Employee Team Size Grid */}
+            <div className="space-y-3">
+              <label className="text-[10px] text-[#11171D]/60 font-black uppercase tracking-widest block">
+                Tamaño del Equipo en Panamá
+              </label>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {teamSizes.map((range) => {
+                  const isSelected = formData.employeeRange === range.id;
+                  return (
+                    <button
+                      key={range.id}
+                      type="button"
+                      onClick={() => setFormData({...formData, employeeRange: range.id})}
+                      className={`p-3 rounded-xl border text-center transition-all duration-300 flex flex-col items-center justify-center cursor-pointer ${
+                        isSelected 
+                          ? 'bg-[#11171D] text-[#FDE910] border-black shadow-md ring-1 ring-black' 
+                          : 'bg-white text-[#11171D] border-[#11171D]/10 hover:border-[#11171D]/40 hover:bg-[#FBFBFA]'
+                      }`}
+                    >
+                      <span className="text-xs font-black tracking-tight">{range.label}</span>
+                      <span className={`text-[8px] font-bold uppercase tracking-wider mt-0.5 ${isSelected ? 'text-white/60' : 'text-[#11171D]/40'}`}>
+                        {range.sub}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Submit Button */}
             <button 
               type="submit" 
               disabled={loading}
-              className="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-lg shadow-indigo-100 flex items-center justify-center gap-3 disabled:opacity-50 cursor-pointer border-none"
+              className="w-full py-4 bg-[#11171D] hover:bg-black text-[#FDE910] rounded-xl text-[11px] font-black uppercase tracking-[0.2em] transition-all shadow-xl hover:shadow-2xl flex items-center justify-center gap-3 disabled:opacity-50 cursor-pointer border-none active:scale-[0.99] mt-4"
             >
               {loading ? (
-                <div className="size-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                <div className="size-4 border-2 border-[#FDE910] border-t-transparent rounded-full animate-spin" />
               ) : (
-                'Continuar'
+                <>
+                  <span>Finalizar y Entrar al Workspace</span>
+                  <Icon name="arrow_forward" className="!text-sm" />
+                </>
               )}
             </button>
           </form>
 
-          {/* Footer actions */}
-          <div className="flex justify-between items-center text-xs font-bold uppercase tracking-wider text-slate-400 pt-4">
+          {/* Footer Actions */}
+          <div className="flex justify-between items-center text-xs font-bold uppercase tracking-wider text-[#11171D]/40 pt-4 border-t border-[#11171D]/10">
             <button 
               type="button"
               onClick={() => navigate('/login')}
-              className="flex items-center gap-1.5 text-slate-400 hover:text-slate-600 transition-colors bg-transparent border-none cursor-pointer text-xs font-bold uppercase tracking-wider"
+              className="flex items-center gap-1.5 text-[#11171D]/50 hover:text-[#11171D] transition-colors bg-transparent border-none cursor-pointer text-[10px] font-black uppercase tracking-widest"
             >
-              <Icon name="arrow_back" className="!text-base" /> Atrás
+              <Icon name="arrow_back" className="!text-sm" /> 
+              <span>Volver</span>
             </button>
-            <span className="text-[8px] text-slate-300 font-bold uppercase tracking-widest">
-              © 2026 BURÓ COWORKING
+            <span className="text-[9px] text-[#11171D]/30 font-black uppercase tracking-widest">
+              BURÓ PANAMÁ • ATELIER
             </span>
           </div>
 
