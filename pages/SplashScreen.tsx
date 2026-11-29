@@ -127,9 +127,9 @@ const SplashScreen: React.FC = () => {
         <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500 border-t border-white/10 pt-4 animate-fade">
           <span>© 2026 Buró Panamá • Atelier & Workspace</span>
           <div className="flex items-center gap-4 text-[11px] font-mono">
-            <span>CASCO ANTIGUO</span>
-            <span>•</span>
             <span>COSTA DEL ESTE</span>
+            <span>•</span>
+            <span>MMG TOWER</span>
           </div>
         </div>
       </main>

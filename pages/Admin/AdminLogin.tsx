@@ -135,22 +135,22 @@ const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
               </h1>
 
               <p className="text-sm sm:text-base text-stone-300 font-light leading-relaxed max-w-md">
-                Plataforma de gobernanza administrativa para la gestión de atelieres, cámaras privadas, socios y eventos en Casco Antiguo y Costa del Este.
+                Plataforma de gobernanza administrativa para la gestión de atelieres, salas de reuniones, oficinas corporativas y comunidad en Costa del Este.
               </p>
 
               {/* Sede Badges */}
               <div className="pt-4 grid grid-cols-2 gap-4 max-w-sm border-t border-white/10">
                 <div>
                   <span className="text-[9px] font-bold text-stone-400 uppercase tracking-wider block">
-                    SEDE CASCO VIEJO
+                    SEDE CORPORATIVA
                   </span>
-                  <span className="text-xs font-mono text-white">Plaza Herrera • Sala 04</span>
+                  <span className="text-xs font-mono text-white">MMG Tower • Costa del Este</span>
                 </div>
                 <div>
                   <span className="text-[9px] font-bold text-stone-400 uppercase tracking-wider block">
-                    SEDE COSTA DEL ESTE
+                    CONTACTO DIRECTO
                   </span>
-                  <span className="text-xs font-mono text-white">Atelier Torre Financial</span>
+                  <span className="text-xs font-mono text-white">(+507) 202-7193</span>
                 </div>
               </div>
             </div>
@@ -160,15 +160,15 @@ const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2 text-[11px] font-mono text-stone-300">
                   <span className="size-1.5 rounded-full bg-emerald-400 inline-block" />
-                  <span>LAT: 8°58′N 79°31′W • CIFRADO 256-BIT</span>
+                  <span>COSTA DEL ESTE • MMG TOWER • (+507) 202-7193</span>
                 </div>
                 <p className="text-[10px] uppercase tracking-widest text-stone-400">
-                  Sesión discreta auditada en tiempo real
+                  LUN-VIE: 8:00 AM - 5:00 PM · SÁB: 8:00 AM - 12:00 MD
                 </p>
               </div>
 
               <div className="flex items-center gap-2 text-stone-300 text-[10px] font-mono uppercase font-bold tracking-wider">
-                <span className="text-[#FDE910]">BURÓ</span> • ATELIER
+                <span className="text-[#FDE910]">BURÓ</span> • MMG TOWER
               </div>
             </div>
           </div>
