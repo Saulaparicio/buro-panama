@@ -481,57 +481,57 @@ const AdminDashboard: React.FC = () => {
       {/* 2. Bento Grid of KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {/* Members Onsite */}
-        <div className="card-workspace group relative overflow-hidden flex flex-col justify-center min-h-[160px] bg-blue-600 text-white border-none shadow-lg shadow-blue-600/20 !p-6">
-          <div className="absolute -right-8 top-1/2 -translate-y-1/2 opacity-20 group-hover:opacity-30 transition-opacity pointer-events-none">
-            <Icon name="groups" size={220} className="leading-none" />
+        <div className="group relative overflow-hidden flex flex-col justify-between min-h-[170px] bg-blue-600 text-white rounded-3xl p-6 sm:p-7 shadow-lg shadow-blue-600/20 border border-blue-400/20 hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
+          <div className="absolute -right-6 top-1/2 -translate-y-1/2 text-white/15 group-hover:text-white/25 group-hover:scale-105 group-hover:rotate-3 transition-all duration-500 pointer-events-none select-none">
+            <Icon name="groups" size={190} className="leading-none" />
           </div>
-          <p className="text-[11px] font-black uppercase tracking-[0.2em] text-white/80 relative z-10 mb-2">{t('members_onsite', "Members onsite")}</p>
-          <div className="relative z-10">
-            <p className="text-5xl font-black tracking-tighter mb-3">{tables[0].count > 0 ? `${tables[0].count}/88` : '26/88'}</p>
-            <span className="text-[10px] font-bold px-3 py-1.5 rounded-md bg-white/20 text-white">
+          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/85 relative z-10 font-display">{t('members_onsite', "Miembros en Sede")}</p>
+          <div className="relative z-10 space-y-3">
+            <p className="text-4xl sm:text-5xl font-black tracking-tight font-display text-white leading-none">{tables[0].count > 0 ? `${tables[0].count}/88` : '3/88'}</p>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[10px] font-bold tracking-wide shadow-sm">
               +12% En planilla
             </span>
           </div>
         </div>
  
         {/* Unpaid Invoices */}
-        <div className="card-workspace group relative overflow-hidden flex flex-col justify-center min-h-[160px] bg-rose-500 text-white border-none shadow-lg shadow-rose-500/20 !p-6">
-          <div className="absolute -right-8 top-1/2 -translate-y-1/2 opacity-20 group-hover:opacity-30 transition-opacity pointer-events-none">
-            <Icon name="receipt_long" size={220} className="leading-none" />
+        <div className="group relative overflow-hidden flex flex-col justify-between min-h-[170px] bg-rose-500 text-white rounded-3xl p-6 sm:p-7 shadow-lg shadow-rose-500/20 border border-rose-400/20 hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
+          <div className="absolute -right-6 top-1/2 -translate-y-1/2 text-white/15 group-hover:text-white/25 group-hover:scale-105 group-hover:rotate-3 transition-all duration-500 pointer-events-none select-none">
+            <Icon name="error" size={190} className="leading-none" />
           </div>
-          <p className="text-[11px] font-black uppercase tracking-[0.2em] text-white/80 relative z-10 mb-2">{t('unpaid_invoices', "Unpaid Invoices")}</p>
-          <div className="relative z-10">
-            <p className="text-5xl font-black tracking-tighter mb-3">4</p>
-            <span className="text-[10px] font-bold px-3 py-1.5 rounded-md bg-white/20 text-white">
+          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/85 relative z-10 font-display">{t('unpaid_invoices', "Facturas Impagadas")}</p>
+          <div className="relative z-10 space-y-3">
+            <p className="text-4xl sm:text-5xl font-black tracking-tight font-display text-white leading-none">4</p>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[10px] font-black tracking-wider shadow-sm uppercase">
               URGENT
             </span>
           </div>
         </div>
  
         {/* Unread Messages */}
-        <div className="card-workspace group relative overflow-hidden flex flex-col justify-center min-h-[160px] bg-orange-500 text-white border-none shadow-lg shadow-orange-500/20 !p-6">
-          <div className="absolute -right-8 top-1/2 -translate-y-1/2 opacity-20 group-hover:opacity-30 transition-opacity pointer-events-none">
-            <Icon name="mail" size={220} className="leading-none" />
+        <div className="group relative overflow-hidden flex flex-col justify-between min-h-[170px] bg-orange-500 text-white rounded-3xl p-6 sm:p-7 shadow-lg shadow-orange-500/20 border border-orange-400/20 hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
+          <div className="absolute -right-6 top-1/2 -translate-y-1/2 text-white/15 group-hover:text-white/25 group-hover:scale-105 group-hover:rotate-3 transition-all duration-500 pointer-events-none select-none">
+            <Icon name="mail" size={190} className="leading-none" />
           </div>
-          <p className="text-[11px] font-black uppercase tracking-[0.2em] text-white/80 relative z-10 mb-2">{t('unread_messages', "Unread Messages")}</p>
-          <div className="relative z-10">
-            <p className="text-5xl font-black tracking-tighter mb-3">2</p>
-            <span className="text-[10px] font-bold px-3 py-1.5 rounded-md bg-white/20 text-white flex items-center gap-2 inline-flex">
-              <div className="size-2 bg-white rounded-full animate-pulse"></div>
+          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/85 relative z-10 font-display">{t('unread_messages', "Mensajes Sin Leer")}</p>
+          <div className="relative z-10 space-y-3">
+            <p className="text-4xl sm:text-5xl font-black tracking-tight font-display text-white leading-none">2</p>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[10px] font-bold tracking-wide shadow-sm">
+              <span className="size-2 bg-white rounded-full animate-pulse" />
               Nuevos
             </span>
           </div>
         </div>
  
         {/* Active Bookings */}
-        <div className="card-workspace group relative overflow-hidden flex flex-col justify-center min-h-[160px] bg-emerald-500 text-white border-none shadow-lg shadow-emerald-500/20 !p-6">
-          <div className="absolute -right-8 top-1/2 -translate-y-1/2 opacity-20 group-hover:opacity-30 transition-opacity pointer-events-none">
-            <Icon name="calendar_today" size={220} className="leading-none" />
+        <div className="group relative overflow-hidden flex flex-col justify-between min-h-[170px] bg-emerald-500 text-white rounded-3xl p-6 sm:p-7 shadow-lg shadow-emerald-500/20 border border-emerald-400/20 hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
+          <div className="absolute -right-6 top-1/2 -translate-y-1/2 text-white/15 group-hover:text-white/25 group-hover:scale-105 group-hover:rotate-3 transition-all duration-500 pointer-events-none select-none">
+            <Icon name="calendar_today" size={190} className="leading-none" />
           </div>
-          <p className="text-[11px] font-black uppercase tracking-[0.2em] text-white/80 relative z-10 mb-2">{t('active_bookings', "Active Bookings")}</p>
-          <div className="relative z-10">
-            <p className="text-5xl font-black tracking-tighter mb-3">{tables[2].count > 0 ? tables[2].count : '14'}</p>
-            <span className="text-[10px] font-bold px-3 py-1.5 rounded-md bg-white/20 text-white">
+          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/85 relative z-10 font-display">{t('active_bookings', "Reservas Activas")}</p>
+          <div className="relative z-10 space-y-3">
+            <p className="text-4xl sm:text-5xl font-black tracking-tight font-display text-white leading-none">{tables[2].count > 0 ? tables[2].count : '4'}</p>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[10px] font-bold tracking-wide shadow-sm">
               En el día
             </span>
           </div>

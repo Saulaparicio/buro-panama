@@ -503,56 +503,56 @@ const ManageQuotes: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         
         {/* Total Propuestas */}
-        <div className="card-workspace group relative overflow-hidden flex flex-col justify-center min-h-[160px] bg-blue-600 text-white border-none shadow-lg shadow-blue-600/20 !p-6">
-          <div className="absolute -right-8 top-1/2 -translate-y-1/2 opacity-20 group-hover:opacity-30 transition-opacity pointer-events-none text-white">
-            <HugeiconsIcon icon={NoteIcon} size={220} strokeWidth={1} className="leading-none" />
+        <div className="group relative overflow-hidden flex flex-col justify-between min-h-[170px] bg-blue-600 text-white rounded-3xl p-6 sm:p-7 shadow-lg shadow-blue-600/20 border border-blue-400/20 hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
+          <div className="absolute -right-6 top-1/2 -translate-y-1/2 text-white/15 group-hover:text-white/25 group-hover:scale-105 group-hover:rotate-3 transition-all duration-500 pointer-events-none select-none text-white">
+            <HugeiconsIcon icon={NoteIcon} size={190} strokeWidth={1} className="leading-none" />
           </div>
-          <p className="text-[11px] font-black uppercase tracking-[0.2em] text-white/80 relative z-10 mb-2">Total Propuestas</p>
-          <div className="relative z-10">
-            <p className="text-5xl font-black tracking-tighter mb-3">{totalQuotesCount || 148}</p>
-            <span className="text-[10px] font-bold px-3 py-1.5 rounded-md bg-white/20 text-white flex items-center gap-1 w-fit">
+          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/85 relative z-10 font-display">Total Propuestas</p>
+          <div className="relative z-10 space-y-3">
+            <p className="text-4xl sm:text-5xl font-black tracking-tight font-display text-white leading-none">{totalQuotesCount || 148}</p>
+            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[10px] font-bold tracking-wide shadow-sm">
               +12% <Icon name="trending_up" className="!text-[12px]" />
             </span>
           </div>
         </div>
 
         {/* Pendientes */}
-        <div className="card-workspace group relative overflow-hidden flex flex-col justify-center min-h-[160px] bg-rose-500 text-white border-none shadow-lg shadow-rose-500/20 !p-6">
-          <div className="absolute -right-8 top-1/2 -translate-y-1/2 opacity-20 group-hover:opacity-30 transition-opacity pointer-events-none text-white">
-            <HugeiconsIcon icon={Calendar04Icon} size={220} strokeWidth={1} className="leading-none" />
+        <div className="group relative overflow-hidden flex flex-col justify-between min-h-[170px] bg-rose-500 text-white rounded-3xl p-6 sm:p-7 shadow-lg shadow-rose-500/20 border border-rose-400/20 hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
+          <div className="absolute -right-6 top-1/2 -translate-y-1/2 text-white/15 group-hover:text-white/25 group-hover:scale-105 group-hover:rotate-3 transition-all duration-500 pointer-events-none select-none text-white">
+            <HugeiconsIcon icon={Calendar04Icon} size={190} strokeWidth={1} className="leading-none" />
           </div>
-          <p className="text-[11px] font-black uppercase tracking-[0.2em] text-white/80 relative z-10 mb-2">Pendientes</p>
-          <div className="relative z-10">
-            <p className="text-5xl font-black tracking-tighter mb-3">{pendingCount || 24}</p>
-            <span className="text-[10px] font-bold px-3 py-1.5 rounded-md bg-white/20 text-white flex items-center gap-1 w-fit">
+          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/85 relative z-10 font-display">Pendientes</p>
+          <div className="relative z-10 space-y-3">
+            <p className="text-4xl sm:text-5xl font-black tracking-tight font-display text-white leading-none">{pendingCount || 24}</p>
+            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[10px] font-bold tracking-wide shadow-sm">
               -2% <Icon name="trending_down" className="!text-[12px]" />
             </span>
           </div>
         </div>
 
         {/* Ganadas */}
-        <div className="card-workspace group relative overflow-hidden flex flex-col justify-center min-h-[160px] bg-emerald-500 text-white border-none shadow-lg shadow-emerald-500/20 !p-6">
-          <div className="absolute -right-8 top-1/2 -translate-y-1/2 opacity-20 group-hover:opacity-30 transition-opacity pointer-events-none text-white">
-            <HugeiconsIcon icon={Award01Icon} size={220} strokeWidth={1} className="leading-none" />
+        <div className="group relative overflow-hidden flex flex-col justify-between min-h-[170px] bg-emerald-500 text-white rounded-3xl p-6 sm:p-7 shadow-lg shadow-emerald-500/20 border border-emerald-400/20 hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
+          <div className="absolute -right-6 top-1/2 -translate-y-1/2 text-white/15 group-hover:text-white/25 group-hover:scale-105 group-hover:rotate-3 transition-all duration-500 pointer-events-none select-none text-white">
+            <HugeiconsIcon icon={Award01Icon} size={190} strokeWidth={1} className="leading-none" />
           </div>
-          <p className="text-[11px] font-black uppercase tracking-[0.2em] text-white/80 relative z-10 mb-2">Ganadas (Mes)</p>
-          <div className="relative z-10">
-            <p className="text-5xl font-black tracking-tighter mb-3">{acceptedCount || 42}</p>
-            <span className="text-[10px] font-bold px-3 py-1.5 rounded-md bg-white/20 text-white flex items-center gap-1 w-fit">
+          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/85 relative z-10 font-display">Ganadas (Mes)</p>
+          <div className="relative z-10 space-y-3">
+            <p className="text-4xl sm:text-5xl font-black tracking-tight font-display text-white leading-none">{acceptedCount || 42}</p>
+            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[10px] font-bold tracking-wide shadow-sm">
               +8% <Icon name="trending_up" className="!text-[12px]" />
             </span>
           </div>
         </div>
 
         {/* Tasa de Conversión */}
-        <div className="card-workspace group relative overflow-hidden flex flex-col justify-center min-h-[160px] bg-purple-600 text-white border-none shadow-lg shadow-purple-600/20 !p-6">
-          <div className="absolute -right-8 top-1/2 -translate-y-1/2 opacity-20 group-hover:opacity-30 transition-opacity pointer-events-none text-white">
-            <HugeiconsIcon icon={Flag02Icon} size={220} strokeWidth={1} className="leading-none" />
+        <div className="group relative overflow-hidden flex flex-col justify-between min-h-[170px] bg-purple-600 text-white rounded-3xl p-6 sm:p-7 shadow-lg shadow-purple-600/20 border border-purple-400/20 hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
+          <div className="absolute -right-6 top-1/2 -translate-y-1/2 text-white/15 group-hover:text-white/25 group-hover:scale-105 group-hover:rotate-3 transition-all duration-500 pointer-events-none select-none text-white">
+            <HugeiconsIcon icon={Flag02Icon} size={190} strokeWidth={1} className="leading-none" />
           </div>
-          <p className="text-[11px] font-black uppercase tracking-[0.2em] text-white/80 relative z-10 mb-2">Tasa Conversión</p>
-          <div className="relative z-10">
-            <p className="text-5xl font-black tracking-tighter mb-3">{conversionRate === '0' ? '58.4%' : `${conversionRate}%`}</p>
-            <span className="text-[10px] font-bold px-3 py-1.5 rounded-md bg-white/20 text-white flex items-center gap-1 w-fit">
+          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/85 relative z-10 font-display">Tasa Conversión</p>
+          <div className="relative z-10 space-y-3">
+            <p className="text-4xl sm:text-5xl font-black tracking-tight font-display text-white leading-none">{conversionRate === '0' ? '58.4%' : `${conversionRate}%`}</p>
+            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[10px] font-bold tracking-wide shadow-sm">
               Meta: 60%
             </span>
           </div>

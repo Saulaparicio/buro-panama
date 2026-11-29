@@ -306,19 +306,19 @@ const ManageReservations: React.FC = () => {
             {/* KPI Analytics Strip */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {[
-                    { label: 'Volumen Total', value: stats.total, icon: 'receipt_long', badge: '+12%', colorClass: 'bg-blue-600 shadow-blue-600/20' },
-                    { label: 'Reservas Confirmadas', value: stats.confirmed, icon: 'verified', badge: '+5%', colorClass: 'bg-rose-500 shadow-rose-500/20' },
-                    { label: 'Reservas Pendientes', value: stats.pending, icon: 'pending', badge: '+8%', colorClass: 'bg-orange-500 shadow-orange-500/20' },
-                    { label: 'Areas en uso', value: stats.uniqueSpaces, icon: 'architecture', badge: '-0.5%', colorClass: 'bg-emerald-500 shadow-emerald-500/20' },
+                    { label: 'Volumen Total', value: stats.total, icon: 'receipt_long', badge: '+12%', colorClass: 'bg-blue-600 shadow-blue-600/20 border-blue-400/20' },
+                    { label: 'Reservas Confirmadas', value: stats.confirmed, icon: 'verified', badge: '+5%', colorClass: 'bg-rose-500 shadow-rose-500/20 border-rose-400/20' },
+                    { label: 'Reservas Pendientes', value: stats.pending, icon: 'pending', badge: '+8%', colorClass: 'bg-orange-500 shadow-orange-500/20 border-orange-400/20' },
+                    { label: 'Áreas en Uso', value: stats.uniqueSpaces, icon: 'architecture', badge: '-0.5%', colorClass: 'bg-emerald-500 shadow-emerald-500/20 border-emerald-400/20' },
                 ].map((stat, idx) => (
-                    <div key={idx} className={`group relative overflow-hidden flex flex-col justify-center min-h-[160px] ${stat.colorClass.split(' ')[0]} text-white border-none shadow-lg ${stat.colorClass.split(' ')[1]} p-6 rounded-2xl`}>
-                        <div className="absolute -right-8 top-1/2 -translate-y-1/2 opacity-20 group-hover:opacity-30 transition-opacity pointer-events-none">
-                            <Icon name={stat.icon} size={220} className="leading-none" />
+                    <div key={idx} className={`group relative overflow-hidden flex flex-col justify-between min-h-[170px] ${stat.colorClass.split(' ')[0]} text-white rounded-3xl p-6 sm:p-7 shadow-lg ${stat.colorClass.split(' ')[1]} border ${stat.colorClass.split(' ')[2]} hover:-translate-y-1 hover:shadow-xl transition-all duration-300`}>
+                        <div className="absolute -right-6 top-1/2 -translate-y-1/2 text-white/15 group-hover:text-white/25 group-hover:scale-105 group-hover:rotate-3 transition-all duration-500 pointer-events-none select-none">
+                            <Icon name={stat.icon} size={190} className="leading-none" />
                         </div>
-                        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/80 relative z-10 mb-2">{stat.label}</p>
-                        <div className="relative z-10">
-                            <p className="text-5xl font-black tracking-tighter mb-3">{stat.value}</p>
-                            <span className="text-[10px] font-bold px-3 py-1.5 rounded-md bg-white/20 text-white">
+                        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/85 relative z-10 font-display">{stat.label}</p>
+                        <div className="relative z-10 space-y-3">
+                            <p className="text-4xl sm:text-5xl font-black tracking-tight font-display text-white leading-none">{stat.value}</p>
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[10px] font-bold tracking-wide shadow-sm">
                                 {stat.badge}
                             </span>
                         </div>
