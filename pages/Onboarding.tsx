@@ -38,13 +38,15 @@ const Onboarding: React.FC = () => {
   }, []);
 
   const fetchUserProfile = async () => {
+    const isPreview = window.location.hash.includes('preview=true') || window.location.search.includes('preview=true');
+
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
         const { data } = await supabase.from('profiles').select('*').eq('id', user.id).single();
         if (data) {
-          // If already onboarded, send them directly to dashboard/admin
-          if (data.settings?.onboardingCompleted) {
+          // If already onboarded, send them directly to dashboard/admin (unless preview mode)
+          if (!isPreview && data.settings?.onboardingCompleted) {
             if (data.role === 'admin' || data.role === 'staff') {
               navigate('/admin');
             } else {
@@ -61,7 +63,7 @@ const Onboarding: React.FC = () => {
             avatarUrl: data.avatar_url || ''
           });
         }
-      } else {
+      } else if (!isPreview) {
         navigate('/login');
       }
     } catch (err) {
