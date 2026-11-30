@@ -167,18 +167,26 @@ export const ReservationsTab: React.FC<{ profile: any }> = ({ profile }) => {
             <p className="text-center text-xs text-gray-400 mt-6">No hay espacios de este tipo.</p>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-              {spaces.map(space => (
-                <button
-                  key={space.id}
-                  onClick={() => setSelectedSpace(space)}
-                  className={`p-3 rounded-xl flex flex-col items-center justify-center transition-all border-2 ${
-                    selectedSpace?.id === space.id ? 'bg-[#FDE910] border-[#111111] text-black shadow-md scale-[1.02]' : 'bg-[#F9F9FB] border-gray-100 text-gray-500 hover:border-gray-200'
-                  }`}
-                >
-                  <span className="text-xs font-black text-center leading-tight">{space.name}</span>
-                  <span className="text-[9px] uppercase tracking-widest opacity-60 mt-1">${space.price}/hr</span>
-                </button>
-              ))}
+              {spaces.map(space => {
+                const lowerName = (space.name || '').toLowerCase();
+                const unitLabel = lowerName.includes('day pass') || space.billing_period === 'day'
+                  ? '/día'
+                  : (space.billing_period === 'month' || space.type === 'office' || (space.type === 'desk' && Number(space.price) >= 100))
+                    ? '/mes'
+                    : '/hr';
+                return (
+                  <button
+                    key={space.id}
+                    onClick={() => setSelectedSpace(space)}
+                    className={`p-3 rounded-xl flex flex-col items-center justify-center transition-all border-2 ${
+                      selectedSpace?.id === space.id ? 'bg-[#FDE910] border-[#111111] text-black shadow-md scale-[1.02]' : 'bg-[#F9F9FB] border-gray-100 text-gray-600 hover:border-gray-200'
+                    }`}
+                  >
+                    <span className="text-xs font-black text-center leading-tight">{space.name}</span>
+                    <span className="text-[9px] font-bold uppercase tracking-widest opacity-75 mt-1">${Number(space.price || 0).toLocaleString()}{unitLabel}</span>
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>

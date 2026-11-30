@@ -11,57 +11,53 @@ const DEFAULT_OFFICIAL_TIERS: MembershipTier[] = [
   {
     id: 'plan-flexible',
     name: 'Plan Flexible',
-    price: 30,
-    billing_period: 'day',
-    monthly_credits: 30,
+    price: 150,
+    billing_period: 'month',
+    monthly_credits: 150,
     features: [
-      'Acceso por día sin ataduras',
-      'Hot Desk en área colaborativa',
-      'Wi-Fi de fibra óptica ultra-rápida',
-      'Coffee & Tea station ilimitado',
-      'Acceso a comunidad y eventos'
+      '5 días de Escritorio no asignado al mes',
+      '2 días de Escritorio privado al mes',
+      '1 día de Estacionamiento al mes',
+      '2 horas de Sala de Reunión al mes'
     ]
   },
   {
     id: 'plan-basico',
     name: 'Plan Básico',
-    price: 300,
+    price: 225,
     billing_period: 'month',
-    monthly_credits: 300,
+    monthly_credits: 225,
     features: [
-      'Hot Desk ilimitado mensual',
-      'Horas de sala de reuniones incluidas',
-      'Recepción de correspondencia',
-      'Café de altura panameño ilimitado',
-      'Eventos exclusivos de networking'
+      '8 días de Escritorio no asignado al mes',
+      '3 días de Escritorio privado al mes',
+      '2 días de Estacionamiento al mes',
+      '4 horas de Sala de Reunión al mes'
     ]
   },
   {
     id: 'plan-plus',
     name: 'Plan Plus',
-    price: 500,
+    price: 350,
     billing_period: 'month',
-    monthly_credits: 500,
+    monthly_credits: 350,
     features: [
-      'Escritorio dedicado permanente',
-      'Horas preferenciales en salas de reunión',
-      'Estacionamiento privado en MMG Tower',
-      'Impresiones y soporte administrativo',
-      'Acceso extendido 24/7'
+      '10 días de Escritorio no asignado al mes',
+      '4 días de Escritorio privado al mes',
+      '2 días de Estacionamiento al mes',
+      '6 horas de Sala de Reunión al mes'
     ]
   },
   {
     id: 'plan-premium',
     name: 'Plan Premium',
-    price: 900,
+    price: 450,
     billing_period: 'month',
-    monthly_credits: 900,
+    monthly_credits: 450,
     features: [
-      'Oficina privada amoblada y climatizada',
-      'Créditos prioritarios de salas de reunión',
-      'Estacionamientos asignados en MMG Tower',
-      'Tarifa preferencial en Terraza de eventos',
-      'Dirección comercial y conmutador corporativo'
+      '12 días de Escritorio no asignado al mes',
+      '6 días de Escritorio privado al mes',
+      '3 días de Estacionamiento al mes',
+      '15 horas de Sala de Reunión al mes'
     ]
   }
 ];
@@ -127,8 +123,8 @@ const Plans: React.FC = () => {
                       || DEFAULT_OFFICIAL_TIERS.find(o => t.name?.toLowerCase().includes(o.name?.toLowerCase().split(' ')[1] || ''));
         return {
           ...t,
-          price: official ? official.price : t.price,
-          monthly_credits: (t.monthly_credits && t.monthly_credits > 0) ? t.monthly_credits : (official?.monthly_credits || 100),
+          price: t.price ?? official?.price ?? 150,
+          monthly_credits: (t.monthly_credits && t.monthly_credits > 0) ? t.monthly_credits : (official?.monthly_credits || 150),
           features: (t.features && Array.isArray(t.features) && t.features.length > 0) ? t.features : (official?.features || [])
         };
       });
@@ -202,7 +198,7 @@ const Plans: React.FC = () => {
               <Icon name="workspace_premium" className="!text-xl" />
             </div>
             <div>
-              <span className="text-[10px] font-black uppercase tracking-[0.25em] text-stone-400">
+              <span className="text-[10px] font-black uppercase tracking-[0.25em] text-stone-500">
                 MMG Tower • Costa del Este
               </span>
               <h1 className="text-xl md:text-2xl font-black tracking-tight text-[#11171D] uppercase leading-none font-display">
@@ -210,7 +206,7 @@ const Plans: React.FC = () => {
               </h1>
             </div>
           </div>
-          <p className="text-xs md:text-sm font-medium text-stone-500 leading-relaxed max-w-2xl">
+          <p className="text-xs md:text-sm font-medium text-stone-600 leading-relaxed max-w-2xl">
             El espacio de trabajo que se adapta a tu ritmo. Creamos el entorno ideal para freelancers, startups y empresas corporativas en el corazón de Costa del Este.
           </p>
         </div>
@@ -228,7 +224,7 @@ const Plans: React.FC = () => {
           const name = tier.name.toLowerCase();
           const isCurrent = currentMembership?.tier_id === tier.id;
           const isFeatured = name.includes('premium') || name.includes('plus');
-          const isDayPass = name.includes('flex');
+          const isDayPass = tier.billing_period === 'day';
 
           return (
             <div 

@@ -6,6 +6,7 @@ import { Icon } from '../components/ui/Icon';
 export function LandingPageAlt() {
   const { t, i18n } = useTranslation();
   const [activeSpaceTab, setActiveSpaceTab] = useState<'all' | 'offices' | 'desks' | 'boardrooms'>('all');
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const spaces = [
     {
@@ -134,17 +135,17 @@ export function LandingPageAlt() {
     <div className="min-h-screen bg-[#FBFBFA] text-[#11171D] selection:bg-[#FDE910] selection:text-[#11171D] font-sans antialiased overflow-x-hidden">
       
       {/* Editorial Top Navigation */}
-      <header className="fixed top-0 left-0 w-full h-20 z-[100] px-6 md:px-14 flex items-center justify-between border-b border-[#11171D]/10 bg-[#FBFBFA]/90 backdrop-blur-2xl transition-all duration-300">
-        <div className="flex items-center gap-4">
-          <Link to="/" className="flex items-center gap-3.5 group">
-            <div className="size-10 bg-[#11171D] text-[#FDE910] flex items-center justify-center font-black tracking-tighter rounded-xl group-hover:rotate-6 transition-all duration-500 shadow-md">
+      <header className="fixed top-0 left-0 w-full h-16 sm:h-20 z-[100] px-4 sm:px-6 md:px-14 flex items-center justify-between border-b border-[#11171D]/10 bg-[#FBFBFA]/95 backdrop-blur-2xl transition-all duration-300">
+        <div className="flex items-center gap-3 min-w-0">
+          <Link to="/" className="flex items-center gap-2.5 sm:gap-3.5 group min-w-0">
+            <div className="size-9 sm:size-10 shrink-0 bg-[#11171D] text-[#FDE910] flex items-center justify-center font-black tracking-tighter rounded-xl group-hover:rotate-6 transition-all duration-500 shadow-md">
               B
             </div>
-            <div className="flex flex-col">
-              <span className="text-xl font-black uppercase tracking-[-0.05em] leading-none text-[#11171D]">
-                BURÓ <span className="font-light opacity-40">PANAMÁ</span>
+            <div className="flex flex-col min-w-0">
+              <span className="text-base sm:text-xl font-black uppercase tracking-[-0.05em] leading-none text-[#11171D] whitespace-nowrap">
+                BURÓ <span className="font-light opacity-50">PANAMÁ</span>
               </span>
-              <span className="text-[9px] font-bold tracking-[0.25em] text-[#11171D]/50 uppercase mt-0.5">
+              <span className="text-[8px] sm:text-[9px] font-bold tracking-[0.2em] sm:tracking-[0.25em] text-[#11171D]/60 uppercase mt-0.5 truncate">
                 Workspace & Atelier
               </span>
             </div>
@@ -160,30 +161,71 @@ export function LandingPageAlt() {
         </nav>
 
         {/* Right CTA Cluster */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
           <button 
             onClick={() => i18n.changeLanguage(i18n.language === 'es' ? 'en' : 'es')}
-            className="hidden sm:inline-block text-[10px] font-black uppercase tracking-widest text-[#11171D]/50 hover:text-[#11171D] transition-colors border-none bg-transparent cursor-pointer px-2"
+            className="hidden sm:inline-block text-[10px] font-black uppercase tracking-widest text-[#11171D]/60 hover:text-[#11171D] transition-colors border-none bg-transparent cursor-pointer px-2"
           >
             {i18n.language === 'es' ? 'EN' : 'ES'}
           </button>
           
           <Link 
             to="/login" 
-            className="px-5 py-2.5 text-[11px] font-black uppercase tracking-widest text-[#11171D] hover:bg-[#11171D]/5 rounded-xl transition-all"
+            className="hidden sm:inline-flex px-4 md:px-5 py-2.5 text-[11px] font-black uppercase tracking-widest text-[#11171D] hover:bg-[#11171D]/5 rounded-xl transition-all whitespace-nowrap"
           >
             Acceso Socios
           </Link>
 
           <Link 
             to="/registro" 
-            className="px-6 py-2.5 bg-[#11171D] hover:bg-black text-[#FDE910] text-[11px] font-black uppercase tracking-widest rounded-xl shadow-lg hover:shadow-xl transition-all active:scale-95 flex items-center gap-2"
+            className="px-4 sm:px-6 py-2 sm:py-2.5 bg-[#11171D] hover:bg-black text-[#FDE910] text-[10px] sm:text-[11px] font-black uppercase tracking-widest rounded-xl shadow-lg hover:shadow-xl transition-all active:scale-95 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap"
           >
             <span>Unirme</span>
-            <Icon name="arrow_forward" className="!text-sm" />
+            <Icon name="arrow_forward" className="!text-xs sm:!text-sm" />
           </Link>
+
+          {/* Mobile Hamburger Menu Button */}
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen(!mobileNavOpen)}
+            aria-label={mobileNavOpen ? 'Cerrar menú' : 'Abrir menú'}
+            className="lg:hidden size-9 sm:size-10 grid place-items-center rounded-xl border border-[#11171D]/15 bg-white text-[#11171D] cursor-pointer transition-colors hover:bg-[#11171D]/5"
+          >
+            <Icon name={mobileNavOpen ? 'close' : 'menu'} className="!text-lg" />
+          </button>
         </div>
       </header>
+
+      {/* Mobile Dropdown Drawer */}
+      {mobileNavOpen && (
+        <div className="fixed inset-x-0 top-16 sm:top-20 z-[95] lg:hidden bg-[#FBFBFA] border-b border-[#11171D]/15 shadow-2xl px-6 py-6 space-y-5 animate-fade">
+          <nav className="flex flex-col gap-4 text-xs font-black uppercase tracking-[0.2em] text-[#11171D]">
+            <a href="#espacios" onClick={() => setMobileNavOpen(false)} className="py-1.5 border-b border-[#11171D]/10">Espacios</a>
+            <a href="#filosofia" onClick={() => setMobileNavOpen(false)} className="py-1.5 border-b border-[#11171D]/10">Filosofía</a>
+            <a href="#membresias" onClick={() => setMobileNavOpen(false)} className="py-1.5 border-b border-[#11171D]/10">Membresías</a>
+            <a href="#contacto" onClick={() => setMobileNavOpen(false)} className="py-1.5 border-b border-[#11171D]/10">Ubicación</a>
+          </nav>
+          <div className="flex items-center justify-between gap-3 pt-1">
+            <Link
+              to="/login"
+              onClick={() => setMobileNavOpen(false)}
+              className="flex-1 py-3 bg-white border border-[#11171D]/20 text-[#11171D] rounded-xl text-[11px] font-black uppercase tracking-widest text-center"
+            >
+              Acceso Socios
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                i18n.changeLanguage(i18n.language === 'es' ? 'en' : 'es');
+                setMobileNavOpen(false);
+              }}
+              className="px-4 py-3 bg-[#11171D]/5 text-[#11171D] rounded-xl text-[11px] font-black uppercase tracking-widest border-none cursor-pointer"
+            >
+              {i18n.language === 'es' ? 'EN' : 'ES'}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Main Architectural Hero */}
       <section className="relative pt-36 pb-20 md:pt-44 md:pb-28 px-6 md:px-14 max-w-[1600px] mx-auto border-b border-[#11171D]/10">

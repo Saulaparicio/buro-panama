@@ -90,23 +90,24 @@ export const CreateNewDisclosure: FC<CreateNewDisclosureProps> = ({
     <>
       <button
         onClick={() => setOpen(true)}
-        className="flex cursor-pointer items-center gap-2 bg-[#10b981] hover:bg-[#059669] px-6 py-3.5 sm:px-8 sm:py-4 text-base sm:text-lg font-medium whitespace-nowrap text-white dark:bg-neutral-900 border-none rounded-full shadow-lg"
+        className="flex cursor-pointer items-center gap-1.5 sm:gap-2 bg-[#10b981] hover:bg-[#059669] px-3.5 py-2 sm:px-6 sm:py-3 text-xs sm:text-sm font-bold whitespace-nowrap text-white dark:bg-neutral-900 border-none rounded-full shadow-md transition-all active:scale-95"
       >
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           <HugeiconsIcon
             icon={Add01Icon}
-            size={24}
-            className="text-white dark:text-neutral-400 sm:size-[26px]"
-            strokeWidth={1.5}
+            size={18}
+            className="text-white dark:text-neutral-400 sm:size-[20px]"
+            strokeWidth={2}
           />
-          Crear Nuevo
+          <span className="hidden sm:inline">Crear Nuevo</span>
+          <span className="sm:hidden">Nuevo</span>
         </div>
       </button>
 
       <AnimatePresence>
         {open && (
           <div 
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-[2px]"
+            className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/40 backdrop-blur-[2px]"
             onClick={handleClose}
           >
             <motion.div
@@ -118,7 +119,7 @@ export const CreateNewDisclosure: FC<CreateNewDisclosureProps> = ({
                 borderRadius: 22,
               }}
               onClick={(e) => e.stopPropagation()}
-              className="w-80 bg-[#F7F5EE] p-1 dark:bg-neutral-900 shadow-2xl border border-slate-200/20"
+              className="w-full max-w-80 bg-[#F7F5EE] p-1 dark:bg-neutral-900 shadow-2xl border border-slate-200/20"
             >
               <div className="flex items-center justify-between px-4 py-3.5">
                 <p className="text-[15px] sm:text-[16px] font-semibold text-[#5C5A56] dark:text-neutral-400">

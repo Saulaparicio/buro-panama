@@ -311,7 +311,7 @@ const Reservations: React.FC<ReservationsProps> = ({ role }) => {
     return (
       <div className="grid grid-cols-7 gap-px bg-stone-200 rounded-2xl overflow-hidden border border-stone-200 shadow-sm animate-fade">
         {['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'].map(d => (
-          <div key={d} className="bg-stone-50 py-3 text-center text-[10px] text-stone-500 font-black tracking-[0.2em]">{d}</div>
+          <div key={d} className="bg-stone-50 py-2 sm:py-3 text-center text-[9px] sm:text-[10px] text-stone-600 font-black tracking-wider sm:tracking-[0.2em]">{d}</div>
         ))}
         {days.map((day, idx) => {
           const dayRes = getDayReservations(day);
@@ -329,7 +329,7 @@ const Reservations: React.FC<ReservationsProps> = ({ role }) => {
                 const resId = e.dataTransfer.getData('resId');
                 if (resId) handleMoveReservation(resId, day);
               }}
-              className={`min-h-[135px] p-3 transition-all duration-200 cursor-pointer group relative flex flex-col justify-between ${
+              className={`min-h-[72px] sm:min-h-[135px] p-1.5 sm:p-3 transition-all duration-200 cursor-pointer group relative flex flex-col justify-between ${
                 isSelected
                   ? 'bg-[#11171D] text-white shadow-inner ring-2 ring-inset ring-[#FDE910]/40'
                   : isCurrentMonth
@@ -459,20 +459,20 @@ const Reservations: React.FC<ReservationsProps> = ({ role }) => {
       {/* Controls: Date Switcher & Double Filters */}
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
         {/* Month Selector */}
-        <div className="flex items-center gap-3 bg-white p-1 rounded-xl border border-stone-200 shadow-sm">
+        <div className="w-full sm:w-auto flex items-center justify-between sm:justify-start gap-2 sm:gap-3 bg-white p-1.5 rounded-xl border border-stone-200 shadow-sm">
           <button
             onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}
-            className="size-9 rounded-lg border border-stone-200/70 bg-stone-50 text-stone-700 flex items-center justify-center hover:bg-stone-100 transition-all"
+            className="size-9 shrink-0 rounded-lg border border-stone-200/70 bg-stone-50 text-stone-700 flex items-center justify-center hover:bg-stone-100 transition-all"
             title="Mes anterior"
           >
             <Icon name="chevron_left" className="!text-lg" />
           </button>
-          <h2 className="text-sm sm:text-base font-black uppercase tracking-wider text-[#11171D] min-w-[180px] text-center">
+          <h2 className="text-xs sm:text-base font-black uppercase tracking-wider text-[#11171D] flex-1 sm:min-w-[180px] text-center truncate">
             {format(currentMonth, 'MMMM yyyy', { locale: es })}
           </h2>
           <button
             onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
-            className="size-9 rounded-lg border border-stone-200/70 bg-stone-50 text-stone-700 flex items-center justify-center hover:bg-stone-100 transition-all"
+            className="size-9 shrink-0 rounded-lg border border-stone-200/70 bg-stone-50 text-stone-700 flex items-center justify-center hover:bg-stone-100 transition-all"
             title="Mes siguiente"
           >
             <Icon name="chevron_right" className="!text-lg" />
@@ -482,7 +482,7 @@ const Reservations: React.FC<ReservationsProps> = ({ role }) => {
               setCurrentMonth(new Date());
               setSelectedDate(new Date());
             }}
-            className="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-lg transition-colors"
+            className="px-2.5 sm:px-3 py-1.5 shrink-0 text-[10px] font-black uppercase tracking-wider bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-lg transition-colors"
           >
             Hoy
           </button>

@@ -16,42 +16,47 @@ export const DashboardTab: React.FC<{ profile: any; onNavigate: (tab: TabValue) 
   useEffect(() => {
     if (profile?.id) {
       loadDashboardData();
+    } else {
+      const timer = setTimeout(() => setLoading(false), 1200);
+      return () => clearTimeout(timer);
     }
   }, [profile]);
 
   const loadDashboardData = async () => {
     try {
-      // Fetch Active Membership
-      const { data: membership } = await supabase
-        .from('memberships')
-        .select(`
-          status,
-          tier:membership_tiers(name)
-        `)
-        .eq('profile_id', profile.id)
-        .eq('status', 'active')
-        .maybeSingle();
+      const [{ data: membership }, { data: reservation }] = await Promise.all([
+        supabase
+          .from('memberships')
+          .select(`
+            status,
+            tier:membership_tiers(name)
+          `)
+          .eq('profile_id', profile.id)
+          .eq('status', 'active')
+          .maybeSingle(),
+        supabase
+          .from('reservations')
+          .select(`
+            start_time,
+            end_time,
+            space:spaces(name, type)
+          `)
+          .eq('member_id', profile.id)
+          .in('status', ['pending', 'confirmed'])
+          .gte('start_time', new Date().toISOString())
+          .order('start_time', { ascending: true })
+          .limit(1)
+          .maybeSingle()
+      ]);
 
       if (membership) {
         const tierName = Array.isArray(membership.tier) ? membership.tier[0]?.name : (membership.tier as any)?.name;
         setMembershipName(tierName || 'Plan Activo');
         setMembershipStatus('Activo');
+      } else {
+        setMembershipName(profile?.role === 'admin' ? 'Acceso Ejecutivo' : 'Pase Flexible');
+        setMembershipStatus(profile?.role === 'admin' ? 'Activo' : 'Inactivo');
       }
-
-      // Fetch Next Reservation
-      const { data: reservation } = await supabase
-        .from('reservations')
-        .select(`
-          start_time,
-          end_time,
-          space:spaces(name, type)
-        `)
-        .eq('member_id', profile.id)
-        .in('status', ['pending', 'confirmed'])
-        .gte('start_time', new Date().toISOString())
-        .order('start_time', { ascending: true })
-        .limit(1)
-        .maybeSingle();
 
       if (reservation) {
         setNextReservation(reservation);

@@ -129,50 +129,63 @@ const MemberLayout: React.FC<{ children: React.ReactNode, role: UserRole, onRole
   return (
     <div className="min-h-screen flex flex-col bg-[#FBFBFA] text-[#11171D] selection:bg-[#FDE910] selection:text-[#11171D]">
       {/* Top Editorial Header */}
-      <header className="fixed top-0 left-0 w-full h-20 z-[100] px-6 sm:px-12 md:px-16 flex items-center justify-between border-b border-stone-200/80 bg-white/95 backdrop-blur-3xl">
-        <Link to="/" className="flex items-center gap-3.5 group">
-            <div className="size-10 bg-[#11171D] text-[#FDE910] flex items-center justify-center font-black text-lg tracking-tighter rounded-xl group-hover:rotate-12 transition-all duration-500 shadow-sm">
+      <header className="fixed top-0 left-0 w-full h-16 sm:h-20 z-[100] px-4 sm:px-8 md:px-16 flex items-center justify-between border-b border-stone-200/80 bg-white/95 backdrop-blur-3xl">
+        <Link to="/" className="flex items-center gap-2.5 sm:gap-3.5 group min-w-0">
+            <div className="size-9 sm:size-10 shrink-0 bg-[#11171D] text-[#FDE910] flex items-center justify-center font-black text-base sm:text-lg tracking-tighter rounded-xl group-hover:rotate-12 transition-all duration-500 shadow-sm">
                B
             </div>
-            <div className="flex flex-col">
-              <span className="text-xl font-black uppercase tracking-[-0.04em] leading-none text-[#11171D]">
+            <div className="flex flex-col min-w-0">
+              <span className="text-base sm:text-xl font-black uppercase tracking-[-0.04em] leading-none text-[#11171D] truncate">
                 BURÓ <span className="font-light opacity-40">PANAMÁ</span>
               </span>
-              <span className="text-[9px] font-bold tracking-[0.25em] text-[#11171D]/50 uppercase mt-0.5">
+              <span className="text-[8px] sm:text-[9px] font-bold tracking-[0.2em] sm:tracking-[0.25em] text-[#11171D]/60 uppercase mt-0.5 truncate">
                 Atelier & Workspace
               </span>
             </div>
         </Link>
         
-        <div className="flex items-center gap-6 sm:gap-10">
+        <div className="flex items-center gap-2.5 sm:gap-6 shrink-0">
+          {/* Direct Mobile App / PWA Switcher */}
+          <Link
+            to="/app"
+            title="Abrir modo App Móvil"
+            className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-[#11171D] hover:bg-black text-[#FDE910] rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 shadow-sm transition-all active:scale-95"
+          >
+            <Icon name="smartphone" className="!text-sm" />
+            <span>App</span>
+          </Link>
+
           {/* Language Switcher Editorial Style */}
           <button 
             onClick={() => i18n.changeLanguage(i18n.language === 'es' ? 'en' : 'es')}
-            className="text-xs font-bold uppercase tracking-wider text-stone-400 hover:text-stone-900 transition-colors border-none bg-transparent cursor-pointer"
+            className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-stone-500 hover:text-stone-900 transition-colors border-none bg-transparent cursor-pointer px-1"
           >
-            {i18n.language === 'es' ? 'English' : 'Español'}
+            {i18n.language === 'es' ? 'EN' : 'ES'}
           </button>
 
-          <Link to="/profile" className="flex items-center gap-3.5 group">
+          <Link to="/profile" className="flex items-center gap-3 group">
             <div className="text-right hidden sm:block">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-stone-400 leading-tight">{t('socio')}</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-stone-500 leading-tight">{t('socio')}</p>
               <h4 className="text-xs font-bold uppercase tracking-wider text-[#11171D] leading-tight">{profile?.name?.split(' ')[0] || 'Member'}</h4>
             </div>
-            <div className="size-10 rounded-xl overflow-hidden border border-stone-200 p-0.5 group-hover:scale-105 transition-transform bg-stone-50">
+            <div className="size-9 sm:size-10 rounded-xl overflow-hidden border border-stone-200 p-0.5 group-hover:scale-105 transition-transform bg-stone-50">
               <img src={profile?.avatar_url || placeholderAvatar(profile?.name || 'User')} alt="Avatar" className="w-full h-full object-cover rounded-lg" />
             </div>
           </Link>
         </div>
       </header>
 
-      <main className="flex-1 w-full max-w-[1600px] mx-auto px-12 md:px-24 pt-24 pb-48">
+      <main className="flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-8 md:px-16 lg:px-24 pt-20 sm:pt-24 pb-36 sm:pb-48">
         <Transition key={location.key} direction="right" type="curved" introDuration={0.3}>
           {children}
         </Transition>
       </main>
 
       {/* Floating Architecture Nav */}
-      <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] px-2 py-1.5 bg-[#11171D]/95 backdrop-blur-xl rounded-2xl border border-white/10 shadow-2xl flex items-center gap-1 transition-all duration-300">
+      <div
+        className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-[100] max-w-[calc(100vw-1.5rem)] px-1.5 sm:px-2 py-1.5 bg-[#11171D]/95 backdrop-blur-xl rounded-2xl border border-white/10 shadow-2xl flex items-center gap-0.5 sm:gap-1 transition-all duration-300"
+        style={{ marginBottom: 'env(safe-area-inset-bottom)' }}
+      >
         {[
           { path: '/', label: t('home'), icon: 'grid_view' },
           { path: '/reservations', label: t('reservations'), icon: 'desk' },
@@ -184,11 +197,11 @@ const MemberLayout: React.FC<{ children: React.ReactNode, role: UserRole, onRole
             key={item.path} 
             to={item.path}
             onMouseEnter={() => prefetchRoute(item.path)}
-            className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl transition-all duration-300 overflow-hidden ${isActive(item.path) ? 'bg-[#FDE910] text-[#11171D] font-bold shadow-sm' : 'text-stone-300 hover:text-white hover:bg-white/10'}`}
+            className={`flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 rounded-xl transition-all duration-300 overflow-hidden ${isActive(item.path) ? 'bg-[#FDE910] text-[#11171D] font-bold shadow-sm' : 'text-stone-300 hover:text-white hover:bg-white/10'}`}
           >
-            <Icon name={item.icon} className="!text-lg" />
+            <Icon name={item.icon} className="!text-lg shrink-0" />
             {isActive(item.path) && (
-              <span className="text-xs font-black tracking-wider whitespace-nowrap animate-slide-in">{item.label}</span>
+              <span className="text-[11px] sm:text-xs font-black tracking-wider whitespace-nowrap animate-slide-in">{item.label}</span>
             )}
           </Link>
         ))}
@@ -207,9 +220,15 @@ const AdminLayout: React.FC<{ children: React.ReactNode, profile: any, darkMode:
   const quickActionsRef = useRef<HTMLDivElement>(null);
   
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarSearch, setSidebarSearch] = useState('');
+  const collapsed = isCollapsed && !mobileMenuOpen;
 
   const isAdminActive = (path: string) => location.pathname === path;
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
 
   const handleLogout = () => {
     onRoleChange('member');
@@ -258,13 +277,28 @@ const AdminLayout: React.FC<{ children: React.ReactNode, profile: any, darkMode:
 
   return (
     <div className="min-h-screen bg-[#e9e9ec] flex selection:bg-[var(--primary-container)] selection:text-white overflow-hidden">
-      {/* Sidebar Architectural Style */}
-      <aside className={`h-screen sticky top-0 ${darkMode ? 'bg-[#0f172a] text-slate-300' : 'bg-[#f1f3f2] text-slate-600'} py-6 px-4 flex flex-col shrink-0 shadow-2xl transition-[width] duration-300 ease-in-out z-10 ${isCollapsed ? 'w-[88px]' : 'w-[280px]'}`}>
+      {/* Mobile Sidebar Backdrop */}
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 backdrop-blur-[2px] z-[140] lg:hidden transition-opacity"
+          onClick={() => setMobileMenuOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Sidebar Architectural Style (Drawer on mobile, Sticky on desktop) */}
+      <aside
+        className={`h-screen fixed inset-y-0 left-0 z-[150] lg:sticky lg:top-0 lg:z-10 ${
+          darkMode ? 'bg-[#0f172a] text-slate-300' : 'bg-[#f1f3f2] text-slate-600'
+        } py-6 px-4 flex flex-col shrink-0 shadow-2xl transition-all duration-300 ease-in-out w-[280px] ${
+          mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+        } ${collapsed ? 'lg:w-[88px]' : 'lg:w-[280px]'}`}
+      >
          
          <div className="flex flex-col h-full overflow-hidden">
            {/* Header / Logo */}
            <div className="flex items-center justify-between px-2 mb-8 min-h-[40px]">
-             <Link to="/" className={`flex items-center gap-3 overflow-hidden transition-opacity duration-300 ${isCollapsed ? 'hidden opacity-0' : 'opacity-100'}`}>
+             <Link to="/" className={`flex items-center gap-3 overflow-hidden transition-opacity duration-300 ${collapsed ? 'hidden opacity-0' : 'opacity-100'}`}>
                 {(tenant as any)?.settings?.logo_url ? (
                   <div className="flex-shrink-0 grid place-items-center size-10 bg-white rounded-xl shadow-md border border-slate-100 overflow-hidden p-1">
                     <img src={(tenant as any).settings.logo_url} alt="Logo" className="w-full h-full object-contain" />
@@ -281,16 +315,16 @@ const AdminLayout: React.FC<{ children: React.ReactNode, profile: any, darkMode:
              </Link>
              
              <button 
-               onClick={() => setIsCollapsed(!isCollapsed)}
-               className={`flex-shrink-0 grid place-items-center size-10 rounded-xl bg-white shadow-sm text-slate-400 hover:text-indigo-600 hover:bg-slate-50 transition-colors border border-slate-200 cursor-pointer ${isCollapsed ? 'mx-auto' : ''}`}
-               aria-label="Toggle sidebar"
+               onClick={() => mobileMenuOpen ? setMobileMenuOpen(false) : setIsCollapsed(!isCollapsed)}
+               className={`flex-shrink-0 grid place-items-center size-10 rounded-xl bg-white shadow-sm text-slate-500 hover:text-indigo-600 hover:bg-slate-50 transition-colors border border-slate-200 cursor-pointer ${collapsed ? 'mx-auto' : ''}`}
+               aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Alternar barra lateral'}
              >
-               <Icon name={isCollapsed ? 'menu' : 'panel_left'} className="!text-[20px]" />
+               <Icon name={mobileMenuOpen ? 'close' : (collapsed ? 'menu' : 'panel_left')} className="!text-[20px]" />
              </button>
            </div>
 
            {/* Search */}
-           <div className={`relative flex items-center gap-2.5 h-[42px] px-3 mb-6 border rounded-xl shadow-sm transition-opacity duration-300 ${darkMode ? 'bg-slate-800/50 border-slate-700/50 text-slate-400' : 'border-slate-200 bg-white text-slate-400'} ${isCollapsed ? 'opacity-0 pointer-events-none hidden' : 'opacity-100'}`}>
+           <div className={`relative flex items-center gap-2.5 h-[42px] px-3 mb-6 border rounded-xl shadow-sm transition-opacity duration-300 ${darkMode ? 'bg-slate-800/50 border-slate-700/50 text-slate-400' : 'border-slate-200 bg-white text-slate-400'} ${collapsed ? 'opacity-0 pointer-events-none hidden' : 'opacity-100'}`}>
              <Icon name="search" className="!text-[18px]" />
              <input 
                type="text" 
@@ -305,7 +339,7 @@ const AdminLayout: React.FC<{ children: React.ReactNode, profile: any, darkMode:
            <nav className="flex-1 overflow-y-auto overflow-x-hidden pb-4 custom-scrollbar">
               {categories.map(category => (
                 <div key={category} className="mb-6">
-                  {!isCollapsed && (
+                  {!collapsed && (
                     <h4 className={`text-[10px] font-black uppercase tracking-widest ${darkMode ? 'text-slate-500' : 'text-slate-500'} mb-3 px-3`}>
                       {category}
                     </h4>
@@ -317,12 +351,13 @@ const AdminLayout: React.FC<{ children: React.ReactNode, profile: any, darkMode:
                            <Link
                               key={item.path}
                               to={item.path}
+                              onClick={() => setMobileMenuOpen(false)}
                               onMouseEnter={() => prefetchRoute(item.path)}
-                              title={isCollapsed ? t(item.labelKey, item.label) : undefined}
-                              className={`flex items-center gap-3.5 h-[44px] rounded-xl px-3 transition-colors duration-200 cursor-pointer group ${isActive ? (darkMode ? 'bg-indigo-600/20 text-indigo-400' : 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20') : (darkMode ? 'hover:bg-slate-800/50 hover:text-white' : 'text-slate-500 hover:bg-slate-200/50 hover:text-indigo-600')} ${isCollapsed ? 'justify-center' : 'w-full'}`}
+                              title={collapsed ? t(item.labelKey, item.label) : undefined}
+                              className={`flex items-center gap-3.5 h-[44px] rounded-xl px-3 transition-colors duration-200 cursor-pointer group ${isActive ? (darkMode ? 'bg-indigo-600/20 text-indigo-400' : 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20') : (darkMode ? 'hover:bg-slate-800/50 hover:text-white' : 'text-slate-500 hover:bg-slate-200/50 hover:text-indigo-600')} ${collapsed ? 'justify-center' : 'w-full'}`}
                            >
                               <Icon name={item.icon} className={`!text-[20px] flex-shrink-0 transition-colors ${isActive ? (darkMode ? 'text-indigo-400' : 'text-white') : (darkMode ? 'text-slate-400 group-hover:text-white' : 'text-slate-400 group-hover:text-indigo-600')}`} />
-                              <span className={`text-[13px] font-medium whitespace-nowrap transition-opacity duration-300 ${isCollapsed ? 'opacity-0 w-0 hidden' : 'opacity-100 flex-1 overflow-hidden text-ellipsis'}`}>{t(item.labelKey, item.label)}</span>
+                              <span className={`text-[13px] font-medium whitespace-nowrap transition-opacity duration-300 ${collapsed ? 'opacity-0 w-0 hidden' : 'opacity-100 flex-1 overflow-hidden text-ellipsis'}`}>{t(item.labelKey, item.label)}</span>
                            </Link>
                        );
                      })}
@@ -333,18 +368,18 @@ const AdminLayout: React.FC<{ children: React.ReactNode, profile: any, darkMode:
 
            {/* Profile & Logout */}
            <div className={`mt-auto pt-4 border-t ${darkMode ? 'border-slate-800' : 'border-slate-200'}`}>
-             <div className={`flex items-center gap-3 p-2 rounded-xl transition-all duration-300 ${isCollapsed ? 'flex-col justify-center' : (darkMode ? 'hover:bg-slate-800/50' : 'hover:bg-slate-200/50')}`}>
+             <div className={`flex items-center gap-3 p-2 rounded-xl transition-all duration-300 ${collapsed ? 'flex-col justify-center' : (darkMode ? 'hover:bg-slate-800/50' : 'hover:bg-slate-200/50')}`}>
                 <Link to="/profile" className="flex-shrink-0 size-10 rounded-full overflow-hidden border border-slate-300">
                    <img src={profile?.avatar_url || placeholderAvatar('Admin')} className="w-full h-full object-cover rounded-full" alt="Admin" />
                 </Link>
-                <div className={`flex-1 min-w-0 transition-opacity duration-300 ${isCollapsed ? 'hidden opacity-0' : 'opacity-100'}`}>
+                <div className={`flex-1 min-w-0 transition-opacity duration-300 ${collapsed ? 'hidden opacity-0' : 'opacity-100'}`}>
                    <p className={`text-[13px] font-semibold truncate ${darkMode ? 'text-white' : 'text-slate-900'}`}>{profile?.name?.split(' ')[0] || 'Admin'}</p>
                    <p className="text-[11px] font-medium text-slate-500 truncate">Protocolo Adm</p>
                 </div>
                 <button 
                   onClick={handleLogout}
                   title="Logout"
-                  className={`flex-shrink-0 grid place-items-center size-8 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors border-none bg-transparent cursor-pointer ${isCollapsed ? 'mt-2' : ''}`}
+                  className={`flex-shrink-0 grid place-items-center size-8 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors border-none bg-transparent cursor-pointer ${collapsed ? 'mt-2' : ''}`}
                 >
                    <Icon name="logout" className="!text-[20px]" />
                 </button>
@@ -354,11 +389,18 @@ const AdminLayout: React.FC<{ children: React.ReactNode, profile: any, darkMode:
       </aside>
 
       {/* Admin Content Area */}
-      <div className="flex-1 h-screen flex flex-col bg-[var(--surface)] relative z-20">
+      <div className="flex-1 min-w-0 h-screen flex flex-col bg-[var(--surface)] relative z-20">
          {/* SaaS Top Bar */}
-         <header className="h-20 bg-white border-b border-[var(--outline-variant)] px-10 flex items-center justify-between shrink-0">
-            <div className="flex items-center gap-8">
-                <h1 className="text-xl font-bold text-slate-900 tracking-tight capitalize">{getPageTitle().toLowerCase()}</h1>
+         <header className="h-16 sm:h-20 bg-white border-b border-[var(--outline-variant)] px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-3 shrink-0">
+            <div className="flex items-center gap-3 sm:gap-6 min-w-0">
+                <button
+                  onClick={() => setMobileMenuOpen(true)}
+                  className="lg:hidden flex-shrink-0 grid place-items-center size-10 rounded-xl bg-slate-50 text-slate-700 hover:text-indigo-600 hover:bg-slate-100 transition-colors border border-slate-200 cursor-pointer"
+                  aria-label="Abrir menú de navegación"
+                >
+                  <Icon name="menu" className="!text-[20px]" />
+                </button>
+                <h1 className="text-base sm:text-xl font-bold text-slate-900 tracking-tight capitalize truncate">{getPageTitle().toLowerCase()}</h1>
             </div>
 
             {/* Middle Search */}
@@ -376,23 +418,21 @@ const AdminLayout: React.FC<{ children: React.ReactNode, profile: any, darkMode:
             </div>
 
             {/* Right Actions */}
-            <div className="flex items-center gap-6">
+            <div className="flex items-center gap-2 sm:gap-4 lg:gap-6 shrink-0">
                 <button 
                   onClick={toggleDarkMode}
-                  className="flex-shrink-0 grid place-items-center size-10 rounded-xl bg-slate-50 text-slate-500 hover:text-indigo-600 hover:bg-slate-100 transition-colors border border-slate-200 cursor-pointer"
+                  className="flex-shrink-0 grid place-items-center size-9 sm:size-10 rounded-xl bg-slate-50 text-slate-500 hover:text-indigo-600 hover:bg-slate-100 transition-colors border border-slate-200 cursor-pointer"
                   title={darkMode ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
                 >
-                  <Icon name={darkMode ? "light_mode" : "dark_mode"} className="!text-[20px]" />
+                  <Icon name={darkMode ? "light_mode" : "dark_mode"} className="!text-[18px] sm:!text-[20px]" />
                 </button>
                 <button 
                   onClick={() => i18n.changeLanguage(i18n.language === 'es' ? 'en' : 'es')}
-                  className="text-xs font-bold text-slate-400 hover:text-slate-900 transition-colors border-none bg-transparent cursor-pointer uppercase tracking-wider"
+                  className="text-xs font-bold text-slate-500 hover:text-slate-900 transition-colors border-none bg-transparent cursor-pointer uppercase tracking-wider px-1"
                 >
                   {i18n.language === 'es' ? 'EN' : 'ES'}
                 </button>
 
-
-                
                 {/* Quick Actions Menu */}
                 <div className="relative z-[200]">
                     <CreateNewDisclosure 
@@ -411,9 +451,9 @@ const AdminLayout: React.FC<{ children: React.ReactNode, profile: any, darkMode:
             </div>
          </header>
 
-         <main className="flex-1 overflow-y-auto">
+         <main className="flex-1 overflow-y-auto overflow-x-hidden">
             <Transition key={location.key} direction="right" type="curved" introDuration={0.3}>
-                <div className="max-w-[1500px] mx-auto p-10">
+                <div className="max-w-[1500px] mx-auto p-4 sm:p-6 lg:p-10">
                    {children}
                 </div>
             </Transition>
