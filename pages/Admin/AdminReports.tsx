@@ -229,64 +229,64 @@ const AdminReports: React.FC = () => {
             </div>
 
             {/* Charts Section */}
-            <div className="grid grid-cols-1 xl:grid-cols-3 gap-10">
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
                 {/* Revenue Evolution */}
-                <article className="xl:col-span-2 card-workspace">
-                    <div className="flex items-center justify-between mb-16">
-                        <div className="space-y-2">
-                            <h3 className="label-md text-[var(--primary)] uppercase tracking-[0.3em]">Capital Evolution</h3>
-                            <h2 className="text-3xl font-black uppercase tracking-tight text-[var(--on-surface)]">Evolución de Ingresos</h2>
+                <article className="xl:col-span-2 bg-white rounded-[2.5rem] border border-slate-200/80 shadow-sm p-8 sm:p-10 flex flex-col justify-between">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10">
+                        <div className="space-y-1">
+                            <span className="text-[9px] font-black uppercase tracking-[0.25em] text-amber-500 font-display">Capital Evolution</span>
+                            <h2 className="text-2xl font-black uppercase tracking-tight text-[#11171D] font-display">Evolución de Ingresos</h2>
                         </div>
-                        <div className="flex items-center gap-4 px-6 py-3 bg-[var(--surface-container-low)] rounded-2xl shadow-inner border border-white/20">
-                            <div className="size-2 bg-[var(--primary)] rounded-full animate-pulse shadow-[0_0_8px_var(--primary)]"></div>
-                            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[var(--on-surface)]">Bruto / Mensual</span>
+                        <div className="flex items-center gap-2.5 px-4 py-2 bg-slate-50 rounded-xl border border-slate-200/70">
+                            <div className="size-2 bg-emerald-500 rounded-full animate-pulse"></div>
+                            <span className="text-[10px] font-black uppercase tracking-wider text-[#11171D]">Bruto / Mensual</span>
                         </div>
                     </div>
-                    <div className="h-[400px]">
+                    <div className="h-[360px] w-full">
                         <ResponsiveContainer width="100%" height="100%">
                             <AreaChart data={incomeData}>
                                 <defs>
                                     <linearGradient id="colorTotal" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#FDE910" stopOpacity={0.2} />
-                                        <stop offset="95%" stopColor="#FDE910" stopOpacity={0} />
+                                        <stop offset="5%" stopColor="#FDE910" stopOpacity={0.4} />
+                                        <stop offset="95%" stopColor="#FDE910" stopOpacity={0.0} />
                                     </linearGradient>
                                 </defs>
-                                <CartesianGrid strokeDasharray="8 8" vertical={false} stroke="var(--outline-variant)" strokeOpacity={0.1} />
+                                <CartesianGrid strokeDasharray="6 6" vertical={false} stroke="#F1F5F9" />
                                 <XAxis 
                                     dataKey="name" 
                                     axisLine={false} 
                                     tickLine={false} 
-                                    tick={{ fontSize: 10, fontWeight: 900, fill: 'var(--on-surface)', opacity: 0.4 }} 
-                                    dy={15}
+                                    tick={{ fontSize: 11, fontWeight: 800, fill: '#64748B' }} 
+                                    dy={12}
                                 />
                                 <YAxis 
                                     axisLine={false} 
                                     tickLine={false} 
-                                    tick={{ fontSize: 10, fontWeight: 900, fill: 'var(--on-surface)', opacity: 0.4 }} 
+                                    tick={{ fontSize: 11, fontWeight: 800, fill: '#64748B' }} 
                                 />
                                 <Tooltip 
-                                    cursor={{ stroke: 'var(--primary)', strokeWidth: 1 }}
+                                    cursor={{ stroke: '#11171D', strokeWidth: 1.5, strokeDasharray: '4 4' }}
                                     contentStyle={{ 
-                                        backgroundColor: 'var(--secondary)', 
-                                        borderRadius: '20px', 
+                                        backgroundColor: '#11171D', 
+                                        borderRadius: '16px', 
                                         border: 'none',
-                                        boxShadow: 'var(--neu-flat)',
+                                        boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.3)',
                                         color: '#ffffff',
                                         fontSize: '11px',
                                         fontWeight: 900,
                                         textTransform: 'uppercase',
-                                        letterSpacing: '0.1em',
-                                        padding: '16px 20px'
+                                        letterSpacing: '0.08em',
+                                        padding: '12px 18px'
                                     }}
-                                    itemStyle={{ color: 'var(--primary)' }}
+                                    itemStyle={{ color: '#FDE910' }}
                                 />
                                 <Area 
                                     type="monotone" 
                                     dataKey="total" 
-                                    stroke="var(--primary)" 
-                                    strokeWidth={4} 
+                                    stroke="#11171D" 
+                                    strokeWidth={3.5} 
                                     fill="url(#colorTotal)" 
-                                    animationDuration={3000}
+                                    animationDuration={2000}
                                 />
                             </AreaChart>
                         </ResponsiveContainer>
@@ -294,20 +294,20 @@ const AdminReports: React.FC = () => {
                 </article>
 
                 {/* Sources Breakdown */}
-                <article className="card-workspace flex flex-col h-full">
-                    <header className="mb-12">
-                        <h3 className="label-md text-[var(--primary)] uppercase tracking-[0.3em]">Capital Sources</h3>
-                        <h2 className="text-3xl font-black uppercase tracking-tight text-[var(--on-surface)] mt-2">Fuentes de Ingreso</h2>
+                <article className="bg-white rounded-[2.5rem] border border-slate-200/80 shadow-sm p-8 sm:p-10 flex flex-col justify-between">
+                    <header className="mb-8">
+                        <span className="text-[9px] font-black uppercase tracking-[0.25em] text-amber-500 font-display">Capital Sources</span>
+                        <h2 className="text-2xl font-black uppercase tracking-tight text-[#11171D] font-display mt-0.5">Fuentes de Ingreso</h2>
                     </header>
                     
-                    <div className="h-72 w-full relative mb-16 flex-shrink-0">
+                    <div className="h-64 w-full relative mb-8 flex-shrink-0">
                         <ResponsiveContainer width="100%" height="100%">
                             <PieChart>
                                 <Pie 
                                     data={revenueByCategory} 
-                                    innerRadius={80} 
-                                    outerRadius={115} 
-                                    paddingAngle={10} 
+                                    innerRadius={72} 
+                                    outerRadius={105} 
+                                    paddingAngle={8} 
                                     dataKey="value"
                                     stroke="none"
                                 >
@@ -315,26 +315,26 @@ const AdminReports: React.FC = () => {
                                         <Cell 
                                             key={`cell-${i}`} 
                                             fill={c.color} 
-                                            className="transition-all duration-700 hover:scale-105 cursor-pointer outline-none"
+                                            className="transition-all duration-500 hover:scale-105 cursor-pointer outline-none"
                                         />
                                     ))}
                                 </Pie>
                             </PieChart>
                         </ResponsiveContainer>
                         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                            <span className="text-[9px] font-black text-[var(--on-surface-subtle)] uppercase tracking-[0.4em] mb-2 opacity-40">Volumen</span>
-                            <span className="text-3xl font-black text-[var(--on-surface)] tracking-tighter leading-none">${stats.monthlyIncome.toLocaleString()}</span>
+                            <span className="text-[8px] font-black text-slate-400 uppercase tracking-[0.3em] mb-1">Volumen</span>
+                            <span className="text-2xl font-black text-[#11171D] tracking-tight leading-none font-display">${stats.monthlyIncome.toLocaleString()}</span>
                         </div>
                     </div>
 
-                    <div className="space-y-4 mt-auto">
+                    <div className="space-y-3 mt-auto">
                         {revenueByCategory.map((c, i) => (
-                            <div key={i} className="flex items-center justify-between p-6 rounded-2xl bg-[var(--surface)] shadow-[var(--neu-flat-sm)] hover:shadow-[var(--neu-pressed-sm)] transition-all cursor-default group">
-                                <div className="flex items-center gap-5">
-                                    <div className="size-3 rounded-full shadow-lg" style={{ backgroundColor: c.color }}></div>
-                                    <span className="text-[11px] font-black uppercase tracking-widest text-[var(--on-surface)] group-hover:text-[var(--primary)] transition-colors">{c.name}</span>
+                            <div key={i} className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-100 hover:bg-slate-100/70 transition-all cursor-default">
+                                <div className="flex items-center gap-3">
+                                    <div className="size-3 rounded-full shadow-xs" style={{ backgroundColor: c.color }}></div>
+                                    <span className="text-xs font-black uppercase tracking-wider text-[#11171D]">{c.name}</span>
                                 </div>
-                                <span className="text-[12px] font-black text-[var(--on-surface-subtle)]">${c.value.toLocaleString()}</span>
+                                <span className="text-xs font-mono font-bold text-slate-600">${c.value.toLocaleString()}</span>
                             </div>
                         ))}
                     </div>
@@ -342,50 +342,51 @@ const AdminReports: React.FC = () => {
             </div>
 
             {/* Bottom Row */}
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-10">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
                 {/* Growth */}
-                <article className="card-workspace">
-                    <header className="flex justify-between items-start mb-16">
-                        <div className="space-y-2">
-                            <h3 className="label-md text-[var(--primary)] uppercase tracking-[0.3em]">Expansion Metrics</h3>
-                            <h2 className="text-3xl font-black uppercase tracking-tight text-[var(--on-surface)]">Crecimiento de Comunidad</h2>
+                <article className="bg-white rounded-[2.5rem] border border-slate-200/80 shadow-sm p-8 sm:p-10 flex flex-col justify-between">
+                    <header className="flex justify-between items-start mb-8">
+                        <div className="space-y-1">
+                            <span className="text-[9px] font-black uppercase tracking-[0.25em] text-amber-500 font-display">Expansion Metrics</span>
+                            <h2 className="text-2xl font-black uppercase tracking-tight text-[#11171D] font-display">Crecimiento de Comunidad</h2>
                         </div>
                     </header>
-                    <div className="h-[350px]">
+                    <div className="h-[320px] w-full">
                         <ResponsiveContainer width="100%" height="100%">
                             <BarChart data={memberGrowth}>
-                                <CartesianGrid strokeDasharray="8 8" vertical={false} stroke="var(--outline-variant)" strokeOpacity={0.1} />
+                                <CartesianGrid strokeDasharray="6 6" vertical={false} stroke="#F1F5F9" />
                                 <XAxis 
                                     dataKey="name" 
                                     axisLine={false} 
                                     tickLine={false} 
-                                    tick={{ fontSize: 10, fontWeight: 900, fill: 'var(--on-surface)', opacity: 0.4 }} 
-                                    dy={15}
+                                    tick={{ fontSize: 11, fontWeight: 800, fill: '#64748B' }} 
+                                    dy={12}
                                 />
                                 <YAxis 
                                     axisLine={false} 
                                     tickLine={false} 
-                                    tick={{ fontSize: 10, fontWeight: 900, fill: 'var(--on-surface)', opacity: 0.4 }} 
+                                    tick={{ fontSize: 11, fontWeight: 800, fill: '#64748B' }} 
                                 />
                                 <Tooltip 
-                                    cursor={{ fill: 'var(--primary)', opacity: 0.05 }}
+                                    cursor={{ fill: '#F8FAFC' }}
                                     contentStyle={{ 
-                                        backgroundColor: 'var(--secondary)', 
-                                        borderRadius: '20px', 
+                                        backgroundColor: '#11171D', 
+                                        borderRadius: '16px', 
                                         border: 'none',
-                                        boxShadow: 'var(--neu-flat)',
+                                        boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.3)',
                                         color: '#ffffff',
                                         fontSize: '11px',
                                         fontWeight: 900,
                                         textTransform: 'uppercase'
                                     }}
+                                    itemStyle={{ color: '#FDE910' }}
                                 />
                                 <Bar 
                                     dataKey="members" 
-                                    fill="var(--primary)" 
+                                    fill="#11171D" 
                                     radius={[8, 8, 0, 0]} 
-                                    barSize={50}
-                                    animationDuration={2500}
+                                    barSize={44}
+                                    animationDuration={2000}
                                 />
                             </BarChart>
                         </ResponsiveContainer>
@@ -393,40 +394,42 @@ const AdminReports: React.FC = () => {
                 </article>
 
                 {/* Categories */}
-                <article className="card-workspace">
-                    <h3 className="label-md text-[var(--primary)] uppercase tracking-[0.3em]">Usage Architecture</h3>
-                    <h2 className="text-3xl font-black uppercase tracking-tight text-[var(--on-surface)] mt-2 mb-16">Demanda Por Categoría</h2>
-                    
-                    <div className="space-y-12">
-                        {spaceUsage.map((u, i) => (
-                            <div key={i} className="group/bar">
-                                <div className="flex justify-between mb-5">
-                                    <span className="text-[11px] font-black uppercase tracking-[0.2em] text-[var(--on-surface-subtle)] group-hover/bar:text-[var(--primary)] transition-colors">{u.name}</span>
-                                    <span className="text-lg font-black text-[var(--on-surface)] tracking-tighter">{u.value}%</span>
+                <article className="bg-white rounded-[2.5rem] border border-slate-200/80 shadow-sm p-8 sm:p-10 flex flex-col justify-between">
+                    <div>
+                        <span className="text-[9px] font-black uppercase tracking-[0.25em] text-amber-500 font-display">Usage Architecture</span>
+                        <h2 className="text-2xl font-black uppercase tracking-tight text-[#11171D] font-display mt-0.5 mb-8">Demanda Por Categoría</h2>
+                        
+                        <div className="space-y-6">
+                            {spaceUsage.map((u, i) => (
+                                <div key={i} className="group/bar">
+                                    <div className="flex justify-between mb-2">
+                                        <span className="text-[11px] font-black uppercase tracking-wider text-slate-600 group-hover/bar:text-[#11171D] transition-colors">{u.name}</span>
+                                        <span className="text-sm font-black text-[#11171D] font-mono">{u.value}%</span>
+                                    </div>
+                                    <div className="h-3 bg-slate-100 rounded-full overflow-hidden">
+                                        <div 
+                                            className="h-full bg-[#11171D] rounded-full transition-all duration-[1500ms] ease-out group-hover/bar:bg-amber-500" 
+                                            style={{ width: `${u.value}%` }}
+                                        ></div>
+                                    </div>
                                 </div>
-                                <div className="h-4 bg-[var(--surface-container)] rounded-full overflow-hidden shadow-inner border border-white/10">
-                                    <div 
-                                        className="h-full bg-[var(--on-surface)] rounded-full transition-all duration-[2000ms] ease-out group-hover/bar:bg-[var(--primary)] shadow-lg" 
-                                        style={{ width: `${u.value}%` }}
-                                    ></div>
-                                </div>
-                            </div>
-                        ))}
+                            ))}
+                        </div>
                     </div>
 
                     {/* AI Insight */}
-                    <div className="mt-20 p-12 bg-[var(--surface)] shadow-[var(--neu-pressed-sm)] rounded-[2.5rem] relative overflow-hidden group/ai border border-white/20">
-                        <div className="absolute top-0 right-0 p-10 opacity-[0.03] group-hover/ai:rotate-12 group-hover/ai:scale-110 transition-all duration-700">
-                            <Icon name="auto_awesome" className="!text-9xl text-[var(--on-surface)]" />
+                    <div className="mt-8 p-6 bg-[#11171D] text-white rounded-3xl relative overflow-hidden group/ai shadow-xl">
+                        <div className="absolute top-0 right-0 p-6 opacity-10 group-hover/ai:rotate-12 group-hover/ai:scale-110 transition-all duration-700 pointer-events-none">
+                            <Icon name="auto_awesome" className="!text-7xl text-[#FDE910]" />
                         </div>
-                        <div className="flex items-center gap-5 mb-8">
-                            <div className="size-14 bg-[var(--secondary)] text-[var(--primary)] rounded-2xl flex items-center justify-center shadow-2xl">
-                                <Icon name="auto_awesome" className="!text-3xl animate-pulse" />
+                        <div className="flex items-center gap-3 mb-3">
+                            <div className="size-8 bg-[#FDE910] text-[#11171D] rounded-lg flex items-center justify-center shadow-md">
+                                <Icon name="auto_awesome" className="!text-base" />
                             </div>
-                            <span className="text-[11px] font-black uppercase tracking-[0.5em] text-[var(--on-surface)]">AI OPERATIONAL INSIGHT</span>
+                            <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[#FDE910] font-display">AI Operational Insight</span>
                         </div>
-                        <p className="text-[13px] leading-relaxed font-bold uppercase tracking-[0.1em] text-[var(--on-surface-subtle)] max-w-xl">
-                            "OPTIMIZACIÓN PROYECTADA: LA DEMANDA DE SALAS DE JUNTAS EXCEDE CAPACIDAD LOS MARTES. CONSIDERE IMPLEMENTAR TARIFAS DINÁMICAS O REDEFINIR EL ÁREA DE ESTUDIO 2."
+                        <p className="text-xs leading-relaxed font-bold uppercase tracking-wider text-slate-300">
+                            "Demanda de salas de juntas en MMG Tower alcanza su pico los martes y jueves. Se recomienda promocionar talleres corporativos los viernes con tarifa de incentivo."
                         </p>
                     </div>
                 </article>

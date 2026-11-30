@@ -344,7 +344,7 @@ const ManageQuotes: React.FC = () => {
         particleCount: 150,
         spread: 70,
         origin: { y: 0.6 },
-        colors: ['#3B4FE4', '#34d399', '#f59e0b']
+        colors: ['#FDE910', '#11171D', '#F59E0B']
       });
 
       setShowCreateModal(false);
@@ -429,7 +429,7 @@ const ManageQuotes: React.FC = () => {
       toast.error(result.data?.error || 'Error al reenviar');
     } else {
       toast.success('COTIZACIÓN REENVIADA');
-      confetti({ particleCount: 50, spread: 40, origin: { y: 0.8 }, colors: ['#3B4FE4'] });
+      confetti({ particleCount: 50, spread: 40, origin: { y: 0.8 }, colors: ['#FDE910', '#11171D', '#F59E0B'] });
     }
   };
 
@@ -464,7 +464,7 @@ const ManageQuotes: React.FC = () => {
       {/* Header section */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
         <div>
-          <div className="text-[10px] font-extrabold text-[#3B4FE4] uppercase tracking-widest flex items-center gap-2 mb-1">
+          <div className="text-[10px] font-extrabold text-[#F59E0B] uppercase tracking-widest flex items-center gap-2 mb-1">
             Ventas <span className="text-[8px] opacity-50">•</span> Propuestas y Cotizaciones
           </div>
           <h1 className="text-4xl font-black tracking-tight text-slate-900 font-display">
@@ -485,13 +485,13 @@ const ManageQuotes: React.FC = () => {
               link.click();
               document.body.removeChild(link);
             }}
-            className="px-5 py-3 bg-white border border-slate-200 text-slate-700 rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-slate-50 hover:border-slate-300 transition-all flex items-center gap-2 cursor-pointer"
+            className="px-5 py-3.5 bg-white border border-slate-200 text-slate-700 rounded-2xl text-xs font-bold uppercase tracking-wider hover:bg-slate-50 hover:border-slate-300 transition-all flex items-center gap-2 cursor-pointer shadow-sm"
           >
             Exportar Datos
           </button>
           <button
             onClick={() => handleOpenCreateModal()}
-            className="px-5 py-3 bg-[#3B4FE4] hover:bg-[#2d3ec7] text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 shadow-lg shadow-indigo-100 border-none cursor-pointer"
+            className="px-6 py-3.5 bg-[#11171D] hover:bg-black text-[#FDE910] rounded-2xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2 shadow-lg border-none cursor-pointer font-display"
           >
             <Icon name="add_circle" className="!text-base" />
             Nueva Propuesta
@@ -563,25 +563,26 @@ const ManageQuotes: React.FC = () => {
       {/* Plantillas Rápidas */}
       <div>
         <div className="flex items-center justify-between mb-5">
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">Plantillas Rápidas</h2>
-          <button className="text-xs font-bold text-[#3B4FE4] hover:text-[#2d3ec7] transition-colors uppercase bg-transparent border-none cursor-pointer">Ver todas</button>
+          <h2 className="text-xl font-bold text-slate-900 tracking-tight font-display">Plantillas Rápidas</h2>
+          <button className="text-xs font-bold text-slate-800 hover:text-black transition-colors uppercase bg-transparent border-none cursor-pointer">Ver todas</button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div 
             onClick={() => handleOpenCreateModal('corp')}
-            className="group relative bg-[#3B4FE4] p-8 rounded-[2rem] text-white overflow-hidden shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col justify-between min-h-[220px]"
+            className="group relative bg-[#11171D] p-8 rounded-[2rem] text-white overflow-hidden shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col justify-between min-h-[220px] border border-slate-800"
           >
-            <div className="absolute right-0 bottom-0 opacity-10 translate-x-4 translate-y-4">
+            <div className="absolute right-0 bottom-0 opacity-15 translate-x-4 translate-y-4 text-[#FDE910]">
               <HugeiconsIcon icon={Award01Icon} size={200} strokeWidth={1} />
             </div>
             <div className="space-y-2 relative z-10">
-              <h3 className="text-2xl font-bold tracking-tight">Membresía Corporativa</h3>
-              <p className="text-sm text-indigo-100 font-medium max-w-[220px]">
+              <span className="text-[10px] font-black uppercase tracking-widest text-[#FDE910]">CORPORATIVO</span>
+              <h3 className="text-2xl font-black tracking-tight font-display">Membresía Corporativa</h3>
+              <p className="text-sm text-slate-300 font-medium max-w-[220px]">
                 Ideal para equipos de 10+ personas con servicios premium.
               </p>
             </div>
-            <div className="flex items-center gap-2 text-xs font-bold mt-8 relative z-10 group-hover:translate-x-2 transition-transform">
+            <div className="flex items-center gap-2 text-xs font-bold mt-8 relative z-10 text-[#FDE910] group-hover:translate-x-2 transition-transform">
               Usar esta plantilla <Icon name="arrow_forward" className="!text-sm" />
             </div>
           </div>
@@ -636,7 +637,7 @@ const ManageQuotes: React.FC = () => {
                 placeholder="Buscar propuesta..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D]"
               />
             </div>
             <select
@@ -685,7 +686,7 @@ const ManageQuotes: React.FC = () => {
                     <tr key={quote.id} className="border-b border-slate-50 hover:bg-slate-50/50 transition-colors group">
                       <td className="py-4 pl-4 flex items-center gap-3">
                         <div className={`size-10 rounded-full flex items-center justify-center font-bold text-xs ${
-                          initials.charCodeAt(0) % 4 === 0 ? 'bg-indigo-50 text-indigo-600' :
+                          initials.charCodeAt(0) % 4 === 0 ? 'bg-amber-100 text-amber-900' :
                           initials.charCodeAt(0) % 4 === 1 ? 'bg-emerald-50 text-emerald-600' :
                           initials.charCodeAt(0) % 4 === 2 ? 'bg-amber-50 text-amber-600' :
                           'bg-rose-50 text-rose-600'
@@ -693,7 +694,7 @@ const ManageQuotes: React.FC = () => {
                           {initials}
                         </div>
                         <div>
-                          <div className="font-bold text-sm text-slate-900 group-hover:text-[#3B4FE4] transition-colors">
+                          <div className="font-bold text-sm text-slate-900 group-hover:text-[#11171D] transition-colors">
                             {quote.client_name}
                           </div>
                           <div className="text-xs text-slate-400 font-medium">
@@ -710,7 +711,7 @@ const ManageQuotes: React.FC = () => {
                       <td className="py-4">
                         <span className={`px-3 py-1 rounded-full text-[10px] font-bold ${
                           isAccepted ? 'bg-emerald-50 text-emerald-600' :
-                          isSent ? 'bg-indigo-50 text-indigo-600' :
+                          isSent ? 'bg-amber-50 text-amber-700 border border-amber-200/50' :
                           isDraft ? 'bg-slate-100 text-slate-500' :
                           'bg-rose-50 text-rose-600'
                         }`}>
@@ -729,7 +730,7 @@ const ManageQuotes: React.FC = () => {
                           
                           <button
                             onClick={() => handleOpenEditModal(quote)}
-                            className="size-8 rounded-lg bg-transparent border-none text-slate-400 hover:text-[#3B4FE4] hover:bg-indigo-50/50 flex items-center justify-center transition-all cursor-pointer"
+                            className="size-8 rounded-lg bg-transparent border-none text-slate-400 hover:text-[#11171D] hover:bg-slate-100 flex items-center justify-center transition-all cursor-pointer"
                             title="Editar propuesta"
                           >
                             <Icon name="edit" className="!text-lg" />
@@ -738,11 +739,11 @@ const ManageQuotes: React.FC = () => {
                           <button
                             onClick={() => handleResendEmail(quote)}
                             disabled={sendingEmail === quote.id}
-                            className="size-8 rounded-lg bg-transparent border-none text-slate-400 hover:text-[#3B4FE4] hover:bg-indigo-50/50 flex items-center justify-center transition-all cursor-pointer"
+                            className="size-8 rounded-lg bg-transparent border-none text-slate-400 hover:text-[#11171D] hover:bg-slate-100 flex items-center justify-center transition-all cursor-pointer"
                             title="Enviar por email"
                           >
                             {sendingEmail === quote.id ? (
-                              <div className="size-3.5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+                              <div className="size-3.5 border-2 border-[#11171D] border-t-transparent rounded-full animate-spin"></div>
                             ) : (
                               <Icon name="send" className="!text-lg" />
                             )}
@@ -795,7 +796,7 @@ const ManageQuotes: React.FC = () => {
                 onClick={() => handlePageChange(page)}
                 className={`size-8 rounded-lg flex items-center justify-center text-xs font-bold cursor-pointer border-none ${
                   currentPage === page 
-                    ? 'bg-[#3B4FE4] text-white' 
+                    ? 'bg-[#11171D] text-[#FDE910]' 
                     : 'text-slate-600 hover:bg-slate-50'
                 }`}
               >
@@ -816,18 +817,27 @@ const ManageQuotes: React.FC = () => {
       {/* Creation Modal (Split-Pane layout) */}
       {showCreateModal && (
         <div className="modal-backdrop" role="dialog" aria-modal="true">
-          <div className="modal-container max-w-6xl !p-0 overflow-hidden flex flex-col rounded-[2rem] border border-slate-200/50 shadow-2xl">
+          <div className="modal-container max-w-6xl !p-0 overflow-hidden flex flex-col rounded-[2.5rem] border border-slate-200/80 shadow-2xl">
             {/* Modal Header */}
             <div className="flex items-center justify-between px-8 py-6 border-b border-slate-100 bg-white">
               <div>
-                <h3 className="text-2xl font-black text-slate-900 uppercase tracking-tight font-display">New Proposal / Quotation</h3>
-                <p className="text-xs text-slate-400 font-medium uppercase tracking-widest mt-1">Draft a professional workspace offer for your prospective client.</p>
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#F59E0B] block mb-1">
+                  MÓDULO DE COTIZACIONES
+                </span>
+                <h3 className="text-2xl font-black text-[#11171D] uppercase tracking-tight font-display">
+                  Nueva Propuesta Comercial
+                </h3>
+                <p className="text-xs text-slate-400 font-medium uppercase tracking-widest mt-0.5">
+                  Generación y despacho de cotización personalizada para cliente o prospecto.
+                </p>
               </div>
               <button 
+                type="button"
                 onClick={() => setShowCreateModal(false)}
-                className="size-10 rounded-full border border-slate-100 bg-slate-50 flex items-center justify-center text-slate-400 hover:text-slate-900 cursor-pointer transition-all hover:scale-105"
+                className="modal-close-btn size-10 rounded-full border border-slate-200 bg-white hover:bg-slate-100 flex items-center justify-center text-slate-700 cursor-pointer transition-all hover:scale-105 shadow-sm"
+                title="Cerrar modal"
               >
-                <Icon name="close" className="!text-lg" />
+                <Icon name="close" className="!text-lg text-slate-700" />
               </button>
             </div>
 
@@ -853,7 +863,7 @@ const ManageQuotes: React.FC = () => {
                           setNewQuoteClient(prev => ({ ...prev, clientEmail: matched.email }));
                         }
                       }}
-                      className="w-full pl-11 pr-4 py-3.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#3B4FE4] focus:ring-1 focus:ring-[#3B4FE4] font-medium"
+                      className="w-full pl-11 pr-4 py-3.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D] font-medium"
                     />
                   </div>
                 </div>
@@ -868,7 +878,7 @@ const ManageQuotes: React.FC = () => {
                     required
                     value={newQuoteClient.clientEmail}
                     onChange={(e) => setNewQuoteClient({ ...newQuoteClient, clientEmail: e.target.value })}
-                    className="w-full px-4 py-3.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#3B4FE4] focus:ring-1 focus:ring-[#3B4FE4]"
+                    className="w-full px-4 py-3.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D]"
                   />
                 </div>
 
@@ -882,7 +892,7 @@ const ManageQuotes: React.FC = () => {
                     required
                     value={newQuoteClient.title}
                     onChange={(e) => setNewQuoteClient({ ...newQuoteClient, title: e.target.value })}
-                    className="w-full px-4 py-3.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#3B4FE4] focus:ring-1 focus:ring-[#3B4FE4]"
+                    className="w-full px-4 py-3.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D]"
                   />
                 </div>
 
@@ -897,7 +907,7 @@ const ManageQuotes: React.FC = () => {
                       required
                       value={newQuoteClient.fromDate}
                       onChange={(e) => setNewQuoteClient({ ...newQuoteClient, fromDate: e.target.value })}
-                      className="w-full px-4 py-3.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#3B4FE4]"
+                      className="w-full px-4 py-3.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#11171D]"
                     />
                   </div>
                   <div>
@@ -909,7 +919,7 @@ const ManageQuotes: React.FC = () => {
                       required
                       value={newQuoteClient.toDate}
                       onChange={(e) => setNewQuoteClient({ ...newQuoteClient, toDate: e.target.value })}
-                      className="w-full px-4 py-3.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#3B4FE4]"
+                      className="w-full px-4 py-3.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#11171D]"
                     />
                   </div>
                 </div>
@@ -923,7 +933,7 @@ const ManageQuotes: React.FC = () => {
                     {newQuoteSelectedSpaces.map(spaceId => {
                       const space = spaces.find(s => s.id === spaceId);
                       return space ? (
-                        <span key={spaceId} className="inline-flex items-center gap-1.5 px-3 py-1 bg-indigo-50 border border-indigo-100 text-[#3B4FE4] rounded-lg text-xs font-bold">
+                        <span key={spaceId} className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-50 border border-amber-200 text-amber-900 rounded-lg text-xs font-bold">
                           {space.name}
                           <button
                             type="button"
@@ -941,7 +951,7 @@ const ManageQuotes: React.FC = () => {
                     onChange={(e) => {
                       if (e.target.value) handleSpaceToggleForNew(e.target.value);
                     }}
-                    className="w-full px-4 py-3.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#3B4FE4] focus:ring-1 focus:ring-[#3B4FE4] text-slate-700"
+                    className="w-full px-4 py-3.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D] text-slate-700 font-medium"
                   >
                     <option value="">Selecciona espacios...</option>
                     {spaces.map(space => (
@@ -968,7 +978,7 @@ const ManageQuotes: React.FC = () => {
                       <button type="button" className="material-symbols-outlined !text-sm hover:text-slate-900 border-none bg-transparent">link</button>
                     </div>
                     <textarea
-                      placeholder="Write a welcoming intro for your proposal..."
+                      placeholder="Redacta la introducción de la propuesta..."
                       rows={4}
                       required
                       value={newQuoteClient.description}
@@ -983,13 +993,13 @@ const ManageQuotes: React.FC = () => {
               <div className="flex-1 p-8 bg-white flex flex-col justify-between space-y-6">
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <h4 className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Line Items</h4>
+                    <h4 className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Conceptos / Líneas</h4>
                     <button
                       type="button"
                       onClick={() => setNewQuoteItems([...newQuoteItems, { description: '', quantity: 1, price: 0 }])}
-                      className="text-xs font-bold text-[#3B4FE4] hover:text-[#2d3ec7] transition-colors flex items-center gap-1 bg-transparent border-none cursor-pointer"
+                      className="text-xs font-bold text-[#11171D] hover:text-black transition-colors flex items-center gap-1 bg-transparent border-none cursor-pointer"
                     >
-                      <Icon name="add" className="!text-sm" /> Add Item
+                      <Icon name="add" className="!text-sm" /> Agregar Concepto
                     </button>
                   </div>
 
@@ -1007,7 +1017,7 @@ const ManageQuotes: React.FC = () => {
                               updated[idx].description = e.target.value;
                               setNewQuoteItems(updated);
                             }}
-                            className="w-full px-3 py-2 bg-slate-50 border border-slate-100 rounded-lg text-xs focus:outline-none focus:border-[#3B4FE4] focus:bg-white transition-all font-medium"
+                            className="w-full px-3 py-2 bg-slate-50 border border-slate-100 rounded-lg text-xs focus:outline-none focus:border-[#11171D] focus:bg-white transition-all font-medium"
                           />
                         </div>
                         <div className="w-16">
@@ -1022,7 +1032,7 @@ const ManageQuotes: React.FC = () => {
                               updated[idx].quantity = parseInt(e.target.value) || 1;
                               setNewQuoteItems(updated);
                             }}
-                            className="w-full px-3 py-2 bg-slate-50 border border-slate-100 rounded-lg text-xs focus:outline-none focus:border-[#3B4FE4] focus:bg-white transition-all text-center font-bold"
+                            className="w-full px-3 py-2 bg-slate-50 border border-slate-100 rounded-lg text-xs focus:outline-none focus:border-[#11171D] focus:bg-white transition-all text-center font-bold"
                           />
                         </div>
                         <div className="w-24">
@@ -1037,7 +1047,7 @@ const ManageQuotes: React.FC = () => {
                               updated[idx].price = parseFloat(e.target.value) || 0;
                               setNewQuoteItems(updated);
                             }}
-                            className="w-full px-3 py-2 bg-slate-50 border border-slate-100 rounded-lg text-xs focus:outline-none focus:border-[#3B4FE4] focus:bg-white transition-all text-right font-bold text-slate-800"
+                            className="w-full px-3 py-2 bg-slate-50 border border-slate-100 rounded-lg text-xs focus:outline-none focus:border-[#11171D] focus:bg-white transition-all text-right font-bold text-slate-800"
                           />
                         </div>
                         {newQuoteItems.length > 1 && (
@@ -1058,19 +1068,19 @@ const ManageQuotes: React.FC = () => {
                 <div className="bg-slate-50 rounded-2xl p-6 border border-slate-100 space-y-4">
                   <div className="flex items-center justify-between text-xs font-semibold text-slate-500 uppercase tracking-widest">
                     <span>Subtotal</span>
-                    <span className="font-bold text-slate-800">
+                    <span className="font-bold text-slate-800 font-mono">
                       US${calculateNewSubtotal().toLocaleString(undefined, { minimumFractionDigits: 2 })}
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-xs font-semibold text-slate-500 uppercase tracking-widest">
                     <span>Impuestos (15%)</span>
-                    <span className="font-bold text-slate-800">
+                    <span className="font-bold text-slate-800 font-mono">
                       US${calculateNewTaxAmount().toLocaleString(undefined, { minimumFractionDigits: 2 })}
                     </span>
                   </div>
                   <div className="border-t border-slate-200/60 pt-4 flex items-center justify-between">
-                    <span className="text-sm font-bold text-slate-800 uppercase tracking-widest">Total</span>
-                    <span className="text-3xl font-black text-[#3B4FE4] font-display">
+                    <span className="text-sm font-bold text-slate-800 uppercase tracking-widest font-display">Total Propuesta</span>
+                    <span className="text-3xl font-black text-[#11171D] font-display font-mono">
                       US${calculateNewTotal().toLocaleString(undefined, { minimumFractionDigits: 2 })}
                     </span>
                   </div>
@@ -1080,21 +1090,21 @@ const ManageQuotes: React.FC = () => {
                 <div className="flex items-center justify-between border-t border-slate-100 pt-6">
                   <div className="flex items-center gap-2 text-xs text-slate-400 font-medium">
                     <Icon name="check_circle" className="!text-base text-emerald-500 animate-pulse" />
-                    Saving as <strong>Draft</strong> automatically.
+                    Guardando como <strong>Borrador</strong> automáticamente.
                   </div>
                   <div className="flex items-center gap-3">
                     <button
                       type="button"
                       onClick={() => setShowCreateModal(false)}
-                      className="px-6 py-3 bg-transparent border-none text-slate-500 hover:text-slate-800 text-xs font-bold uppercase tracking-wider cursor-pointer"
+                      className="px-6 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold uppercase tracking-wider cursor-pointer border-none transition-all"
                     >
-                      Cancel
+                      Descartar
                     </button>
                     <button
                       type="submit"
-                      className="px-6 py-3.5 bg-[#3B4FE4] hover:bg-[#2d3ec7] text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 shadow-lg shadow-indigo-100 border-none cursor-pointer"
+                      className="px-7 py-3.5 bg-[#11171D] hover:bg-black text-[#FDE910] rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2 shadow-lg border-none cursor-pointer font-display"
                     >
-                      Send Proposal <Icon name="send" className="!text-sm" />
+                      Despachar Propuesta <Icon name="send" className="!text-sm" />
                     </button>
                   </div>
                 </div>
@@ -1107,30 +1117,32 @@ const ManageQuotes: React.FC = () => {
       {/* Edit Modal */}
       {showEditModal && selectedQuote && (
         <div className="modal-backdrop" role="dialog" aria-modal="true">
-          <div className="modal-container max-w-6xl !p-0 overflow-hidden flex flex-col rounded-[2rem] border border-slate-200/50 shadow-2xl">
+          <div className="modal-container max-w-6xl !p-0 overflow-hidden flex flex-col rounded-[2.5rem] border border-slate-200/80 shadow-2xl">
             {/* Modal Header */}
             <div className="flex items-center justify-between px-8 py-6 border-b border-slate-100 bg-white">
               <div className="flex items-center gap-3">
-                <div className="size-10 rounded-xl bg-indigo-50 text-[#3B4FE4] flex items-center justify-center">
-                  <Icon name="description" />
+                <div className="size-11 rounded-2xl bg-[#11171D] text-[#FDE910] flex items-center justify-center shadow-md">
+                  <Icon name="description" className="!text-xl" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="text-xl font-black text-slate-900 uppercase tracking-tight">Edit Proposal</h3>
-                    <span className="px-2 py-0.5 rounded bg-amber-500 text-white text-[9px] font-black uppercase">
+                    <h3 className="text-xl font-black text-[#11171D] uppercase tracking-tight font-display">Editar Propuesta</h3>
+                    <span className="px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-700 border border-amber-200 text-[10px] font-black uppercase tracking-wider">
                       {selectedQuote.status.toUpperCase()}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-400 font-medium uppercase tracking-widest mt-1">
-                    Editing proposal for <strong>{editQuoteClient.clientName}</strong> • ID: PROP-{selectedQuote.id.slice(0, 8).toUpperCase()}
+                  <p className="text-xs text-slate-400 font-medium uppercase tracking-widest mt-0.5">
+                    Cliente: <strong className="text-slate-700">{editQuoteClient.clientName}</strong> • REF: PROP-{selectedQuote.id.slice(0, 8).toUpperCase()}
                   </p>
                 </div>
               </div>
               <button 
+                type="button"
                 onClick={() => setShowEditModal(false)}
-                className="size-8 rounded-full border border-slate-100 bg-slate-50 flex items-center justify-center text-slate-400 hover:text-slate-900 cursor-pointer transition-all hover:scale-105"
+                className="modal-close-btn size-10 rounded-full border border-slate-200 bg-white hover:bg-slate-100 flex items-center justify-center text-slate-700 cursor-pointer transition-all hover:scale-105 shadow-sm"
+                title="Cerrar modal"
               >
-                <Icon name="close" className="!text-lg" />
+                <Icon name="close" className="!text-lg text-slate-700" />
               </button>
             </div>
 
@@ -1147,7 +1159,7 @@ const ManageQuotes: React.FC = () => {
                     required
                     value={editQuoteClient.clientName}
                     onChange={(e) => setEditQuoteClient({ ...editQuoteClient, clientName: e.target.value })}
-                    className="w-full px-4 py-3.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#3B4FE4] focus:ring-1 focus:ring-[#3B4FE4] font-medium"
+                    className="w-full px-4 py-3.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D] font-medium"
                   />
                 </div>
 
@@ -1162,7 +1174,7 @@ const ManageQuotes: React.FC = () => {
                       required
                       value={editQuoteClient.fromDate}
                       onChange={(e) => setEditQuoteClient({ ...editQuoteClient, fromDate: e.target.value })}
-                      className="w-full px-4 py-3.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#3B4FE4]"
+                      className="w-full px-4 py-3.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#11171D]"
                     />
                   </div>
                   <div>
@@ -1174,7 +1186,7 @@ const ManageQuotes: React.FC = () => {
                       required
                       value={editQuoteClient.toDate}
                       onChange={(e) => setEditQuoteClient({ ...editQuoteClient, toDate: e.target.value })}
-                      className="w-full px-4 py-3.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#3B4FE4]"
+                      className="w-full px-4 py-3.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#11171D]"
                     />
                   </div>
                 </div>
@@ -1182,12 +1194,12 @@ const ManageQuotes: React.FC = () => {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block mb-2">
-                      CURRENCY
+                      MONEDA
                     </label>
                     <select
                       value={editQuoteClient.currency}
                       onChange={(e) => setEditQuoteClient({ ...editQuoteClient, currency: e.target.value })}
-                      className="w-full px-4 py-3.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#3B4FE4] focus:ring-1 focus:ring-[#3B4FE4] text-slate-700 font-medium"
+                      className="w-full px-4 py-3.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D] text-slate-700 font-medium"
                     >
                       <option value="USD ($)">USD ($)</option>
                       <option value="EUR (€)">EUR (€)</option>
@@ -1205,7 +1217,7 @@ const ManageQuotes: React.FC = () => {
                       onChange={(e) => {
                         if (e.target.value) handleSpaceToggleForEdit(e.target.value);
                       }}
-                      className="w-full px-4 py-3.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#3B4FE4] focus:ring-1 focus:ring-[#3B4FE4] text-slate-700"
+                      className="w-full px-4 py-3.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D] text-slate-700"
                     >
                       <option value="">Selecciona espacio...</option>
                       {spaces.map(space => (
@@ -1227,7 +1239,7 @@ const ManageQuotes: React.FC = () => {
                     {editQuoteSelectedSpaces.map(spaceId => {
                       const space = spaces.find(s => s.id === spaceId);
                       return space ? (
-                        <span key={spaceId} className="inline-flex items-center gap-1.5 px-3 py-1 bg-indigo-50 border border-indigo-100 text-[#3B4FE4] rounded-lg text-xs font-bold">
+                        <span key={spaceId} className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-50 border border-amber-200 text-amber-900 rounded-lg text-xs font-bold">
                           {space.name}
                           <button
                             type="button"
@@ -1245,13 +1257,13 @@ const ManageQuotes: React.FC = () => {
                 {/* Line Items List */}
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <label className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Line Items</label>
+                    <label className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Líneas de Propuesta</label>
                     <button
                       type="button"
                       onClick={() => setEditQuoteItems([...editQuoteItems, { description: '', quantity: 1, price: 0 }])}
-                      className="text-xs font-bold text-[#3B4FE4] hover:text-[#2d3ec7] transition-colors bg-transparent border-none cursor-pointer flex items-center gap-1"
+                      className="text-xs font-bold text-[#11171D] hover:text-black transition-colors bg-transparent border-none cursor-pointer flex items-center gap-1"
                     >
-                      <Icon name="add" className="!text-sm" /> Add Product/Service
+                      <Icon name="add" className="!text-sm" /> Agregar Producto/Servicio
                     </button>
                   </div>
 
@@ -1262,14 +1274,14 @@ const ManageQuotes: React.FC = () => {
                           <input
                             type="text"
                             required
-                            placeholder="Item description"
+                            placeholder="Descripción del concepto"
                             value={item.description}
                             onChange={(e) => {
                               const updated = [...editQuoteItems];
                               updated[idx].description = e.target.value;
                               setEditQuoteItems(updated);
                             }}
-                            className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-[#3B4FE4] font-medium text-slate-900"
+                            className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-[#11171D] font-medium text-slate-900"
                           />
                         </div>
                         <div className="w-16">
@@ -1277,14 +1289,14 @@ const ManageQuotes: React.FC = () => {
                             type="number"
                             required
                             min="1"
-                            placeholder="Qty"
+                            placeholder="Cant"
                             value={item.quantity}
                             onChange={(e) => {
                               const updated = [...editQuoteItems];
                               updated[idx].quantity = parseInt(e.target.value) || 1;
                               setEditQuoteItems(updated);
                             }}
-                            className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-[#3B4FE4] text-center font-bold"
+                            className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-[#11171D] text-center font-bold"
                           />
                         </div>
                         <div className="w-24">
@@ -1292,14 +1304,14 @@ const ManageQuotes: React.FC = () => {
                             type="number"
                             required
                             min="0"
-                            placeholder="Unit Price"
+                            placeholder="Precio"
                             value={item.price}
                             onChange={(e) => {
                               const updated = [...editQuoteItems];
                               updated[idx].price = parseFloat(e.target.value) || 0;
                               setEditQuoteItems(updated);
                             }}
-                            className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-[#3B4FE4] text-right font-bold text-slate-800"
+                            className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-[#11171D] text-right font-bold text-slate-800"
                           />
                         </div>
                         {editQuoteItems.length > 1 && (
@@ -1319,14 +1331,14 @@ const ManageQuotes: React.FC = () => {
                 {/* Internal Notes */}
                 <div>
                   <label className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block mb-2">
-                    INTERNAL NOTES / COMMENTS
+                    NOTAS INTERNAS / OBSERVACIONES
                   </label>
                   <textarea
-                    placeholder="Discount offered due to long-term contract potential. Awaiting legal review of custom terms."
+                    placeholder="Descuento especial por volumen corporativo..."
                     rows={3}
                     value={editQuoteClient.internalNotes}
                     onChange={(e) => setEditQuoteClient({ ...editQuoteClient, internalNotes: e.target.value })}
-                    className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#3B4FE4]"
+                    className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#11171D]"
                   />
                 </div>
 
@@ -1334,9 +1346,9 @@ const ManageQuotes: React.FC = () => {
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <label className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
-                      GLOBAL DISCOUNT (%)
+                      DESCUENTO GLOBAL (%)
                     </label>
-                    <span className="px-2.5 py-1 bg-[#3B4FE4] text-white text-xs font-bold rounded-lg">
+                    <span className="px-2.5 py-1 bg-[#11171D] text-[#FDE910] text-xs font-black rounded-lg font-mono">
                       {editQuoteClient.discountPercent}%
                     </span>
                   </div>
@@ -1346,7 +1358,7 @@ const ManageQuotes: React.FC = () => {
                     max="100"
                     value={editQuoteClient.discountPercent}
                     onChange={(e) => setEditQuoteClient({ ...editQuoteClient, discountPercent: parseInt(e.target.value) })}
-                    className="w-full accent-[#3B4FE4] cursor-pointer"
+                    className="w-full accent-[#11171D] cursor-pointer"
                   />
                 </div>
               </div>
@@ -1354,24 +1366,24 @@ const ManageQuotes: React.FC = () => {
               {/* Right Column Summary */}
               <div className="flex-1 p-8 bg-white flex flex-col justify-between space-y-6">
                 <div className="space-y-4">
-                  <h4 className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">Proposal Summary</h4>
+                  <h4 className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">Resumen de Propuesta</h4>
 
                   <div className="border border-slate-100 rounded-2xl p-6 bg-slate-50/50 space-y-4">
                     <div className="flex items-center justify-between text-xs font-semibold text-slate-500 uppercase tracking-widest">
                       <span>Subtotal</span>
-                      <span className="font-bold text-slate-800">
+                      <span className="font-bold text-slate-800 font-mono">
                         US${calculateEditSubtotal().toLocaleString(undefined, { minimumFractionDigits: 2 })}
                       </span>
                     </div>
                     <div className="flex items-center justify-between text-xs font-semibold text-slate-500 uppercase tracking-widest">
-                      <span>Global Discount ({editQuoteClient.discountPercent}%)</span>
-                      <span className="font-bold text-rose-500">
+                      <span>Descuento Global ({editQuoteClient.discountPercent}%)</span>
+                      <span className="font-bold text-rose-500 font-mono">
                         -US${calculateEditDiscountAmount().toLocaleString(undefined, { minimumFractionDigits: 2 })}
                       </span>
                     </div>
                     <div className="border-t border-slate-200/80 pt-4 flex items-center justify-between">
-                      <span className="text-sm font-bold text-slate-800 uppercase tracking-widest">Grand Total</span>
-                      <span className="text-3xl font-black text-[#3B4FE4] font-display">
+                      <span className="text-sm font-bold text-slate-800 uppercase tracking-widest font-display">Gran Total</span>
+                      <span className="text-3xl font-black text-[#11171D] font-display font-mono">
                         US${calculateEditTotal().toLocaleString(undefined, { minimumFractionDigits: 2 })}
                       </span>
                     </div>
@@ -1385,22 +1397,22 @@ const ManageQuotes: React.FC = () => {
                     onClick={handleDeleteDraft}
                     className="px-4 py-2.5 border border-rose-200 hover:bg-rose-50 text-rose-600 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer bg-white"
                   >
-                    <Icon name="delete" className="!text-sm" /> Delete Draft
+                    <Icon name="delete" className="!text-sm" /> Eliminar Borrador
                   </button>
 
                   <div className="flex items-center gap-3">
                     <button
                       type="button"
                       onClick={() => setShowEditModal(false)}
-                      className="px-6 py-3 bg-transparent border-none text-slate-500 hover:text-slate-800 text-xs font-bold uppercase tracking-wider cursor-pointer"
+                      className="px-6 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold uppercase tracking-wider cursor-pointer border-none transition-all"
                     >
-                      Cancel
+                      Descartar
                     </button>
                     <button
                       type="submit"
-                      className="px-6 py-3.5 bg-[#3B4FE4] hover:bg-[#2d3ec7] text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 shadow-lg shadow-indigo-100 border-none cursor-pointer"
+                      className="px-7 py-3.5 bg-[#11171D] hover:bg-black text-[#FDE910] rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2 shadow-lg border-none cursor-pointer font-display"
                     >
-                      Update Changes
+                      Actualizar Cambios
                     </button>
                   </div>
                 </div>

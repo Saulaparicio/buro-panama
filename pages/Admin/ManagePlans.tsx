@@ -316,163 +316,227 @@ const ManagePlans: React.FC = () => {
                 </div>
             )}
 
-            {/* Plan Form Modal Overhaul */}
+            {/* Plan Form Modal Overhaul (Stitch Design System) */}
             {isFormOpen && editingTier && (
                 <div className="modal-backdrop" role="dialog" aria-modal="true">
-                    <div className={`modal-container max-w-5xl !rounded-[3rem] shadow-2xl transition-all duration-700 ${getPlanColor(editingTier.name || '').bg}`}>
-                        <header className="modal-header !p-12 !pb-8 border-none">
-                            <div className="space-y-1">
-                                <p className={`text-[10px] font-black uppercase tracking-[0.4em] opacity-60 ${getPlanColor(editingTier.name || '').accent}`}>Curaduría de Membresías</p>
-                                <h3 className="text-5xl tracking-tighter uppercase font-black text-white leading-none">
-                                    {editingTier.id ? 'Redefinir' : 'Nuevo'} <span className="opacity-30">Plan</span>
+                    <div className="modal-container max-w-4xl !rounded-[2.5rem] bg-white border border-slate-200 shadow-2xl overflow-hidden flex flex-col animate-fade">
+                        {/* Modal Header */}
+                        <div className="p-8 pb-6 border-b border-slate-100 flex items-start justify-between bg-slate-50/50">
+                            <div>
+                                <span className="text-[9px] font-black uppercase tracking-[0.25em] text-amber-500 font-display">
+                                    Curaduría de Membresías • Buró Panamá
+                                </span>
+                                <h3 className="text-2xl font-black text-[#11171D] uppercase tracking-tight font-display mt-0.5">
+                                    {editingTier.id ? 'Redefinir Plan' : 'Nuevo Plan Corporativo'}
                                 </h3>
+                                <p className="text-xs text-slate-400 font-bold uppercase tracking-wider mt-0.5">
+                                    Configura tarifas, horas de salas y privilegios exclusivos.
+                                </p>
                             </div>
                             <button 
                                 onClick={handleCloseForm} 
-                                className="size-14 rounded-2xl bg-white/10 backdrop-blur-md text-white border border-white/10 hover:bg-white/20 transition-all flex items-center justify-center group"
+                                className="modal-close-btn"
+                                title="Cerrar modal"
+                                aria-label="Cerrar"
                             >
-                                <Icon name="close" className="!text-2xl font-light group-hover:rotate-90 transition-transform" />
+                                <Icon name="close" className="!text-lg text-slate-700" />
                             </button>
-                        </header>
+                        </div>
 
-                        <form onSubmit={handleSubmit} className="modal-body !p-12 !pt-4 space-y-12">
-                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
-                                <div className="space-y-10">
-                                    <div className="neu-input-wrapper">
-                                        <label className="neu-input-label !bg-white">Denominación del Tier</label>
+                        <form onSubmit={handleSubmit} className="p-8 space-y-8 max-h-[75vh] overflow-y-auto">
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                                {/* Left Column: Commercial Settings */}
+                                <div className="space-y-5">
+                                    <div>
+                                        <label className="block text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1.5">
+                                            Denominación del Tier
+                                        </label>
                                         <input
                                             required
                                             type="text"
                                             value={editingTier.name || ''}
                                             onChange={e => setEditingTier({ ...editingTier, name: e.target.value })}
-                                            className="neu-input text-2xl font-black uppercase tracking-widest !bg-white border-slate-100 shadow-sm"
-                                            placeholder="EJ. PREMIUM WORKSPACE"
+                                            className="w-full border border-slate-200 rounded-xl p-3.5 text-sm font-black uppercase tracking-wider text-[#11171D] bg-slate-50/50 focus:bg-white focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D] transition-all"
+                                            placeholder="EJ. ATELIER DEDICADO"
                                         />
                                     </div>
 
-                                    <div className="grid grid-cols-2 gap-8">
-                                        <div className="neu-input-wrapper">
-                                            <label className="neu-input-label !bg-white">Costo Base (USD)</label>
-                                            <input
-                                                required
-                                                type="number"
-                                                value={editingTier.price || 0}
-                                                onChange={e => setEditingTier({ ...editingTier, price: +e.target.value })}
-                                                className="neu-input !h-16 text-xl font-black !bg-white border-slate-100 shadow-sm"
-                                            />
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="block text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1.5">
+                                                Costo Base (USD)
+                                            </label>
+                                            <div className="relative">
+                                                <span className="absolute left-3.5 top-3.5 text-xs font-bold text-slate-400">$</span>
+                                                <input
+                                                    required
+                                                    type="number"
+                                                    value={editingTier.price || 0}
+                                                    onChange={e => setEditingTier({ ...editingTier, price: +e.target.value })}
+                                                    className="w-full border border-slate-200 rounded-xl p-3.5 pl-8 text-sm font-black text-[#11171D] bg-slate-50/50 focus:bg-white focus:border-[#11171D] transition-all"
+                                                />
+                                            </div>
                                         </div>
-                                        <PremiumSelect
-                                            label="Ciclo Facturación"
-                                            icon="sync"
-                                            value={editingTier.billing_cycle || 'monthly'}
-                                            placeholder="SELECCIONAR..."
-                                            options={[
-                                                { value: 'monthly', label: 'MENSUAL' },
-                                                { value: 'annual', label: 'ANUAL' },
-                                                { value: 'daily', label: 'DIARIO' }
-                                            ]}
-                                            onChange={val => setEditingTier({ ...editingTier, billing_cycle: val as any })}
-                                        />
+
+                                        <div>
+                                            <label className="block text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1.5">
+                                                Ciclo Facturación
+                                            </label>
+                                            <select
+                                                value={editingTier.billing_cycle || 'monthly'}
+                                                onChange={e => setEditingTier({ ...editingTier, billing_cycle: e.target.value as any })}
+                                                className="w-full border border-slate-200 rounded-xl p-3.5 text-xs font-black uppercase tracking-wider text-[#11171D] bg-slate-50/50 focus:bg-white focus:border-[#11171D] transition-all"
+                                            >
+                                                <option value="daily">DIARIO</option>
+                                                <option value="monthly">MENSUAL</option>
+                                                <option value="annual">ANUAL</option>
+                                            </select>
+                                        </div>
                                     </div>
 
-                                    <div className="neu-input-wrapper">
-                                        <label className="neu-input-label !bg-white">Narrativa de Valor</label>
+                                    <div>
+                                        <label className="block text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1.5">
+                                            Narrativa de Valor
+                                        </label>
                                         <textarea
-                                            rows={4}
+                                            rows={3}
                                             value={editingTier.description || ''}
                                             onChange={e => setEditingTier({ ...editingTier, description: e.target.value })}
-                                            className="neu-input !h-auto py-6 uppercase tracking-widest text-[10px] font-bold !bg-white border-slate-100 shadow-sm"
-                                            placeholder="DEFINE LA ESENCIA DE ESTA SUSCRIPCIÓN..."
+                                            className="w-full border border-slate-200 rounded-xl p-3.5 text-xs font-medium text-slate-700 bg-slate-50/50 focus:bg-white focus:border-[#11171D] transition-all resize-none"
+                                            placeholder="Describe el perfil y propuesta de valor de esta membresía..."
                                         />
+                                    </div>
+
+                                    <div className="p-4 bg-slate-50 border border-slate-100 rounded-2xl flex items-center justify-around">
+                                        <label className="flex items-center gap-3 cursor-pointer select-none">
+                                            <input 
+                                                type="checkbox" 
+                                                checked={editingTier.is_active} 
+                                                onChange={e => setEditingTier({ ...editingTier, is_active: e.target.checked })} 
+                                                className="size-4 accent-[#11171D] rounded"
+                                            />
+                                            <span className="text-[10px] uppercase font-black tracking-widest text-[#11171D]">Activo</span>
+                                        </label>
+
+                                        <label className="flex items-center gap-3 cursor-pointer select-none">
+                                            <input 
+                                                type="checkbox" 
+                                                checked={editingTier.is_popular} 
+                                                onChange={e => setEditingTier({ ...editingTier, is_popular: e.target.checked })} 
+                                                className="size-4 accent-amber-500 rounded"
+                                            />
+                                            <span className="text-[10px] uppercase font-black tracking-widest text-amber-600">Recomendado</span>
+                                        </label>
                                     </div>
                                 </div>
 
-                                <div className="space-y-10">
-                                    <div className="space-y-6">
-                                        <p className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-900 px-2">Atributos Operativos</p>
-                                        <div className="grid grid-cols-2 gap-6">
-                                            <div className="neu-input-wrapper">
-                                                <label className="neu-input-label !bg-white">Créditos / Mes</label>
-                                                <input type="number" value={editingTier.monthly_credits} onChange={e => setEditingTier({...editingTier, monthly_credits: +e.target.value})} className="neu-input !h-16 text-center font-black !bg-white border-slate-100 shadow-sm" />
+                                {/* Right Column: Operational Specs & Features */}
+                                <div className="space-y-5">
+                                    <div>
+                                        <p className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-500 mb-2 font-display">
+                                            Prerrogativas Operativas
+                                        </p>
+                                        <div className="grid grid-cols-2 gap-4">
+                                            <div className="p-3.5 bg-slate-50 border border-slate-100 rounded-2xl">
+                                                <label className="block text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1">
+                                                    Créditos / Mes
+                                                </label>
+                                                <input 
+                                                    type="number" 
+                                                    value={editingTier.monthly_credits || 0} 
+                                                    onChange={e => setEditingTier({...editingTier, monthly_credits: +e.target.value})} 
+                                                    className="w-full text-center font-black text-base text-[#11171D] bg-white border border-slate-200 rounded-xl py-2"
+                                                />
                                             </div>
-                                            <div className="neu-input-wrapper">
-                                                <label className="neu-input-label !bg-white">Sala de Juntas (Hrs)</label>
-                                                <input type="number" value={editingTier.meeting_room_hours} onChange={e => setEditingTier({...editingTier, meeting_room_hours: +e.target.value})} className="neu-input !h-16 text-center font-black !bg-white border-slate-100 shadow-sm" />
+
+                                            <div className="p-3.5 bg-slate-50 border border-slate-100 rounded-2xl">
+                                                <label className="block text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1">
+                                                    Salas de Juntas (Hrs)
+                                                </label>
+                                                <input 
+                                                    type="number" 
+                                                    value={editingTier.meeting_room_hours || 0} 
+                                                    onChange={e => setEditingTier({...editingTier, meeting_room_hours: +e.target.value})} 
+                                                    className="w-full text-center font-black text-base text-[#11171D] bg-white border border-slate-200 rounded-xl py-2"
+                                                />
                                             </div>
                                         </div>
                                     </div>
 
-                                    <div className="space-y-6">
-                                        <div className="flex items-center justify-between px-2">
-                                            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-900">Features / Ventajas</p>
-                                            <button type="button" onClick={handleAddFeature} disabled={!newFeature.trim()} className="size-10 bg-white border border-slate-100 rounded-xl flex items-center justify-center text-[var(--primary)] hover:bg-[var(--primary)] hover:text-white transition-all disabled:opacity-30">
-                                                <Icon name="add" className="!text-xl" />
-                                            </button>
+                                    <div>
+                                        <div className="flex items-center justify-between mb-2">
+                                            <p className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-500 font-display">
+                                                Beneficios & Features
+                                            </p>
+                                            <span className="text-[9px] text-slate-400 font-bold">
+                                                {(editingTier.features || []).length} agregados
+                                            </span>
                                         </div>
-                                        <div className="neu-input-wrapper">
+                                        
+                                        <div className="flex gap-2 mb-3">
                                             <input
                                                 value={newFeature}
                                                 onChange={e => setNewFeature(e.target.value)}
                                                 onKeyDown={e => e.key === 'Enter' && handleAddFeature(e)}
-                                                className="neu-input !h-14 uppercase tracking-widest text-[10px] font-bold !bg-white border-slate-100 shadow-sm"
-                                                placeholder="ACCESO 24/7, CAFÉ ILIMITADO..."
+                                                className="flex-1 border border-slate-200 rounded-xl p-3 text-xs bg-slate-50/50 font-bold text-slate-900 focus:bg-white focus:border-[#11171D]"
+                                                placeholder="Ej. Acceso 24/7, Fibra Óptica, Café..."
                                             />
+                                            <button 
+                                                type="button" 
+                                                onClick={handleAddFeature} 
+                                                disabled={!newFeature.trim()} 
+                                                className="px-4 bg-[#11171D] hover:bg-black text-[#FDE910] rounded-xl font-black text-xs transition-all disabled:opacity-30 border-none cursor-pointer flex items-center gap-1 shrink-0"
+                                            >
+                                                <Icon name="add" className="!text-base" />
+                                                Añadir
+                                            </button>
                                         </div>
-                                        <div className="flex flex-wrap gap-3">
-                                            {editingTier.features?.map((feat, i) => (
-                                                <div key={i} className="bg-white/10 border border-white/10 pl-4 pr-1 py-1 rounded-full flex items-center gap-3 group/feat hover:bg-white/20 transition-all">
-                                                    <span className="text-[9px] font-black uppercase tracking-widest text-white">{feat}</span>
-                                                    <button type="button" onClick={() => removeFeature(i)} className="size-6 bg-rose-500/20 text-rose-200 rounded-full flex items-center justify-center hover:bg-rose-500 hover:text-white transition-all">
+
+                                        <div className="flex flex-wrap gap-2 max-h-36 overflow-y-auto p-1">
+                                            {(editingTier.features || []).map((feat, i) => (
+                                                <div key={i} className="bg-slate-100 border border-slate-200/80 pl-3 pr-1 py-1 rounded-full flex items-center gap-2 group hover:bg-slate-200/60 transition-all">
+                                                    <span className="text-[10px] font-bold text-slate-800 tracking-tight">{feat}</span>
+                                                    <button 
+                                                        type="button" 
+                                                        onClick={() => removeFeature(i)} 
+                                                        className="size-5 bg-slate-300/60 hover:bg-rose-500 hover:text-white rounded-full flex items-center justify-center transition-colors border-none cursor-pointer text-slate-600"
+                                                    >
                                                         <Icon name="close" className="!text-[10px]" />
                                                     </button>
                                                 </div>
                                             ))}
+                                            {(!editingTier.features || editingTier.features.length === 0) && (
+                                                <p className="text-[10px] text-slate-400 italic py-2">No hay beneficios agregados aún.</p>
+                                            )}
                                         </div>
-                                    </div>
-
-                                    <div className="flex items-center gap-10 pt-4 px-2">
-                                        <label className="flex items-center gap-4 cursor-pointer group">
-                                            <div className="relative w-12 h-6 bg-white/10 rounded-full transition-all">
-                                                <input type="checkbox" checked={editingTier.is_active} onChange={e => setEditingTier({ ...editingTier, is_active: e.target.checked })} className="peer sr-only" />
-                                                <div className="absolute left-1 top-1 size-4 bg-white/40 rounded-full transition-all peer-checked:translate-x-6 peer-checked:bg-white shadow-sm"></div>
-                                            </div>
-                                            <span className="text-[9px] uppercase font-black tracking-[0.2em] text-white">Activo</span>
-                                        </label>
-
-                                        <label className="flex items-center gap-4 cursor-pointer group">
-                                            <div className="relative w-12 h-6 bg-white/10 rounded-full transition-all">
-                                                <input type="checkbox" checked={editingTier.is_popular} onChange={e => setEditingTier({ ...editingTier, is_popular: e.target.checked })} className="peer sr-only" />
-                                                <div className="absolute left-1 top-1 size-4 bg-white/40 rounded-full transition-all peer-checked:translate-x-6 peer-checked:bg-white shadow-sm"></div>
-                                            </div>
-                                            <span className="text-[9px] uppercase font-black tracking-[0.2em] text-white">Popular</span>
-                                        </label>
                                     </div>
                                 </div>
                             </div>
 
-                            <footer className="modal-footer !p-0 !bg-transparent flex items-center gap-4 pt-4 border-none">
+                            {/* Modal Footer with Clear Actions */}
+                            <div className="pt-6 border-t border-slate-100 flex items-center justify-end gap-3">
                                 <button
                                     type="button"
                                     onClick={handleCloseForm}
-                                    className="flex-1 h-16 bg-white/5 text-white/40 rounded-2xl font-black text-[10px] uppercase tracking-[0.4em] hover:bg-white/10 hover:text-white transition-all border-none cursor-pointer"
+                                    className="px-6 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-black text-xs uppercase tracking-widest transition-all border-none cursor-pointer"
                                 >
-                                    DESCARTAR
+                                    Descartar
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={formLoading}
-                                    className="flex-[2] h-16 btn-brand-yellow rounded-2xl font-black text-[11px] uppercase tracking-[0.3em] flex items-center justify-center gap-4 shadow-xl shadow-yellow-500/10 group/btn border-none cursor-pointer"
+                                    className="px-8 py-3.5 bg-[#11171D] hover:bg-black text-[#FDE910] rounded-xl font-black text-xs uppercase tracking-widest shadow-xl flex items-center justify-center gap-2 border-none cursor-pointer transition-all font-display"
                                 >
                                     {formLoading ? (
-                                        <div className="size-5 border-2 border-black/20 border-t-black rounded-full animate-spin"></div>
+                                        <div className="size-4 border-2 border-[#FDE910]/30 border-t-[#FDE910] rounded-full animate-spin"></div>
                                     ) : (
                                         <>
-                                            <span>{editingTier.id ? 'GUARDAR ESTRUCTURA' : 'COMPONER PLAN'}</span>
-                                            <Icon name="architecture" className="!text-2xl group-hover:rotate-12 transition-transform" />
+                                            <Icon name="check_circle" className="!text-base" />
+                                            <span>{editingTier.id ? 'Guardar Estructura' : 'Componer Plan'}</span>
                                         </>
                                     )}
                                 </button>
-                            </footer>
+                            </div>
                         </form>
                     </div>
                 </div>

@@ -276,40 +276,40 @@ const ManageEvents: React.FC = () => {
                             <div className="p-8 space-y-6">
                                 <div className="space-y-3">
                                     <div className="flex justify-between items-center">
-                                        <p className="text-[10px] font-bold text-indigo-600 uppercase tracking-[0.2em]">
+                                        <p className="text-[10px] font-black text-amber-500 uppercase tracking-[0.2em] font-display">
                                             {event.event_date ? new Date(event.event_date).toLocaleDateString('es-ES', { day: '2-digit', month: 'long' }).toUpperCase() : 'PENDIENTE'}
                                         </p>
-                                        <div className="flex items-center gap-2 bg-slate-50 px-3 py-1 rounded-lg">
-                                            <span className="text-[10px] font-bold text-slate-900">
+                                        <div className="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-lg">
+                                            <span className="text-[10px] font-black text-[#11171D]">
                                                 {event.rsvps_count || 0} / {event.capacity || '∞'}
                                             </span>
-                                            <Icon name="group" className="!text-sm text-indigo-600" />
+                                            <Icon name="group" className="!text-xs text-[#11171D]" />
                                         </div>
                                     </div>
-                                    <h3 className="text-2xl font-bold text-slate-900 tracking-tight group-hover:text-indigo-600 transition-colors">
+                                    <h3 className="text-2xl font-black text-[#11171D] tracking-tight group-hover:text-amber-600 transition-colors font-display uppercase">
                                         {event.title}
                                     </h3>
                                 </div>
 
-                                <div className="flex items-center justify-between pt-6 border-t border-slate-50">
-                                    <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                                        <Icon name="location_on" className="!text-lg text-indigo-500" />
-                                        {event.location}
+                                <div className="flex items-center justify-between pt-6 border-t border-slate-100">
+                                    <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-wider text-slate-400">
+                                        <Icon name="location_on" className="!text-base text-amber-500" />
+                                        <span className="truncate max-w-[140px]">{event.location || 'Sede Buró'}</span>
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <button
                                             onClick={(e) => { e.stopPropagation(); fetchAttendees(event); }}
-                                            className="size-10 rounded-xl flex items-center justify-center bg-slate-50 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition-all"
-                                            title="Ver asistentes"
+                                            className="size-10 rounded-xl flex items-center justify-center bg-slate-50 text-slate-600 hover:text-[#11171D] hover:bg-slate-200 transition-all border-none cursor-pointer"
+                                            title="Ver lista de asistentes"
                                         >
-                                            <Icon name="group" className="!text-xl" />
+                                            <Icon name="group" className="!text-lg" />
                                         </button>
                                         <button
                                             onClick={(e) => { e.stopPropagation(); handleDelete(event.id); }}
-                                            className="size-10 rounded-xl flex items-center justify-center bg-slate-50 text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-all"
+                                            className="size-10 rounded-xl flex items-center justify-center bg-slate-50 text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-all border-none cursor-pointer"
                                             title="Eliminar evento"
                                         >
-                                            <Icon name="delete" className="!text-xl" />
+                                            <Icon name="delete" className="!text-lg" />
                                         </button>
                                     </div>
                                 </div>
@@ -320,43 +320,48 @@ const ManageEvents: React.FC = () => {
                     {/* Add Placeholder */}
                     <button
                         onClick={() => { setEditingEvent({ title: '', description: '', event_date: '', location: '', is_active: true } as CommunityEvent); setIsModalOpen(true); }}
-                        className="bg-white border-2 border-dashed border-slate-100 rounded-[2.5rem] hover:border-indigo-500/50 hover:bg-indigo-50/10 transition-all flex flex-col items-center justify-center gap-6 group min-h-[500px]"
+                        className="bg-white border-2 border-dashed border-slate-200 rounded-[2.5rem] hover:border-[#11171D] hover:bg-slate-50 transition-all flex flex-col items-center justify-center gap-6 group min-h-[500px] cursor-pointer"
                     >
-                        <div className="size-16 bg-slate-50 text-slate-300 rounded-2xl flex items-center justify-center group-hover:scale-110 group-hover:text-indigo-500 group-hover:bg-indigo-50 transition-all">
+                        <div className="size-16 bg-slate-50 text-slate-400 rounded-2xl flex items-center justify-center group-hover:scale-110 group-hover:text-[#11171D] group-hover:bg-[#FDE910] transition-all shadow-xs">
                             <Icon name="add" className="!text-3xl" />
                         </div>
-                        <div className="text-center">
-                            <p className="text-sm font-bold text-slate-900 group-hover:text-indigo-600">Nuevo Evento</p>
-                            <p className="text-xs text-slate-400">Expandir agenda cultural</p>
+                        <div className="text-center space-y-1">
+                            <p className="text-sm font-black text-slate-900 group-hover:text-black uppercase tracking-wider font-display">Nuevo Evento</p>
+                            <p className="text-xs text-slate-400 font-medium">Expandir agenda cultural</p>
                         </div>
                     </button>
                 </div>
             )}
 
-            {/* Editorial Modal Overhaul */}
+            {/* Editorial Modal Overhaul (Stitch Design System) */}
             {isModalOpen && (
-                <div className="modal-backdrop bg-slate-900/40 backdrop-blur-md flex items-center justify-center p-4 z-50 fixed inset-0" role="dialog" aria-modal="true">
-                    <div className="modal-container w-full max-w-5xl rounded-3xl overflow-hidden flex flex-col md:flex-row bg-white border border-[var(--outline-variant)] shadow-2xl animate-fade">
+                <div className="modal-backdrop" role="dialog" aria-modal="true">
+                    <div className="modal-container w-full max-w-5xl !rounded-[2.5rem] overflow-hidden flex flex-col md:flex-row bg-white border border-slate-200 shadow-2xl animate-fade">
                         
                         {/* Left Pane - Image & Description */}
-                        <div className="w-full md:w-[60%] p-6 md:p-8 space-y-6 flex flex-col overflow-y-auto max-h-[85vh] custom-scrollbar">
+                        <div className="w-full md:w-[55%] p-6 md:p-8 space-y-6 flex flex-col justify-between bg-slate-50/50 border-r border-slate-100 overflow-y-auto max-h-[85vh]">
                             {/* Image Upload Area */}
-                            <div className="relative group/img h-64 md:h-80 rounded-2xl overflow-hidden bg-slate-100 shadow-md border border-slate-200 flex items-center justify-center transition-all cursor-pointer">
+                            <div className="relative group/img h-64 md:h-72 rounded-2xl overflow-hidden bg-slate-900 shadow-md border border-slate-200 flex items-center justify-center transition-all cursor-pointer">
                                 {(imagePreview || editingEvent?.image_url) ? (
                                     <>
                                         <img
                                             src={imagePreview || editingEvent?.image_url}
                                             alt="Preview"
-                                            className="w-full h-full object-cover grayscale transition-all duration-1000 group-hover/img:grayscale-0 group-hover/img:scale-105"
+                                            className="w-full h-full object-cover opacity-90 transition-all duration-700 group-hover/img:scale-105"
                                         />
-                                        <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm">
-                                            <span className="px-6 py-2.5 bg-white text-slate-900 font-black text-[10px] uppercase tracking-widest rounded-full shadow-xl">Cambiar Imagen</span>
+                                        <div className="absolute inset-0 bg-[#11171D]/60 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm">
+                                            <span className="px-5 py-2.5 bg-[#FDE910] text-[#11171D] font-black text-[10px] uppercase tracking-widest rounded-full shadow-xl font-display">
+                                                Cambiar Fotografía
+                                            </span>
                                         </div>
                                     </>
                                 ) : (
-                                    <div className="text-center space-y-4 opacity-40 group-hover/img:opacity-100 transition-all text-slate-500">
-                                        <Icon name="add_a_photo" className="!text-5xl" />
-                                        <p className="text-xs font-bold uppercase tracking-widest">Subir Imagen del Evento</p>
+                                    <div className="text-center space-y-3 opacity-60 group-hover/img:opacity-100 transition-all text-white p-6">
+                                        <div className="size-16 rounded-2xl bg-white/10 mx-auto flex items-center justify-center">
+                                            <Icon name="add_a_photo" className="!text-3xl text-[#FDE910]" />
+                                        </div>
+                                        <p className="text-xs font-black uppercase tracking-widest text-white font-display">Subir Portada del Evento</p>
+                                        <p className="text-[10px] text-slate-300 font-medium">JPG, PNG o WEBP de alta resolución</p>
                                     </div>
                                 )}
                                 <input
@@ -369,10 +374,12 @@ const ManageEvents: React.FC = () => {
 
                             {/* Narrativa / Descripción */}
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Narrativa / Descripción</label>
+                                <label className="text-[9px] font-black uppercase tracking-widest text-slate-500">
+                                    Narrativa & Agenda del Evento
+                                </label>
                                 <textarea
-                                    className="w-full h-32 border border-slate-200 rounded-xl p-4 text-sm bg-white focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all resize-none"
-                                    placeholder="Describe la esencia de la experiencia..."
+                                    className="w-full h-32 border border-slate-200 rounded-xl p-4 text-xs font-medium text-slate-700 bg-white focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D] outline-none transition-all resize-none"
+                                    placeholder="Describe la experiencia, conferencistas, networking y valor agregado para los miembros de Buró..."
                                     value={editingEvent?.description || ''}
                                     onChange={e => setEditingEvent({ ...editingEvent, description: e.target.value })}
                                 />
@@ -380,80 +387,94 @@ const ManageEvents: React.FC = () => {
                         </div>
 
                         {/* Right Pane - Form & Actions */}
-                        <div className="w-full md:w-[40%] bg-slate-50 p-6 md:p-8 flex flex-col border-l border-slate-200 overflow-y-auto max-h-[85vh] custom-scrollbar">
-                            <form onSubmit={handleSubmit} className="flex flex-col h-full">
+                        <div className="w-full md:w-[45%] bg-white p-6 md:p-8 flex flex-col justify-between overflow-y-auto max-h-[85vh]">
+                            <form onSubmit={handleSubmit} className="flex flex-col h-full justify-between">
                                 
                                 {/* Header */}
-                                <div className="flex items-start justify-between mb-8">
+                                <div className="flex items-start justify-between mb-6">
                                     <div>
-                                        <p className="text-[10px] font-black uppercase tracking-widest text-indigo-600 mb-1">Asset Architecture</p>
-                                        <h2 className="text-2xl font-black uppercase tracking-tight text-slate-900">
+                                        <span className="text-[9px] font-black uppercase tracking-[0.25em] text-amber-500 font-display">
+                                            Agenda Cultural • Buró Panamá
+                                        </span>
+                                        <h2 className="text-xl font-black uppercase tracking-tight text-[#11171D] font-display mt-0.5">
                                             {editingEvent?.id ? 'Redefinir' : 'Configurar'} Evento
                                         </h2>
+                                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-0.5">
+                                            Publica experiencias exclusivas para la comunidad.
+                                        </p>
                                     </div>
                                     <button 
                                         type="button"
                                         onClick={() => setIsModalOpen(false)} 
-                                        className="size-8 bg-slate-200/60 hover:bg-slate-200 rounded-full flex items-center justify-center transition-colors text-slate-600 border-none cursor-pointer"
+                                        className="modal-close-btn"
+                                        aria-label="Cerrar modal"
                                     >
-                                        <Icon name="close" className="!text-lg" />
+                                        <Icon name="close" className="!text-lg text-slate-700" />
                                     </button>
                                 </div>
 
                                 {/* Form Fields */}
-                                <div className="space-y-5 flex-1">
-                                    <div className="space-y-1.5">
-                                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Título de la Narrativa</label>
+                                <div className="space-y-4 flex-1">
+                                    <div className="space-y-1">
+                                        <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">
+                                            Título de la Experiencia
+                                        </label>
                                         <input
                                             type="text"
                                             required
-                                            placeholder="EJ. NETWORKING VERTICAL..."
-                                            className="w-full border border-slate-200 rounded-xl p-3 text-sm bg-white font-bold focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all uppercase"
+                                            placeholder="EJ. SUMMIT CORPORATIVO & NETWORKING..."
+                                            className="w-full border border-slate-200 rounded-xl p-3 text-xs bg-slate-50/50 font-bold text-slate-900 focus:bg-white focus:border-[#11171D] outline-none transition-all uppercase"
                                             value={editingEvent?.title || ''}
                                             onChange={e => setEditingEvent({ ...editingEvent, title: e.target.value })}
                                         />
                                     </div>
 
-                                    <div className="grid grid-cols-2 gap-4">
-                                        <div className="space-y-1.5">
-                                            <label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Cronología</label>
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <div className="space-y-1">
+                                            <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">
+                                                Fecha & Hora
+                                            </label>
                                             <input
                                                 type="datetime-local"
                                                 required
-                                                className="w-full border border-slate-200 rounded-xl p-3 text-xs bg-white font-bold focus:border-indigo-500 outline-none transition-all"
+                                                className="w-full border border-slate-200 rounded-xl p-3 text-xs bg-slate-50/50 font-bold text-slate-900 focus:bg-white focus:border-[#11171D] outline-none transition-all"
                                                 value={editingEvent?.event_date ? new Date(editingEvent.event_date).toISOString().slice(0, 16) : ''}
                                                 onChange={e => setEditingEvent({ ...editingEvent, event_date: e.target.value })}
                                             />
                                         </div>
-                                        <div className="space-y-1.5">
-                                            <label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Aforo / Cupos</label>
+                                        <div className="space-y-1">
+                                            <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">
+                                                Aforo Máximo
+                                            </label>
                                             <input
                                                 type="number"
                                                 min="1"
                                                 placeholder="ILIMITADO"
-                                                className={`w-full border ${editingEvent?.capacity !== null && editingEvent?.capacity <= 0 ? 'border-rose-500 bg-rose-50 text-rose-600' : 'border-slate-200 bg-white'} rounded-xl p-3 text-sm font-bold focus:border-indigo-500 outline-none transition-all`}
+                                                className="w-full border border-slate-200 rounded-xl p-3 text-xs bg-slate-50/50 font-bold text-slate-900 focus:bg-white focus:border-[#11171D] outline-none transition-all"
                                                 value={editingEvent?.capacity ?? ''}
                                                 onChange={e => setEditingEvent({ ...editingEvent, capacity: e.target.value ? parseInt(e.target.value) : null })}
                                             />
                                         </div>
                                     </div>
 
-                                    <div className="space-y-1.5">
-                                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Ubicación Estratégica</label>
+                                    <div className="space-y-1">
+                                        <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">
+                                            Ubicación / Sede
+                                        </label>
                                         <input
                                             type="text"
-                                            placeholder="SEDE PANAMÁ / SALA DE JUNTAS..."
-                                            className="w-full border border-slate-200 rounded-xl p-3 text-sm bg-white font-bold focus:border-indigo-500 outline-none transition-all uppercase"
+                                            placeholder="MMG TOWER • COSTA DEL ESTE, PISO 4"
+                                            className="w-full border border-slate-200 rounded-xl p-3 text-xs bg-slate-50/50 font-bold text-slate-900 focus:bg-white focus:border-[#11171D] outline-none transition-all uppercase"
                                             value={editingEvent?.location || ''}
                                             onChange={e => setEditingEvent({ ...editingEvent, location: e.target.value })}
                                         />
                                     </div>
                                     
                                     {/* Estado Switch */}
-                                    <div className="pt-4 flex items-center justify-between border-t border-slate-200">
-                                        <div className="space-y-1">
-                                            <p className="text-[10px] font-black uppercase tracking-widest text-slate-700">Estado de Exposición</p>
-                                            <p className="text-[9px] font-medium text-slate-400 uppercase tracking-widest">Visible en la app móvil</p>
+                                    <div className="pt-3 flex items-center justify-between border-t border-slate-100">
+                                        <div className="space-y-0.5">
+                                            <p className="text-[10px] font-black uppercase tracking-widest text-[#11171D]">Visibilidad Pública</p>
+                                            <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Activo en portal y app móvil</p>
                                         </div>
                                         <label className="relative inline-flex items-center cursor-pointer">
                                             <input 
@@ -462,33 +483,33 @@ const ManageEvents: React.FC = () => {
                                                 checked={editingEvent?.is_active ?? true}
                                                 onChange={e => setEditingEvent({ ...editingEvent, is_active: e.target.checked })}
                                             />
-                                            <div className="w-12 h-6 bg-slate-300 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                                            <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#11171D]"></div>
                                         </label>
                                     </div>
                                 </div>
 
                                 {/* Action Buttons */}
-                                <div className="space-y-3 pt-8 mt-auto">
+                                <div className="space-y-2 pt-6 mt-6 border-t border-slate-100">
                                     <button
                                         type="submit"
                                         disabled={uploading || !editingEvent?.title || !editingEvent?.event_date}
-                                        className="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black uppercase tracking-widest shadow-lg shadow-indigo-500/20 transition-colors border-none cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                                        className="w-full py-3.5 bg-[#11171D] hover:bg-black text-[#FDE910] rounded-xl text-xs font-black uppercase tracking-widest shadow-lg shadow-black/10 transition-all border-none cursor-pointer flex items-center justify-center gap-2 font-display disabled:opacity-50 disabled:cursor-not-allowed"
                                     >
                                         {uploading ? (
-                                            <div className="size-4 border-2 border-white/20 border-t-white rounded-full animate-spin"></div>
+                                            <div className="size-4 border-2 border-[#FDE910]/30 border-t-[#FDE910] rounded-full animate-spin"></div>
                                         ) : (
                                             <>
-                                                {editingEvent?.id ? 'Actualizar Evento' : 'Publicar Experiencia'}
-                                                <Icon name="send" className="!text-base" />
+                                                <Icon name="check_circle" className="!text-base" />
+                                                <span>{editingEvent?.id ? 'Actualizar Evento' : 'Publicar Experiencia'}</span>
                                             </>
                                         )}
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => setIsModalOpen(false)}
-                                        className="w-full py-4 bg-white hover:bg-slate-100 text-slate-600 rounded-xl text-xs font-black uppercase tracking-widest flex items-center justify-center transition-colors border border-slate-200 cursor-pointer"
+                                        className="w-full py-2.5 text-slate-400 hover:text-slate-700 text-[10px] font-black uppercase tracking-widest transition-colors border-none bg-transparent cursor-pointer"
                                     >
-                                        Descartar
+                                        Descartar y Salir
                                     </button>
                                 </div>
                             </form>
@@ -498,82 +519,86 @@ const ManageEvents: React.FC = () => {
                 </div>
             )}
 
-            {/* Attendees Modal Overhaul */}
+            {/* Attendees Modal Overhaul (Stitch Design System) */}
             {isAttendeesModalOpen && selectedEventForAttendees && (
                 <div className="modal-backdrop" role="dialog" aria-modal="true">
-                    <div className="modal-container max-w-2xl !rounded-[3rem] shadow-2xl">
-                        <header className="modal-header !p-12 !pb-8">
+                    <div className="modal-container max-w-2xl !rounded-[2.5rem] bg-white border border-slate-200 shadow-2xl overflow-hidden flex flex-col">
+                        <header className="p-8 pb-6 border-b border-slate-100 flex items-start justify-between bg-slate-50/50">
                             <div className="space-y-1">
-                                <p className="text-[10px] font-black uppercase tracking-[0.4em] text-[var(--primary)] opacity-60">Lista de Asistentes</p>
-                                <h3 className="text-4xl tracking-tighter uppercase font-black text-[var(--on-surface)] leading-none line-clamp-1">
+                                <span className="text-[9px] font-black uppercase tracking-[0.25em] text-amber-500 font-display">
+                                    Archivo de Registro • Buró Panamá
+                                </span>
+                                <h3 className="text-2xl tracking-tight uppercase font-black text-[#11171D] leading-none line-clamp-1 font-display">
                                     {selectedEventForAttendees.title}
                                 </h3>
-                                <p className="text-[10px] font-black uppercase tracking-widest text-[var(--on-surface-subtle)] opacity-40">
+                                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2 mt-1">
+                                    <span className="size-2 rounded-full bg-emerald-500 inline-block"></span>
                                     {attendees.length} IDENTIDADES CONFIRMADAS
                                 </p>
                             </div>
                             <button 
                                 onClick={() => setIsAttendeesModalOpen(false)}
-                                className="size-14 rounded-2xl bg-[var(--surface)] shadow-[var(--neu-flat-sm)] text-[var(--on-surface)] hover:shadow-[var(--neu-pressed-sm)] transition-all flex items-center justify-center group"
+                                className="modal-close-btn"
+                                aria-label="Cerrar modal"
                             >
-                                <Icon name="close" className="!text-2xl font-light group-hover:rotate-90 transition-transform" />
+                                <Icon name="close" className="!text-lg text-slate-700" />
                             </button>
                         </header>
 
-                        <div className="modal-body !p-12 !pt-4">
+                        <div className="p-8 space-y-4 max-h-[60vh] overflow-y-auto">
                             {loadingAttendees ? (
-                                <div className="py-24 flex flex-col items-center justify-center gap-8">
-                                    <LabeledProgressIndicator labels={['Sincronizando Archivo...']} intervalMs={1500} />
+                                <div className="py-20 flex flex-col items-center justify-center gap-6">
+                                    <LabeledProgressIndicator labels={['Consultando Registro de Asistencias...']} intervalMs={1200} />
                                 </div>
                             ) : attendees.length > 0 ? (
-                                <div className="space-y-4 max-h-[400px] overflow-y-auto pr-4 no-scrollbar">
+                                <div className="space-y-3">
                                     {attendees.map((attendee, index) => (
                                         <div 
                                             key={attendee.id}
                                             style={{ animationDelay: `${index * 30}ms` }}
-                                            className="flex items-center justify-between p-6 bg-slate-50 border border-slate-100 rounded-[2rem] hover:shadow-xl hover:-translate-y-1 transition-all group animate-fade"
+                                            className="flex items-center justify-between p-4 bg-slate-50/80 border border-slate-100 rounded-2xl hover:bg-white hover:shadow-md transition-all group"
                                         >
-                                            <div className="flex items-center gap-5">
-                                                <div className="size-12 rounded-xl overflow-hidden bg-white border border-slate-100 shadow-sm">
+                                            <div className="flex items-center gap-4">
+                                                <div className="size-11 rounded-xl overflow-hidden bg-white border border-slate-200 shadow-xs shrink-0">
                                                     <img 
                                                         src={getNanoBananaAvatar(attendee.profiles?.id || attendee.id)} 
                                                         className="w-full h-full object-cover" 
-                                                        alt="" 
+                                                        alt="Avatar" 
                                                     />
                                                 </div>
-                                                <div className="space-y-1">
-                                                    <h4 className="text-sm font-black uppercase tracking-tighter text-slate-900 group-hover:text-[var(--primary)] transition-colors">
-                                                        {attendee.profiles?.full_name || attendee.profiles?.name || 'Usuario sin nombre'}
+                                                <div className="overflow-hidden">
+                                                    <h4 className="text-xs font-black uppercase tracking-tight text-[#11171D] group-hover:text-amber-600 transition-colors truncate">
+                                                        {attendee.profiles?.full_name || attendee.profiles?.name || 'Miembro Corporativo'}
                                                     </h4>
-                                                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 opacity-60">
+                                                    <p className="text-[10px] font-bold text-slate-400 truncate">
                                                         {attendee.profiles?.email}
                                                     </p>
                                                 </div>
                                             </div>
                                             <button
                                                 onClick={() => handleResendRsvpEmail(attendee)}
-                                                className="size-12 rounded-xl bg-white border border-slate-100 text-[var(--primary)] hover:bg-[var(--primary)] hover:text-white transition-all flex items-center justify-center group/btn shadow-sm"
-                                                title="Reenviar Confirmación"
+                                                className="size-10 rounded-xl bg-white border border-slate-200 text-[#11171D] hover:bg-[#11171D] hover:text-[#FDE910] transition-all flex items-center justify-center shadow-xs cursor-pointer"
+                                                title="Reenviar Confirmación por Correo"
                                             >
-                                                <Icon name="mail" className="!text-xl group-hover/btn:rotate-12 transition-transform" />
+                                                <Icon name="mail" className="!text-lg" />
                                             </button>
                                         </div>
                                     ))}
                                 </div>
                             ) : (
-                                <div className="py-32 text-center rounded-[3rem] border-2 border-dashed border-slate-100 space-y-6">
-                                    <Icon name="group_off" className="!text-6xl text-slate-200" />
+                                <div className="py-20 text-center rounded-3xl border-2 border-dashed border-slate-200 space-y-4">
+                                    <Icon name="group_off" className="!text-5xl text-slate-300 mx-auto" />
                                     <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Cero Asistentes Registrados</p>
                                 </div>
                             )}
                         </div>
 
-                        <footer className="modal-footer !p-12 !pt-4 !bg-transparent">
+                        <footer className="p-6 border-t border-slate-100 flex justify-end bg-slate-50/50">
                             <button
                                 onClick={() => setIsAttendeesModalOpen(false)}
-                                className="w-full h-16 bg-slate-900 text-white rounded-2xl font-black text-[10px] uppercase tracking-[0.4em] hover:bg-black transition-all shadow-xl"
+                                className="w-full py-3.5 bg-[#11171D] text-[#FDE910] hover:bg-black rounded-xl font-black text-xs uppercase tracking-widest shadow-md transition-all border-none cursor-pointer font-display"
                             >
-                                CERRAR ARCHIVO
+                                Cerrar Archivo
                             </button>
                         </footer>
                     </div>
