@@ -225,6 +225,12 @@ const ManageSpaces: React.FC = () => {
     } finally { setIsDeleting(false); }
   };
 
+  const getPricePeriod = (space: Space) => {
+    if (space.type === 'meeting' || space.price < 30) return '/ HORA';
+    if (space.name.toLowerCase().includes('pass') || (space.features && space.features.includes('Por Día'))) return '/ DÍA';
+    return '/ MES';
+  };
+
   const getFeatureIcon = (feature: string) => {
     switch (feature) {
       case 'wifi': return 'wifi';
@@ -377,14 +383,15 @@ const ManageSpaces: React.FC = () => {
             >
               <div className="aspect-[16/10] relative overflow-hidden bg-slate-50">
                 <SpaceGallery images={space.images} />
-                <div className="absolute top-6 right-6 flex flex-col gap-2 z-20">
+                <div className="absolute top-6 right-6 flex flex-col items-end gap-2 z-20">
                   {space.popular && (
-                    <span className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-[9px] font-bold uppercase tracking-widest shadow-lg">
-                      Popu
+                    <span className="px-3 py-1.5 bg-[#11171D] text-[#FDE910] rounded-xl text-[9px] font-black uppercase tracking-widest shadow-lg flex items-center gap-1 border border-white/10">
+                      <Icon name="star" className="!text-xs text-[#FDE910]" />
+                      Destacado
                     </span>
                   )}
-                  <span className="px-4 py-2 bg-white/90 backdrop-blur-md text-slate-900 rounded-xl text-[9px] font-bold uppercase tracking-widest border border-white/20 shadow-sm">
-                    {space.type}
+                  <span className="px-3.5 py-1.5 bg-white/95 backdrop-blur-md text-slate-900 rounded-xl text-[9px] font-black uppercase tracking-widest border border-slate-100 shadow-sm">
+                    {space.type === 'office' ? 'Oficina Privada' : space.type === 'meeting' ? 'Sala Reunión' : 'Puesto Coworking'}
                   </span>
                 </div>
               </div>
@@ -394,30 +401,47 @@ const ManageSpaces: React.FC = () => {
                   <div className="flex justify-between items-start gap-4">
                     <div className="min-w-0 flex-1">
                       <h3 className="text-2xl font-bold text-slate-900 tracking-tight group-hover:text-indigo-600 transition-colors">{space.name}</h3>
-                      <div className="flex items-center gap-2 mt-1">
-                        <Icon name="person" className="!text-sm text-slate-300" />
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{space.capacity} PAX</span>
+                      <div className="flex items-center gap-3 mt-1.5">
+                        <div className="flex items-center gap-1">
+                          <Icon name="person" className="!text-sm text-slate-400" />
+                          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{space.capacity} PAX</span>
+                        </div>
+                        <span className="text-slate-300">•</span>
+                        <div className="flex items-center gap-1 text-slate-400">
+                          <Icon name="location_on" className="!text-xs" />
+                          <span className="text-[10px] font-bold text-slate-400">{space.description?.split(' | ')[1] || 'MMG Tower, Piso 4'}</span>
+                        </div>
                       </div>
                     </div>
                     <div className="text-right">
                       <div className="flex items-baseline justify-end gap-0.5">
                         <span className="text-sm font-bold text-slate-400">$</span>
-                        <span className="text-3xl font-bold text-slate-900 tracking-tighter">{space.price}</span>
+                        <span className="text-3xl font-bold text-slate-900 tracking-tighter">{space.price?.toLocaleString('en-US')}</span>
                       </div>
-                      <p className="text-[10px] font-bold text-slate-300 uppercase tracking-widest mt-0.5">/ HORA</p>
+                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">{getPricePeriod(space)}</p>
                     </div>
                   </div>
 
-                  <p className="text-sm text-slate-400 font-medium leading-relaxed opacity-80 border-l-2 border-slate-100 pl-4 line-clamp-2">
-                    {space.description}
+                  <p className="text-sm text-slate-500 font-medium leading-relaxed opacity-90 border-l-2 border-[#FDE910] pl-4 line-clamp-2">
+                    {space.description?.split(' | ')[0] || space.description}
                   </p>
 
-                  <div className="flex flex-wrap gap-2">
-                    {space.features?.slice(0, 5).map(feature => (
-                      <div key={feature} className="size-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 group-hover:text-indigo-600 group-hover:bg-indigo-50 transition-all" title={feature}>
-                        <Icon name={getFeatureIcon(feature)} className="!text-xl" />
-                      </div>
-                    ))}
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    {space.features?.map(feature => {
+                      const isBadge = feature.includes('m²') || feature.includes('PAX') || feature.includes('Día') || feature.includes('Mensual') || feature.includes('Concentración') || feature.includes('Panorámica') || feature.includes('Hot Desk') || feature.includes('Puesto Fijo') || feature.includes('Pantalla');
+                      if (isBadge) {
+                        return (
+                          <span key={feature} className="px-2.5 py-1 bg-slate-100 text-slate-700 text-[10px] font-bold rounded-lg border border-slate-200/60">
+                            {feature}
+                          </span>
+                        );
+                      }
+                      return (
+                        <div key={feature} className="size-9 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 group-hover:text-indigo-600 group-hover:bg-indigo-50 transition-all border border-slate-100" title={feature}>
+                          <Icon name={getFeatureIcon(feature)} className="!text-lg" />
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
 

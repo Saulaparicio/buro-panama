@@ -184,40 +184,34 @@ const ManagePlans: React.FC = () => {
                     {tiers.map((tier, idx) => {
                         const isPremium = tier.name.toLowerCase().includes('premium');
                         
-                        // Map styles based on name or index if needed, but follow the user's specific request for Premium
                         let cardStyle = {
                             bg: 'bg-white',
-                            text: 'text-slate-900',
-                            accent: 'text-indigo-600',
-                            badge: 'bg-slate-100 text-slate-600',
-                            pattern: 'opacity-10',
-                            border: 'border-slate-100'
+                            text: 'text-[#11171D]',
+                            accent: 'text-amber-500',
+                            badge: 'bg-amber-50 text-amber-900 border border-amber-200/60',
+                            pattern: 'opacity-5',
+                            border: 'border-slate-200/80 shadow-md',
+                            btnBg: 'bg-[#11171D] text-[#FDE910] hover:bg-black',
+                            deleteBtn: 'bg-slate-100 text-slate-500 hover:bg-rose-50 hover:text-rose-600'
                         };
 
                         if (isPremium) {
                             cardStyle = {
-                                bg: 'bg-[#11171D]', // Deep Charcoal/Black
-                                text: 'text-white', // Silver-like on black
-                                accent: 'text-slate-300',
-                                badge: 'bg-white/10 text-slate-300',
+                                bg: 'bg-[#11171D]',
+                                text: 'text-white',
+                                accent: 'text-[#FDE910]',
+                                badge: 'bg-white/10 text-[#FDE910] border border-white/10',
                                 pattern: 'opacity-20',
-                                border: 'border-white/10'
+                                border: 'border-white/10 shadow-2xl ring-2 ring-[#FDE910]/40',
+                                btnBg: 'bg-[#FDE910] text-[#11171D] hover:bg-white',
+                                deleteBtn: 'bg-white/10 text-white/60 hover:bg-rose-500 hover:text-white'
                             };
-                        } else {
-                            // Cycle through colors from the image: Green, Orange, Blue, Purple
-                            const colors = [
-                                { bg: 'bg-[#4ADE80]', text: 'text-white', accent: 'text-white/80', badge: 'bg-white/20 text-white', pattern: 'opacity-30', border: 'border-white/20' }, // Green
-                                { bg: 'bg-[#FB923C]', text: 'text-white', accent: 'text-white/80', badge: 'bg-white/20 text-white', pattern: 'opacity-30', border: 'border-white/20' }, // Orange
-                                { bg: 'bg-[#2563EB]', text: 'text-white', accent: 'text-white/80', badge: 'bg-white/20 text-white', pattern: 'opacity-30', border: 'border-white/20' }, // Blue
-                                { bg: 'bg-[#A855F7]', text: 'text-white', accent: 'text-white/80', badge: 'bg-white/20 text-white', pattern: 'opacity-30', border: 'border-white/20' }  // Purple
-                            ];
-                            cardStyle = colors[idx % colors.length];
                         }
 
                         return (
                             <div 
                                 key={tier.id} 
-                                className={`group relative ${cardStyle.bg} p-6 rounded-[3rem] border ${cardStyle.border} shadow-xl hover:shadow-2xl hover:-translate-y-2 transition-all duration-700 overflow-hidden flex flex-col min-h-[550px]`}
+                                className={`group relative ${cardStyle.bg} p-6 rounded-[2.5rem] border ${cardStyle.border} hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-500 overflow-hidden flex flex-col min-h-[580px]`}
                             >
                                 {/* Architectural Wave Pattern Background */}
                                 <div className={`absolute inset-0 pointer-events-none ${cardStyle.pattern} transition-transform duration-[2000ms] group-hover:scale-110`}>
@@ -234,66 +228,95 @@ const ManagePlans: React.FC = () => {
                                     </svg>
                                 </div>
 
-                                {/* Plan Identifier Badge */}
-                                {tier.is_popular && (
-                                    <div className="absolute top-6 right-6 px-4 py-1.5 bg-black/30 backdrop-blur-md text-white rounded-full text-[8px] font-black uppercase tracking-[0.2em] shadow-lg z-20 border border-white/10">
-                                        RECOMENDADO
-                                    </div>
-                                )}
-
                                 <div className="relative z-10 flex-1 flex flex-col">
-                                    <header className="flex justify-between items-start mb-8">
-                                        <div className="space-y-1">
-                                            <p className={`text-[9px] font-black uppercase tracking-[0.3em] ${cardStyle.accent} opacity-60`}>Membership Tier</p>
-                                            <h3 className={`text-2xl font-black ${cardStyle.text} tracking-tighter leading-tight`}>{tier.name}</h3>
+                                    <header className="flex justify-between items-start mb-6">
+                                        <div className="space-y-1 flex-1 min-w-0 pr-2">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <p className={`text-[9px] font-black uppercase tracking-[0.3em] ${cardStyle.accent}`}>Membresía Buró</p>
+                                                {tier.is_popular && (
+                                                    <div className="px-3 py-1 bg-black text-[#FDE910] rounded-full text-[8px] font-black uppercase tracking-widest shadow-xl flex items-center gap-1 border border-[#FDE910]/40 shrink-0">
+                                                        <Icon name="verified" className="!text-[10px] text-[#FDE910]" />
+                                                        MÁS POPULAR
+                                                    </div>
+                                                )}
+                                            </div>
+                                            <h3 className={`text-2xl font-black ${cardStyle.text} tracking-tighter leading-tight mt-1`}>{tier.name}</h3>
                                             <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[8px] font-bold uppercase tracking-widest mt-2 ${cardStyle.badge}`}>
                                                 <span className={`size-1.5 rounded-full ${tier.is_active ? 'bg-emerald-400' : 'bg-rose-400'} animate-pulse`}></span>
                                                 {tier.is_active ? 'Operativo' : 'Pausado'}
                                             </div>
                                         </div>
-                                        <div className="size-12 bg-white/10 backdrop-blur-lg rounded-xl flex items-center justify-center border border-white/10 text-white shadow-inner">
-                                            <Icon name="workspace_premium" className="!text-2xl" />
-                                        </div>
+                                        {!tier.is_popular && (
+                                            <div className="size-11 bg-slate-100 rounded-xl flex items-center justify-center text-slate-700 border border-slate-200/50 shadow-inner shrink-0">
+                                                <Icon name="workspace_premium" className="!text-xl" />
+                                            </div>
+                                        )}
                                     </header>
 
-                                    <div className="mb-8">
-                                        <div className="flex items-baseline gap-0.5">
-                                            <span className={`text-base font-bold ${cardStyle.accent}`}>$</span>
+                                    <div className="mb-4">
+                                        <div className="flex items-baseline gap-1">
+                                            <span className={`text-xl font-black ${cardStyle.accent}`}>$</span>
                                             <span className={`text-5xl font-black ${cardStyle.text} tracking-tighter`}>{tier.price}</span>
-                                            <span className={`text-[10px] font-bold ${cardStyle.accent} uppercase tracking-widest ml-1.5`}>/ {getCycleLabel(tier.billing_cycle)}</span>
+                                            <span className={`text-[10px] font-bold ${isPremium ? 'text-white/60' : 'text-slate-400'} uppercase tracking-widest ml-1`}>/ {getCycleLabel(tier.billing_cycle)}</span>
                                         </div>
                                     </div>
 
-                                    <p className={`text-sm ${cardStyle.text} font-medium leading-relaxed opacity-70 mb-8`}>
+                                    <p className={`text-xs ${cardStyle.text} font-medium leading-relaxed opacity-75 mb-4 line-clamp-2`}>
                                         "{tier.description}"
                                     </p>
 
-                                    <div className="space-y-4 flex-1">
-                                        <p className={`text-[9px] font-black ${cardStyle.text} uppercase tracking-[0.3em] opacity-40`}>Included Perks</p>
-                                        <div className="h-px bg-current opacity-10 mb-4"></div>
-                                        <ul className="space-y-3">
-                                            {tier.features?.slice(0, 4).map((feat, i) => (
-                                                <li key={i} className={`flex items-center gap-3 text-[11px] font-bold ${cardStyle.text} opacity-80`}>
-                                                    <Icon name="verified" className="!text-base opacity-60" />
+                                    {/* Operational Quotas Table-like Matrix */}
+                                    <div className="my-3 space-y-2">
+                                        <p className={`text-[9px] font-black uppercase tracking-[0.25em] ${isPremium ? 'text-white/40' : 'text-slate-400'}`}>
+                                            Cuotas Incluidas
+                                        </p>
+                                        <div className="grid grid-cols-2 gap-2">
+                                            <div className={`p-2.5 rounded-2xl ${isPremium ? 'bg-white/5 border border-white/10' : 'bg-slate-50 border border-slate-100'} flex flex-col justify-center`}>
+                                                <span className={`text-[8px] font-black uppercase tracking-wider ${isPremium ? 'text-white/50' : 'text-slate-400'}`}>No Asignado</span>
+                                                <span className={`text-xs font-black mt-0.5 ${isPremium ? 'text-white' : 'text-slate-900'}`}>{tier.hot_desk_days || 0} días/mes</span>
+                                            </div>
+                                            <div className={`p-2.5 rounded-2xl ${isPremium ? 'bg-white/5 border border-white/10' : 'bg-slate-50 border border-slate-100'} flex flex-col justify-center`}>
+                                                <span className={`text-[8px] font-black uppercase tracking-wider ${isPremium ? 'text-white/50' : 'text-slate-400'}`}>Privado</span>
+                                                <span className={`text-xs font-black mt-0.5 ${isPremium ? 'text-white' : 'text-slate-900'}`}>{tier.private_desk_days || 0} días/mes</span>
+                                            </div>
+                                            <div className={`p-2.5 rounded-2xl ${isPremium ? 'bg-white/5 border border-white/10' : 'bg-slate-50 border border-slate-100'} flex flex-col justify-center`}>
+                                                <span className={`text-[8px] font-black uppercase tracking-wider ${isPremium ? 'text-white/50' : 'text-slate-400'}`}>Parking</span>
+                                                <span className={`text-xs font-black mt-0.5 ${isPremium ? 'text-white' : 'text-slate-900'}`}>{tier.parking_days || 0} días/mes</span>
+                                            </div>
+                                            <div className={`p-2.5 rounded-2xl ${isPremium ? 'bg-white/5 border border-white/10' : 'bg-slate-50 border border-slate-100'} flex flex-col justify-center`}>
+                                                <span className={`text-[8px] font-black uppercase tracking-wider ${isPremium ? 'text-white/50' : 'text-slate-400'}`}>Sala Reunión</span>
+                                                <span className={`text-xs font-black mt-0.5 ${isPremium ? 'text-white' : 'text-slate-900'}`}>{tier.meeting_room_hours || 0} hrs/mes</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Additional Perks */}
+                                    <div className="space-y-2.5 flex-1 mt-2">
+                                        <p className={`text-[9px] font-black uppercase tracking-[0.25em] ${isPremium ? 'text-white/40' : 'text-slate-400'}`}>Beneficios Extra</p>
+                                        <div className="h-px bg-current opacity-10 mb-2"></div>
+                                        <ul className="space-y-2">
+                                            {tier.features?.filter(f => !f.includes('días de') && !f.includes('día de') && !f.includes('horas de') && !f.includes('hora de')).slice(0, 2).map((feat, i) => (
+                                                <li key={i} className={`flex items-center gap-2 text-[11px] font-bold ${isPremium ? 'text-white/80' : 'text-slate-700'}`}>
+                                                    <Icon name="verified" className={`!text-sm ${isPremium ? 'text-[#FDE910]' : 'text-amber-500'}`} />
                                                     <span className="line-clamp-1">{feat}</span>
                                                 </li>
                                             ))}
                                         </ul>
                                     </div>
 
-                                    <footer className="pt-8 mt-6 flex items-center gap-3">
+                                    <footer className="pt-6 mt-4 border-t ${isPremium ? 'border-white/10' : 'border-slate-100'} flex items-center gap-3">
                                         <button
                                             onClick={() => handleOpenForm(tier)}
-                                            className="flex-1 h-14 bg-[#11171D] text-white rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] hover:scale-[1.02] active:scale-95 transition-all shadow-xl flex items-center justify-center gap-3"
+                                            className={`flex-1 h-13 ${cardStyle.btnBg} rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] hover:scale-[1.02] active:scale-95 transition-all shadow-xl flex items-center justify-center gap-2.5`}
                                         >
                                             Editar
                                             <Icon name="edit_note" className="!text-xl" />
                                         </button>
                                         <button
                                             onClick={() => handleDelete(tier.id)}
-                                            className={`size-14 ${isPremium ? 'bg-white/10' : 'bg-white/20'} text-white hover:bg-rose-500 hover:text-white rounded-2xl transition-all flex items-center justify-center backdrop-blur-md border border-white/10 shadow-lg`}
+                                            className={`size-13 ${cardStyle.deleteBtn} rounded-2xl transition-all flex items-center justify-center border border-slate-200/50 shadow-sm`}
                                         >
-                                            <Icon name="delete" className="!text-2xl" />
+                                            <Icon name="delete" className="!text-xl" />
                                         </button>
                                     </footer>
                                 </div>
@@ -435,31 +458,67 @@ const ManagePlans: React.FC = () => {
                                 <div className="space-y-5">
                                     <div>
                                         <p className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-500 mb-2 font-display">
-                                            Prerrogativas Operativas
+                                            Prerrogativas Operativas (Cuotas Mensuales)
                                         </p>
-                                        <div className="grid grid-cols-2 gap-4">
-                                            <div className="p-3.5 bg-slate-50 border border-slate-100 rounded-2xl">
+                                        <div className="grid grid-cols-2 gap-3">
+                                            <div className="p-3 bg-slate-50 border border-slate-100 rounded-2xl">
                                                 <label className="block text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1">
-                                                    Créditos / Mes
+                                                    Escritorio No Asignado
                                                 </label>
-                                                <input 
-                                                    type="number" 
-                                                    value={editingTier.monthly_credits || 0} 
-                                                    onChange={e => setEditingTier({...editingTier, monthly_credits: +e.target.value})} 
-                                                    className="w-full text-center font-black text-base text-[#11171D] bg-white border border-slate-200 rounded-xl py-2"
-                                                />
+                                                <div className="flex items-center gap-1.5">
+                                                    <input 
+                                                        type="number" 
+                                                        value={editingTier.hot_desk_days ?? 0} 
+                                                        onChange={e => setEditingTier({...editingTier, hot_desk_days: +e.target.value})} 
+                                                        className="w-full text-center font-black text-sm text-[#11171D] bg-white border border-slate-200 rounded-xl py-1.5"
+                                                    />
+                                                    <span className="text-[9px] font-bold text-slate-400 shrink-0">días</span>
+                                                </div>
                                             </div>
 
-                                            <div className="p-3.5 bg-slate-50 border border-slate-100 rounded-2xl">
+                                            <div className="p-3 bg-slate-50 border border-slate-100 rounded-2xl">
                                                 <label className="block text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1">
-                                                    Salas de Juntas (Hrs)
+                                                    Escritorio Privado
                                                 </label>
-                                                <input 
-                                                    type="number" 
-                                                    value={editingTier.meeting_room_hours || 0} 
-                                                    onChange={e => setEditingTier({...editingTier, meeting_room_hours: +e.target.value})} 
-                                                    className="w-full text-center font-black text-base text-[#11171D] bg-white border border-slate-200 rounded-xl py-2"
-                                                />
+                                                <div className="flex items-center gap-1.5">
+                                                    <input 
+                                                        type="number" 
+                                                        value={editingTier.private_desk_days ?? 0} 
+                                                        onChange={e => setEditingTier({...editingTier, private_desk_days: +e.target.value})} 
+                                                        className="w-full text-center font-black text-sm text-[#11171D] bg-white border border-slate-200 rounded-xl py-1.5"
+                                                    />
+                                                    <span className="text-[9px] font-bold text-slate-400 shrink-0">días</span>
+                                                </div>
+                                            </div>
+
+                                            <div className="p-3 bg-slate-50 border border-slate-100 rounded-2xl">
+                                                <label className="block text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1">
+                                                    Estacionamiento
+                                                </label>
+                                                <div className="flex items-center gap-1.5">
+                                                    <input 
+                                                        type="number" 
+                                                        value={editingTier.parking_days ?? 0} 
+                                                        onChange={e => setEditingTier({...editingTier, parking_days: +e.target.value})} 
+                                                        className="w-full text-center font-black text-sm text-[#11171D] bg-white border border-slate-200 rounded-xl py-1.5"
+                                                    />
+                                                    <span className="text-[9px] font-bold text-slate-400 shrink-0">días</span>
+                                                </div>
+                                            </div>
+
+                                            <div className="p-3 bg-slate-50 border border-slate-100 rounded-2xl">
+                                                <label className="block text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1">
+                                                    Sala de Reunión
+                                                </label>
+                                                <div className="flex items-center gap-1.5">
+                                                    <input 
+                                                        type="number" 
+                                                        value={editingTier.meeting_room_hours ?? 0} 
+                                                        onChange={e => setEditingTier({...editingTier, meeting_room_hours: +e.target.value})} 
+                                                        className="w-full text-center font-black text-sm text-[#11171D] bg-white border border-slate-200 rounded-xl py-1.5"
+                                                    />
+                                                    <span className="text-[9px] font-bold text-slate-400 shrink-0">horas</span>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>

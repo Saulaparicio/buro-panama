@@ -259,7 +259,7 @@ const AdminLayout: React.FC<{ children: React.ReactNode, profile: any, darkMode:
   return (
     <div className="min-h-screen bg-[#e9e9ec] flex selection:bg-[var(--primary-container)] selection:text-white overflow-hidden">
       {/* Sidebar Architectural Style */}
-      <aside className={`h-screen sticky top-0 ${darkMode ? 'bg-[#0f172a] text-slate-300' : 'bg-[#f1f3f2] text-slate-600'} py-6 px-4 flex flex-col shrink-0 shadow-2xl transition-[width] duration-300 ease-in-out z-20 ${isCollapsed ? 'w-[88px]' : 'w-[280px]'}`}>
+      <aside className={`h-screen sticky top-0 ${darkMode ? 'bg-[#0f172a] text-slate-300' : 'bg-[#f1f3f2] text-slate-600'} py-6 px-4 flex flex-col shrink-0 shadow-2xl transition-[width] duration-300 ease-in-out z-10 ${isCollapsed ? 'w-[88px]' : 'w-[280px]'}`}>
          
          <div className="flex flex-col h-full overflow-hidden">
            {/* Header / Logo */}
@@ -354,7 +354,7 @@ const AdminLayout: React.FC<{ children: React.ReactNode, profile: any, darkMode:
       </aside>
 
       {/* Admin Content Area */}
-      <div className="flex-1 h-screen flex flex-col bg-[var(--surface)]">
+      <div className="flex-1 h-screen flex flex-col bg-[var(--surface)] relative z-20">
          {/* SaaS Top Bar */}
          <header className="h-20 bg-white border-b border-[var(--outline-variant)] px-10 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-8">
