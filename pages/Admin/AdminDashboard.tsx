@@ -373,24 +373,26 @@ const AdminDashboard: React.FC = () => {
     });
   }, [reservations, filterDate, filterMember, filterSpace]);
 
-  // FullCalendar Events Mapping
+  // FullCalendar Events Mapping (Buró High Contrast Palette)
   const events = useMemo(() => {
     return filteredReservations.map(res => {
       const space = spaces.find(s => s.id === res.space_id);
       const member = members.find(m => m.id === res.member_id);
       
-      let color = 'var(--secondary)';
-      if (res.status === 'confirmed') color = 'var(--primary)';
-      else if (res.status === 'pending') color = 'var(--on-surface-subtle)';
-      else if (res.status === 'cancelled') color = '#ef4444';
+      const isConfirmed = res.status === 'confirmed';
+      const isPending = res.status === 'pending';
+      const bg = isConfirmed ? '#11171D' : isPending ? '#D97706' : '#DC2626';
+      const border = isConfirmed ? '#11171D' : isPending ? '#B45309' : '#B91C1C';
 
       return {
           id: res.id,
-          title: `${space?.name || 'Espacio'} - ${member?.name || 'Cliente'}`,
+          title: `${space?.name || 'Espacio'} - ${member?.name || member?.email || 'Cliente'}`,
           start: res.start_time,
           end: res.end_time,
-          backgroundColor: color,
-          borderColor: color,
+          backgroundColor: bg,
+          borderColor: border,
+          textColor: '#FFFFFF',
+          display: 'block',
           extendedProps: { ...res }
       };
     });
@@ -837,73 +839,84 @@ const AdminDashboard: React.FC = () => {
 
         return (
           <div className="modal-backdrop" role="dialog" aria-modal="true">
-            <div className="modal-container max-w-5xl rounded-3xl overflow-hidden flex flex-col md:flex-row bg-white border border-[var(--outline-variant)] shadow-2xl">
+            <div className="modal-container max-w-5xl !rounded-[2.5rem] overflow-hidden flex flex-col md:flex-row bg-white border border-slate-200 shadow-2xl">
               
               {/* Left Pane - Space Details */}
-              <div className="w-full md:w-[60%] p-6 md:p-8 space-y-6 flex flex-col justify-between">
+              <div className="w-full md:w-[55%] p-6 md:p-8 space-y-6 flex flex-col justify-between bg-slate-50/50 border-r border-slate-100">
                 {/* Image Header with Badge & Title Overlay */}
-                <div className="relative rounded-2xl overflow-hidden h-64 shadow-md bg-slate-900">
+                <div className="relative rounded-2xl overflow-hidden h-60 shadow-md bg-slate-900 group">
                   <img 
                     alt={selectedSpace?.name || "Space Preview"} 
-                    className="w-full h-full object-cover opacity-90"
+                    className="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-500"
                     src={selectedSpace?.images?.[0] || "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=800"} 
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent flex flex-col justify-end p-6">
-                    <span className="bg-blue-600 text-[10px] font-black uppercase text-white px-3 py-1 rounded-full w-fit mb-2 shadow-md tracking-widest">
-                      Espacio Premium
-                    </span>
-                    <h2 className="text-2xl font-black text-white uppercase tracking-tight">
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#11171D]/90 via-[#11171D]/30 to-transparent flex flex-col justify-end p-6">
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="bg-[#FDE910] text-[#11171D] text-[9px] font-black uppercase px-2.5 py-1 rounded-full shadow-sm tracking-widest font-display">
+                        MMG Tower • Costa del Este
+                      </span>
+                      <span className="bg-white/20 backdrop-blur-md text-white text-[9px] font-black uppercase px-2.5 py-1 rounded-full tracking-widest font-display">
+                        Piso 4
+                      </span>
+                    </div>
+                    <h2 className="text-2xl font-black text-white uppercase tracking-tight font-display">
                       {selectedSpace?.name || "Sala de Juntas"}
                     </h2>
                   </div>
                 </div>
 
                 {/* Key Info Row */}
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-3 gap-3">
                   {/* Capacidad */}
-                  <div className="bg-[var(--surface)] border border-[var(--outline-variant)]/30 p-4 rounded-xl flex items-center gap-3">
-                    <Icon name="groups" className="text-[var(--primary)]" />
+                  <div className="bg-white border border-slate-200/80 p-3.5 rounded-2xl flex items-center gap-3 shadow-xs">
+                    <div className="size-9 rounded-xl bg-slate-100 flex items-center justify-center text-slate-800">
+                      <Icon name="groups" className="!text-lg" />
+                    </div>
                     <div>
-                      <p className="text-[9px] font-black text-slate-400 uppercase tracking-wider">Capacidad</p>
-                      <p className="text-xs font-black text-slate-800 uppercase tracking-tight">{selectedSpace?.capacity || 12} Personas</p>
+                      <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Capacidad</p>
+                      <p className="text-xs font-black text-[#11171D] uppercase tracking-tight">{selectedSpace?.capacity || 12} Pers.</p>
                     </div>
                   </div>
                   {/* Precio */}
-                  <div className="bg-[var(--surface)] border border-[var(--outline-variant)]/30 p-4 rounded-xl flex items-center gap-3">
-                    <Icon name="payments" className="text-[var(--secondary)]" />
+                  <div className="bg-white border border-slate-200/80 p-3.5 rounded-2xl flex items-center gap-3 shadow-xs">
+                    <div className="size-9 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600">
+                      <Icon name="payments" className="!text-lg" />
+                    </div>
                     <div>
-                      <p className="text-[9px] font-black text-slate-400 uppercase tracking-wider">Precio</p>
-                      <p className="text-xs font-black text-slate-800 uppercase tracking-tight">${hourlyRate}/hr</p>
+                      <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Tarifa</p>
+                      <p className="text-xs font-black text-[#11171D] uppercase tracking-tight">${hourlyRate}/hr</p>
                     </div>
                   </div>
                   {/* Ubicación */}
-                  <div className="bg-[var(--surface)] border border-[var(--outline-variant)]/30 p-4 rounded-xl flex items-center gap-3">
-                    <Icon name="location_on" className="text-emerald-600" />
+                  <div className="bg-white border border-slate-200/80 p-3.5 rounded-2xl flex items-center gap-3 shadow-xs">
+                    <div className="size-9 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600">
+                      <Icon name="location_on" className="!text-lg" />
+                    </div>
                     <div>
-                      <p className="text-[9px] font-black text-slate-400 uppercase tracking-wider">Ubicación</p>
-                      <p className="text-xs font-black text-slate-800 uppercase tracking-tight">Piso 4, Ala Norte</p>
+                      <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Sede</p>
+                      <p className="text-xs font-black text-[#11171D] uppercase tracking-tight">Panamá</p>
                     </div>
                   </div>
                 </div>
 
                 {/* Features & Amenities */}
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <Icon name="verified" className="text-[var(--primary)] !text-lg" />
-                    <h3 className="text-xs font-black text-slate-800 uppercase tracking-widest">Características & Amenidades</h3>
+                    <Icon name="verified" className="text-slate-800 !text-base" />
+                    <h3 className="text-[10px] font-black text-slate-800 uppercase tracking-widest font-display">Equipamiento Corporativo</h3>
                   </div>
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-3 gap-2">
                     {[
-                      { name: 'High-speed Wi-Fi', icon: 'wifi' },
-                      { name: 'Projector & Screen', icon: 'co_present' },
-                      { name: 'Air Conditioning', icon: 'ac_unit' },
-                      { name: 'Coffee Service', icon: 'local_cafe' },
-                      { name: 'Whiteboard', icon: 'draw' },
-                      { name: 'Audio System', icon: 'volume_up' }
+                      { name: 'Fibra Óptica 1Gbps', icon: 'wifi' },
+                      { name: 'Pantalla 4K Presentación', icon: 'co_present' },
+                      { name: 'Climatización Central', icon: 'ac_unit' },
+                      { name: 'Café de Especialidad', icon: 'local_cafe' },
+                      { name: 'Pizarra Acrílica', icon: 'draw' },
+                      { name: 'Audio Conferencia', icon: 'volume_up' }
                     ].map((amenity, i) => (
-                      <div key={i} className="bg-[var(--surface)]/40 border border-[var(--outline-variant)]/10 p-3 rounded-xl flex flex-col gap-1 items-start text-left">
-                        <Icon name={amenity.icon} className="text-[var(--primary)] !text-base" />
-                        <span className="text-[9px] font-bold text-slate-700 tracking-tight">{amenity.name}</span>
+                      <div key={i} className="bg-white border border-slate-200/70 p-2.5 rounded-xl flex flex-col gap-1 items-start text-left shadow-xs">
+                        <Icon name={amenity.icon} className="text-slate-700 !text-sm" />
+                        <span className="text-[9px] font-bold text-slate-700 tracking-tight leading-tight">{amenity.name}</span>
                       </div>
                     ))}
                   </div>
@@ -911,90 +924,90 @@ const AdminDashboard: React.FC = () => {
               </div>
 
               {/* Right Pane - Form & Actions */}
-              <div className="w-full md:w-[40%] bg-[var(--surface)] border-l border-[var(--outline-variant)]/40 p-6 md:p-8 flex flex-col justify-between">
+              <div className="w-full md:w-[45%] bg-white p-6 md:p-8 flex flex-col justify-between">
                 
                 {/* Form Header */}
                 <div className="flex justify-between items-start mb-6">
                   <div>
-                    <h2 className="text-xl font-black text-slate-900 uppercase tracking-tight">Reservar Espacio</h2>
-                    <p className="text-[11px] text-slate-400 font-bold uppercase tracking-wider mt-1">Selecciona la fecha y hora para tu sesión.</p>
+                    <span className="text-[9px] font-black tracking-[0.2em] uppercase text-amber-500 font-display">Reserva en Firme</span>
+                    <h2 className="text-xl font-black text-[#11171D] uppercase tracking-tight font-display mt-0.5">Programar Sesión</h2>
+                    <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-0.5">Asigna fecha, hora y titular corporativo.</p>
                   </div>
                   <button 
                     type="button" 
                     onClick={() => setIsBookingModalOpen(false)} 
-                    className="size-8 bg-slate-200/60 hover:bg-slate-200 rounded-full flex items-center justify-center transition-colors border-none cursor-pointer text-slate-600"
+                    className="modal-close-btn"
                   >
                     <Icon name="close" className="!text-lg" />
                   </button>
                 </div>
 
-                <form onSubmit={handleCreateReservation} className="space-y-6 flex-1 flex flex-col justify-between">
-                  <div className="space-y-4">
+                <form onSubmit={handleCreateReservation} className="space-y-4 flex-1 flex flex-col justify-between">
+                  <div className="space-y-3.5">
                     {/* Member Select */}
                     <div>
-                      <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Cliente / Miembro</label>
+                      <label className="block text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">Cliente / Titular</label>
                       <select 
                         value={newReservation.memberId} 
                         onChange={(e) => setNewReservation({ ...newReservation, memberId: e.target.value })} 
                         required 
-                        className="w-full border border-[var(--outline-variant)] rounded-xl p-3 text-xs bg-white font-bold"
+                        className="w-full border border-slate-200 rounded-xl p-3 text-xs bg-slate-50/50 font-bold text-slate-900 focus:bg-white focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D]"
                       >
-                        <option value="">Selecciona Miembro</option>
+                        <option value="">Selecciona Miembro o Titular</option>
                         {members.map(m => (
-                          <option key={m.id} value={m.id}>{m.name || m.email}</option>
+                          <option key={m.id} value={m.id}>{(m.name || m.email).toUpperCase()}</option>
                         ))}
                       </select>
                     </div>
 
                     {/* Space Selector */}
                     <div>
-                      <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Espacio / Recurso</label>
+                      <label className="block text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">Espacio Asignado</label>
                       <select 
                         value={newReservation.spaceId} 
                         onChange={(e) => setNewReservation({ ...newReservation, spaceId: e.target.value })} 
                         required 
-                        className="w-full border border-[var(--outline-variant)] rounded-xl p-3 text-xs bg-white font-bold"
+                        className="w-full border border-slate-200 rounded-xl p-3 text-xs bg-slate-50/50 font-bold text-slate-900 focus:bg-white focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D]"
                       >
-                        <option value="">Selecciona Recurso</option>
+                        <option value="">Selecciona Espacio</option>
                         {spaces.map(s => (
-                          <option key={s.id} value={s.id}>{s.name}</option>
+                          <option key={s.id} value={s.id}>{s.name.toUpperCase()} (${s.price}/hr)</option>
                         ))}
                       </select>
                     </div>
 
                     {/* Date Picker */}
                     <div>
-                      <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Fecha</label>
+                      <label className="block text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">Fecha de Sesión</label>
                       <div className="relative">
                         <input 
                           type="date" 
                           value={newReservation.date} 
                           onChange={(e) => setNewReservation({ ...newReservation, date: e.target.value })} 
                           required 
-                          className="w-full border border-[var(--outline-variant)] rounded-xl p-3 text-xs bg-white font-bold uppercase tracking-wider" 
+                          className="w-full border border-slate-200 rounded-xl p-3 text-xs bg-slate-50/50 font-bold uppercase tracking-wider text-slate-900 focus:bg-white focus:border-[#11171D]" 
                         />
-                        <Icon name="calendar_today" className="absolute right-3 top-3.5 text-slate-400 pointer-events-none" />
                       </div>
                     </div>
 
                     {/* Start Time Select (Time Pills) */}
                     <div>
-                      <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2">Hora de Inicio</label>
-                      <div className="flex gap-2">
-                        {['09:00', '10:00', '11:00'].map((time) => {
+                      <label className="block text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1.5">Hora de Inicio</label>
+                      <div className="grid grid-cols-4 gap-2">
+                        {['09:00', '11:00', '14:00', '16:00'].map((time) => {
                           const isSelected = newReservation.startTime === time;
                           return (
                             <button
                               key={time}
                               type="button"
                               onClick={() => handleTimePillClick(time)}
-                              className={`flex-1 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all border ${
+                              className={`py-2 px-1 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all border ${
                                 isSelected 
-                                  ? 'bg-[var(--primary)] text-white border-[var(--primary)] shadow-md' 
-                                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                                  ? 'bg-[#11171D] text-[#FDE910] border-[#11171D] shadow-md font-display' 
+                                  : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
                               }`}
                             >
-                              {time} AM
+                              {time}
                             </button>
                           );
                         })}
@@ -1003,54 +1016,54 @@ const AdminDashboard: React.FC = () => {
 
                     {/* Duration Select */}
                     <div>
-                      <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Duración</label>
+                      <label className="block text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">Duración de la Sesión</label>
                       <select 
                         value={durationHours} 
                         onChange={(e) => handleDurationChange(Number(e.target.value))} 
-                        className="w-full border border-[var(--outline-variant)] rounded-xl p-3 text-xs bg-white font-bold"
+                        className="w-full border border-slate-200 rounded-xl p-3 text-xs bg-slate-50/50 font-bold text-slate-900 focus:bg-white focus:border-[#11171D]"
                       >
-                        <option value={1}>1 Hora</option>
-                        <option value={2}>2 Horas</option>
+                        <option value={1}>1 Hora (Básico)</option>
+                        <option value={2}>2 Horas (Recomendado)</option>
                         <option value={3}>3 Horas</option>
-                        <option value={4}>4 Horas</option>
-                        <option value={8}>8 Horas</option>
+                        <option value={4}>Media Jornada (4 Horas)</option>
+                        <option value={8}>Jornada Completa (8 Horas)</option>
                       </select>
                     </div>
                   </div>
 
                   {/* Pricing Breakdown & Action Buttons */}
-                  <div className="space-y-4 pt-4 border-t border-[var(--outline-variant)]/40 mt-6">
-                    <div className="space-y-2 text-xs">
-                      <div className="flex justify-between text-slate-400 font-bold uppercase tracking-wider">
-                        <span>Subtotal ({durationHours} hrs)</span>
-                        <span>${subtotal.toFixed(2)}</span>
+                  <div className="space-y-4 pt-4 border-t border-slate-100 mt-4">
+                    <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-100 space-y-1.5 text-xs">
+                      <div className="flex justify-between text-slate-400 font-bold uppercase tracking-wider text-[10px]">
+                        <span>Subtotal ({durationHours} hrs × ${hourlyRate})</span>
+                        <span className="text-slate-700 font-mono font-bold">${subtotal.toFixed(2)}</span>
                       </div>
-                      <div className="flex justify-between text-slate-400 font-bold uppercase tracking-wider">
-                        <span>Impuestos (16%)</span>
-                        <span>${tax.toFixed(2)}</span>
+                      <div className="flex justify-between text-slate-400 font-bold uppercase tracking-wider text-[10px]">
+                        <span>ITBMS (7%)</span>
+                        <span className="text-slate-700 font-mono font-bold">${tax.toFixed(2)}</span>
                       </div>
-                      <div className="flex justify-between items-baseline pt-2">
-                        <span className="text-sm font-black text-slate-900 uppercase">Total</span>
-                        <span className="text-xl font-black text-[var(--primary)]">${total.toFixed(2)}</span>
+                      <div className="flex justify-between items-baseline pt-1.5 border-t border-slate-200/60">
+                        <span className="text-xs font-black text-[#11171D] uppercase font-display">Total Liquidado</span>
+                        <span className="text-lg font-black text-[#11171D] font-mono">${total.toFixed(2)}</span>
                       </div>
                     </div>
 
                     {/* Action Buttons */}
-                    <div className="space-y-2 pt-2">
+                    <div className="flex flex-col gap-2 pt-1">
                       <button 
                         type="submit" 
                         disabled={submitLoading} 
-                        className="w-full py-3.5 bg-[var(--primary)] hover:bg-[var(--primary-container)] text-white rounded-xl text-xs font-black uppercase tracking-wider shadow-lg shadow-blue-500/10 transition-colors border-none cursor-pointer"
+                        className="w-full py-3.5 bg-[#11171D] hover:bg-black text-[#FDE910] rounded-xl text-xs font-black uppercase tracking-widest shadow-lg shadow-black/10 transition-all border-none cursor-pointer flex items-center justify-center gap-2 font-display"
                       >
-                        {submitLoading ? 'Procesando...' : 'Confirmar Reserva'}
+                        <Icon name="check_circle" className="!text-base" />
+                        {submitLoading ? 'Registrando en Plataforma...' : 'Confirmar Reserva'}
                       </button>
                       <button 
                         type="button" 
                         onClick={() => setIsBookingModalOpen(false)}
-                        className="w-full py-3.5 bg-slate-200/50 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-colors border-none cursor-pointer"
+                        className="w-full py-2.5 text-slate-400 hover:text-slate-700 text-[10px] font-black uppercase tracking-widest transition-colors border-none bg-transparent cursor-pointer"
                       >
-                        <Icon name="shopping_cart" className="!text-base" />
-                        Añadir al Carrito
+                        Descartar y Salir
                       </button>
                     </div>
                   </div>
