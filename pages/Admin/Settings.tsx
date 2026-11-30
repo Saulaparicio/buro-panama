@@ -225,30 +225,26 @@ const Settings: React.FC = () => {
     return (
         <div className="max-w-[1200px] mx-auto space-y-12 animate-fade pb-32 px-6">
             {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-8 mb-10">
-                <div className="flex items-center gap-6">
-                    <div className="flex bg-white p-1.5 rounded-xl border border-slate-100 shadow-sm">
-                        <div className="px-6 py-2 rounded-lg text-xs font-bold uppercase tracking-widest bg-slate-900 text-white shadow-lg flex items-center gap-2">
-                            <Icon name="settings" className="!text-lg" />
-                            Configuración
-                        </div>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-8">
+                <div>
+                    <div className="text-[10px] font-extrabold text-[#F59E0B] uppercase tracking-widest flex items-center gap-2 mb-1">
+                        SISTEMA <span className="text-[8px] opacity-50">•</span> GOBERNANZA OPERACIONAL
                     </div>
-                    <div className="h-8 w-[1px] bg-slate-200 hidden md:block"></div>
-                    <p className="text-sm text-slate-400 font-medium hidden md:block">
-                        Administración global de {tenant?.name}
-                    </p>
+                    <h1 className="text-4xl font-black tracking-tight text-slate-900 font-display">
+                        Configuración Global
+                    </h1>
                 </div>
 
-                <div className="flex bg-slate-100 p-1 rounded-xl border border-slate-100">
+                <div className="flex bg-slate-100 p-1.5 rounded-2xl border border-slate-200/60 shadow-inner">
                     <button
                         onClick={() => setActiveTab('general')}
-                        className={`px-6 py-2.5 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-all cursor-pointer border-none ${activeTab === 'general' ? 'bg-white text-slate-900 shadow-sm font-black' : 'text-slate-400 hover:text-slate-600 bg-transparent'}`}
+                        className={`px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer border-none font-display ${activeTab === 'general' ? 'bg-[#11171D] text-[#FDE910] shadow-md' : 'text-slate-500 hover:text-slate-800 bg-transparent'}`}
                     >
                         General
                     </button>
                     <button
                         onClick={() => setActiveTab('smtp')}
-                        className={`px-6 py-2.5 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-all cursor-pointer border-none ${activeTab === 'smtp' ? 'bg-white text-slate-900 shadow-sm font-black' : 'text-slate-400 hover:text-slate-600 bg-transparent'}`}
+                        className={`px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer border-none font-display ${activeTab === 'smtp' ? 'bg-[#11171D] text-[#FDE910] shadow-md' : 'text-slate-500 hover:text-slate-800 bg-transparent'}`}
                     >
                         Servidor SMTP
                     </button>
@@ -257,28 +253,31 @@ const Settings: React.FC = () => {
 
             {/* General Tab */}
             {activeTab === 'general' && (
-                <div className="bg-white rounded-[2rem] border border-slate-100 shadow-sm p-10 max-w-3xl mx-auto space-y-8 animate-slide">
+                <div className="bg-white rounded-[2.5rem] border border-slate-200/80 shadow-sm p-10 max-w-3xl mx-auto space-y-8 animate-slide">
                     <div>
-                        <h2 className="text-2xl font-black text-slate-900 uppercase tracking-tight">Ajustes del Workspace</h2>
-                        <p className="text-xs text-slate-400 font-bold uppercase tracking-wider mt-1">Configura la identidad visual y marca de tu entorno de trabajo.</p>
+                        <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#F59E0B] block mb-1">
+                            IDENTIDAD DE MARCA
+                        </span>
+                        <h2 className="text-2xl font-black text-slate-900 uppercase tracking-tight font-display">Ajustes del Workspace</h2>
+                        <p className="text-xs text-slate-400 font-medium uppercase tracking-wider mt-0.5">Configura la identidad visual, tipografía y marca de tu entorno de trabajo.</p>
                     </div>
 
                     <form onSubmit={handleSaveGeneral} className="space-y-6">
-                        <div className="space-y-4">
+                        <div className="space-y-5">
                             <div>
-                                <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Nombre de la Organización</label>
+                                <label className="block text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-1.5">Nombre de la Organización</label>
                                 <input
                                     type="text"
                                     required
                                     value={generalData.name}
                                     onChange={(e) => setGeneralData({ ...generalData, name: e.target.value })}
-                                    className="w-full border border-slate-200 rounded-xl p-3 text-xs font-bold focus:outline-none focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)]"
+                                    className="w-full border border-slate-200 rounded-xl p-3.5 text-xs font-medium focus:outline-none focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D]"
                                     placeholder="Nombre del coworking"
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Color de Marca (Principal)</label>
+                                <label className="block text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-1.5">Color de Marca (Principal)</label>
                                 <div className="flex gap-4 items-center">
                                     <input
                                         type="color"
@@ -290,26 +289,26 @@ const Settings: React.FC = () => {
                                         type="text"
                                         value={generalData.brandColor}
                                         onChange={(e) => setGeneralData({ ...generalData, brandColor: e.target.value })}
-                                        className="border border-slate-200 rounded-xl p-3 text-xs font-bold w-32 uppercase"
+                                        className="border border-slate-200 rounded-xl p-3.5 text-xs font-mono font-bold w-36 uppercase focus:outline-none focus:border-[#11171D]"
                                     />
                                     <div 
-                                        className="h-8 w-8 rounded-full border border-slate-200" 
+                                        className="h-10 w-10 rounded-xl border border-slate-200 shadow-sm" 
                                         style={{ backgroundColor: generalData.brandColor }}
                                     ></div>
                                 </div>
                             </div>
 
                             <div>
-                                <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Enlace del Logotipo (URL) o Subir Archivo</label>
+                                <label className="block text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-1.5">Enlace del Logotipo (URL) o Subir Archivo</label>
                                 <div className="flex gap-2">
                                     <input
                                         type="url"
                                         value={generalData.logoUrl}
                                         onChange={(e) => setGeneralData({ ...generalData, logoUrl: e.target.value })}
-                                        className="flex-1 border border-slate-200 rounded-xl p-3 text-xs font-bold focus:outline-none focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)]"
+                                        className="flex-1 border border-slate-200 rounded-xl p-3.5 text-xs font-medium focus:outline-none focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D]"
                                         placeholder="https://example.com/logo.png"
                                     />
-                                    <label className="flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-600 px-4 rounded-xl cursor-pointer transition-colors border border-slate-200" title="Subir desde PC">
+                                    <label className="flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-700 px-5 rounded-xl cursor-pointer transition-colors border border-slate-200" title="Subir desde PC">
                                         <Icon name="upload" className="!text-lg" />
                                         <input 
                                             type="file" 
@@ -334,7 +333,7 @@ const Settings: React.FC = () => {
                                     </label>
                                 </div>
                                 {generalData.logoUrl && (
-                                    <div className="mt-4 p-4 border border-slate-100 rounded-xl bg-slate-50 flex justify-center">
+                                    <div className="mt-4 p-5 border border-slate-100 rounded-2xl bg-slate-50 flex justify-center">
                                         <img src={generalData.logoUrl} alt="Logo preview" className="max-h-16 object-contain max-w-[200px]" />
                                     </div>
                                 )}
@@ -345,7 +344,7 @@ const Settings: React.FC = () => {
                             <button
                                 type="submit"
                                 disabled={saving}
-                                className="px-8 py-3.5 bg-slate-900 hover:bg-black text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer border-none shadow-lg shadow-slate-200 flex items-center justify-center min-w-[140px]"
+                                className="px-8 py-3.5 bg-[#11171D] hover:bg-black text-[#FDE910] rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer border-none shadow-lg flex items-center justify-center min-w-[160px] font-display"
                             >
                                 {saving ? 'Guardando...' : 'Guardar Ajustes'}
                             </button>
@@ -356,16 +355,19 @@ const Settings: React.FC = () => {
 
             {/* SMTP Tab */}
             {activeTab === 'smtp' && (
-                <div className="bg-white rounded-[2rem] border border-slate-100 shadow-sm p-10 max-w-3xl mx-auto space-y-8 animate-slide">
+                <div className="bg-white rounded-[2.5rem] border border-slate-200/80 shadow-sm p-10 max-w-3xl mx-auto space-y-8 animate-slide">
                     <div className="flex flex-col sm:flex-row justify-between sm:items-start gap-4">
                         <div>
-                            <h2 className="text-2xl font-black text-slate-900 uppercase tracking-tight">Servidor de Correo SMTP</h2>
-                            <p className="text-xs text-slate-400 font-bold uppercase tracking-wider mt-1">Configura las credenciales SMTP para el envío global de notificaciones y cotizaciones.</p>
+                            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#F59E0B] block mb-1">
+                                INFRAESTRUCTURA DE CORREO
+                            </span>
+                            <h2 className="text-2xl font-black text-slate-900 uppercase tracking-tight font-display">Servidor de Correo SMTP</h2>
+                            <p className="text-xs text-slate-400 font-medium uppercase tracking-wider mt-0.5">Configura las credenciales SMTP para el envío global de notificaciones y cotizaciones.</p>
                         </div>
                         <button
                             type="button"
                             onClick={() => setShowTestModal(true)}
-                            className="px-5 py-2.5 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-xl text-[9px] font-bold uppercase tracking-widest transition-all border border-slate-200 cursor-pointer flex items-center gap-2"
+                            className="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold uppercase tracking-wider transition-all border border-slate-200 cursor-pointer flex items-center gap-2"
                         >
                             <Icon name="mail" className="!text-sm" />
                             Probar Conexión
@@ -373,58 +375,58 @@ const Settings: React.FC = () => {
                     </div>
 
                     <form onSubmit={handleSaveSMTP} className="space-y-6">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                             <div>
-                                <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Servidor SMTP (Host)</label>
+                                <label className="block text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-1.5">Servidor SMTP (Host)</label>
                                 <input
                                     type="text"
                                     required
                                     value={smtpData.host}
                                     onChange={(e) => setSmtpData({ ...smtpData, host: e.target.value })}
-                                    className="w-full border border-slate-200 rounded-xl p-3 text-xs font-bold focus:outline-none focus:border-[var(--primary)]"
+                                    className="w-full border border-slate-200 rounded-xl p-3.5 text-xs font-medium focus:outline-none focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D]"
                                     placeholder="e.g. smtp.resend.com"
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Puerto SMTP</label>
+                                <label className="block text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-1.5">Puerto SMTP</label>
                                 <input
                                     type="number"
                                     required
                                     value={smtpData.port}
                                     onChange={(e) => setSmtpData({ ...smtpData, port: parseInt(e.target.value) || 587 })}
-                                    className="w-full border border-slate-200 rounded-xl p-3 text-xs font-bold focus:outline-none focus:border-[var(--primary)]"
+                                    className="w-full border border-slate-200 rounded-xl p-3.5 text-xs font-medium focus:outline-none focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D]"
                                     placeholder="e.g. 587"
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Usuario SMTP</label>
+                                <label className="block text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-1.5">Usuario SMTP</label>
                                 <input
                                     type="text"
                                     required
                                     value={smtpData.username}
                                     onChange={(e) => setSmtpData({ ...smtpData, username: e.target.value })}
-                                    className="w-full border border-slate-200 rounded-xl p-3 text-xs font-bold focus:outline-none focus:border-[var(--primary)]"
+                                    className="w-full border border-slate-200 rounded-xl p-3.5 text-xs font-medium focus:outline-none focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D]"
                                     placeholder="e.g. resend"
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Contraseña SMTP / API Key</label>
+                                <label className="block text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-1.5">Contraseña SMTP / API Key</label>
                                 <div className="relative">
                                     <input
                                         type={showPassword ? 'text' : 'password'}
                                         required
                                         value={smtpData.password}
                                         onChange={(e) => setSmtpData({ ...smtpData, password: e.target.value })}
-                                        className="w-full border border-slate-200 rounded-xl p-3 pr-10 text-xs font-bold focus:outline-none focus:border-[var(--primary)]"
+                                        className="w-full border border-slate-200 rounded-xl p-3.5 pr-10 text-xs font-medium focus:outline-none focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D]"
                                         placeholder="API Key o Password"
                                     />
                                     <button
                                         type="button"
                                         onClick={() => setShowPassword(!showPassword)}
-                                        className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 bg-transparent border-none cursor-pointer"
+                                        className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 bg-transparent border-none cursor-pointer"
                                     >
                                         <Icon name={showPassword ? 'visibility_off' : 'visibility'} className="!text-lg" />
                                     </button>
@@ -432,25 +434,25 @@ const Settings: React.FC = () => {
                             </div>
 
                             <div>
-                                <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Nombre del Remitente</label>
+                                <label className="block text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-1.5">Nombre del Remitente</label>
                                 <input
                                     type="text"
                                     required
                                     value={smtpData.senderName}
                                     onChange={(e) => setSmtpData({ ...smtpData, senderName: e.target.value })}
-                                    className="w-full border border-slate-200 rounded-xl p-3 text-xs font-bold focus:outline-none focus:border-[var(--primary)]"
+                                    className="w-full border border-slate-200 rounded-xl p-3.5 text-xs font-medium focus:outline-none focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D]"
                                     placeholder="e.g. BURÓ Panamá"
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Email de Envío (Remitente)</label>
+                                <label className="block text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-1.5">Email de Envío (Remitente)</label>
                                 <input
                                     type="email"
                                     required
                                     value={smtpData.senderEmail}
                                     onChange={(e) => setSmtpData({ ...smtpData, senderEmail: e.target.value })}
-                                    className="w-full border border-slate-200 rounded-xl p-3 text-xs font-bold focus:outline-none focus:border-[var(--primary)]"
+                                    className="w-full border border-slate-200 rounded-xl p-3.5 text-xs font-medium focus:outline-none focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D]"
                                     placeholder="e.g. onboarding@resend.dev"
                                 />
                             </div>
@@ -460,7 +462,7 @@ const Settings: React.FC = () => {
                             <button
                                 type="submit"
                                 disabled={saving}
-                                className="px-8 py-3.5 bg-slate-900 hover:bg-black text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer border-none shadow-lg shadow-slate-200 flex items-center justify-center min-w-[140px]"
+                                className="px-8 py-3.5 bg-[#11171D] hover:bg-black text-[#FDE910] rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer border-none shadow-lg flex items-center justify-center min-w-[160px] font-display"
                             >
                                 {saving ? 'Guardando...' : 'Guardar SMTP'}
                             </button>
@@ -472,28 +474,41 @@ const Settings: React.FC = () => {
             {/* Test Connection Modal */}
             {showTestModal && (
                 <div className="modal-backdrop" role="dialog" aria-modal="true">
-                    <div className="modal-container max-w-md !rounded-[2.5rem] shadow-2xl p-10 bg-white border border-slate-100">
-                        <div className="size-16 bg-blue-50 text-blue-600 rounded-[1.5rem] flex items-center justify-center mx-auto shadow-inner mb-6">
+                    <div className="modal-container max-w-md !rounded-[2.5rem] shadow-2xl p-8 bg-white border border-slate-200/80 relative">
+                        {/* Close button */}
+                        <button 
+                            type="button"
+                            onClick={() => setShowTestModal(false)}
+                            className="modal-close-btn absolute right-6 top-6 size-10 rounded-full border border-slate-200 bg-white hover:bg-slate-100 flex items-center justify-center text-slate-700 cursor-pointer transition-all hover:scale-105 shadow-sm"
+                            title="Cerrar modal"
+                        >
+                            <Icon name="close" className="!text-lg text-slate-700" />
+                        </button>
+
+                        <div className="size-16 bg-[#11171D] text-[#FDE910] rounded-2xl flex items-center justify-center mx-auto shadow-md mb-6">
                             <Icon name="mark_email_read" className="!text-3xl" />
                         </div>
 
                         <div className="space-y-2 text-center mb-6">
-                            <h3 className="text-2xl font-black uppercase tracking-tight text-slate-900 leading-tight">Probar Servidor SMTP</h3>
-                            <p className="text-slate-400 text-[10px] font-bold uppercase tracking-widest leading-relaxed">
+                            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#F59E0B] block">
+                                TEST DE PROTOCOLO
+                            </span>
+                            <h3 className="text-2xl font-black uppercase tracking-tight text-slate-900 leading-tight font-display">Probar Servidor SMTP</h3>
+                            <p className="text-slate-400 text-xs font-medium uppercase tracking-wider leading-relaxed">
                                 Enviaremos un correo de bienvenida de prueba para validar la entrega.
                             </p>
                         </div>
 
                         <form onSubmit={handleSendTestEmail} className="space-y-6">
                             <div>
-                                <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest text-left mb-1.5">Dirección de Destino</label>
+                                <label className="block text-[10px] font-extrabold text-slate-400 uppercase tracking-widest text-left mb-1.5">Dirección de Destino</label>
                                 <input
                                     type="email"
                                     required
                                     value={testEmail}
                                     onChange={(e) => setTestEmail(e.target.value)}
                                     placeholder="ejemplo@correo.com"
-                                    className="w-full border border-slate-200 rounded-xl p-3 text-xs font-bold focus:outline-none focus:border-[var(--primary)]"
+                                    className="w-full border border-slate-200 rounded-xl p-3.5 text-xs font-medium focus:outline-none focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D]"
                                 />
                             </div>
 
@@ -501,10 +516,10 @@ const Settings: React.FC = () => {
                                 <button
                                     type="submit"
                                     disabled={testing}
-                                    className="w-full h-14 bg-slate-900 hover:bg-black text-white rounded-xl font-black text-[10px] uppercase tracking-widest transition-all flex items-center justify-center gap-3 border-none cursor-pointer"
+                                    className="w-full h-14 bg-[#11171D] hover:bg-black text-[#FDE910] rounded-xl font-black text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-3 border-none cursor-pointer font-display shadow-lg"
                                 >
                                     {testing ? (
-                                        <div className="size-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                                        <div className="size-5 border-2 border-[#FDE910] border-t-transparent rounded-full animate-spin"></div>
                                     ) : (
                                         <Icon name="send" className="!text-lg" />
                                     )}
@@ -513,9 +528,9 @@ const Settings: React.FC = () => {
                                 <button
                                     type="button"
                                     onClick={() => setShowTestModal(false)}
-                                    className="w-full h-12 bg-transparent text-slate-400 hover:text-slate-600 rounded-xl font-bold text-[9px] uppercase tracking-widest transition-all border-none cursor-pointer"
+                                    className="w-full h-12 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold text-xs uppercase tracking-wider transition-all border-none cursor-pointer"
                                 >
-                                    Cancelar
+                                    Descartar
                                 </button>
                             </div>
                         </form>
