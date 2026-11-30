@@ -42,6 +42,7 @@ const prefetchMap: Record<string, () => Promise<any>> = {
   '/admin/reservations': () => import('./pages/Admin/ManageReservations'),
   '/admin/plans': () => import('./pages/Admin/ManagePlans'),
   '/admin/events': () => import('./pages/Admin/ManageEvents'),
+  '/admin/inventory': () => import('./pages/Admin/ManageInventory'),
   '/admin/reports': () => import('./pages/Admin/AdminReports'),
   '/admin/guests': () => import('./pages/Admin/ManageGuests'),
   '/admin/benefits': () => import('./pages/Admin/ManageBenefits'),
@@ -84,6 +85,7 @@ const ManageMembers = lazy(prefetchMap['/admin/manage-members']);
 const ManageReservations = lazy(prefetchMap['/admin/reservations']);
 const ManagePlans = lazy(prefetchMap['/admin/plans']);
 const ManageEvents = lazy(prefetchMap['/admin/events']);
+const ManageInventory = lazy(prefetchMap['/admin/inventory']);
 const AdminReports = lazy(prefetchMap['/admin/reports']);
 const ManageGuests = lazy(prefetchMap['/admin/guests']);
 const ManageBenefits = lazy(prefetchMap['/admin/benefits']);
@@ -221,6 +223,7 @@ const AdminLayout: React.FC<{ children: React.ReactNode, profile: any, darkMode:
     { path: '/admin/spaces', labelKey: 'nav_spaces', label: 'ESPACIOS', icon: 'other_houses', adminOnly: false, category: 'OPERACIONES' },
     { path: '/admin/plans', labelKey: 'nav_plans', label: 'PLANES', icon: 'card_membership', adminOnly: true, category: 'OPERACIONES' },
     { path: '/admin/events', labelKey: 'nav_events', label: 'EVENTOS', icon: 'local_activity', adminOnly: false, category: 'OPERACIONES' },
+    { path: '/admin/inventory', labelKey: 'nav_inventory', label: 'INVENTARIO', icon: 'inventory_2', adminOnly: false, category: 'OPERACIONES' },
     { path: '/admin/reports', labelKey: 'nav_reports', label: 'ESTADÍSTICAS', icon: 'analytics', adminOnly: true, category: 'ANÁLISIS Y CONFIGURACIÓN' },
     { path: '/admin/quotes', labelKey: 'nav_quotes', label: 'COTIZACIONES', icon: 'request_quote', adminOnly: false, category: 'ANÁLISIS Y CONFIGURACIÓN' },
     { path: '/admin/settings', labelKey: 'nav_settings', label: 'CONFIGURACIÓN', icon: 'settings', adminOnly: true, category: 'ANÁLISIS Y CONFIGURACIÓN' },
@@ -398,6 +401,7 @@ const AdminLayout: React.FC<{ children: React.ReactNode, profile: any, darkMode:
                         { icon: <HugeiconsIcon icon={NoteIcon} size={28} strokeWidth={1.5} />, label: "Evento", path: "/admin/events" },
                         { icon: <HugeiconsIcon icon={Award01Icon} size={28} strokeWidth={1.5} />, label: "Cliente", path: "/admin/add-member" },
                         { icon: <HugeiconsIcon icon={Folder01Icon} size={28} strokeWidth={1.5} />, label: "Espacio", path: "/admin/spaces" },
+                        { icon: <HugeiconsIcon icon={NoteIcon} size={28} strokeWidth={1.5} />, label: "Activo / Stock", path: "/admin/inventory" },
                         { icon: <HugeiconsIcon icon={Flag02Icon} size={28} strokeWidth={1.5} />, label: "Plan", path: "/admin/plans" },
                       ]}
                       initialOpen={false}
@@ -530,6 +534,7 @@ const App: React.FC = () => {
           <Route path="/admin/reservations" element={<AdminRoute role={userRole}><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><ManageReservations /></AdminLayout></AdminRoute>} />
           <Route path="/admin/plans" element={<AdminRoute role={userRole}><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><ManagePlans /></AdminLayout></AdminRoute>} />
           <Route path="/admin/events" element={<AdminRoute role={userRole}><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><ManageEvents /></AdminLayout></AdminRoute>} />
+          <Route path="/admin/inventory" element={<AdminRoute role={userRole}><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><ManageInventory /></AdminLayout></AdminRoute>} />
           <Route path="/admin/benefits" element={<AdminRoute role={userRole}><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><ManageBenefits /></AdminLayout></AdminRoute>} />
           <Route path="/admin/reports" element={<AdminRoute role={userRole}><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><AdminReports /></AdminLayout></AdminRoute>} />
           <Route path="/admin/guests" element={<AdminRoute role={userRole}><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><ManageGuests /></AdminLayout></AdminRoute>} />

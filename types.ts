@@ -171,3 +171,23 @@ export interface Quote {
   valid_until?: string;
   created_at: string;
 }
+
+export interface InventoryItem {
+  id: string;
+  tenant_id?: string;
+  name: string;
+  sku: string;
+  category: 'furniture' | 'technology' | 'supplies' | 'stationery' | 'merchandise';
+  location: 'Casco Viejo' | 'Costa del Este' | 'Ambas Sedes' | 'Almacén Central';
+  quantity: number;
+  min_threshold: number;
+  unit: string;
+  cost_usd: number;
+  status: 'in_stock' | 'low_stock' | 'out_of_stock' | 'maintenance';
+  condition: 'new' | 'good' | 'fair' | 'damaged';
+  assigned_to?: string;
+  notes?: string;
+  last_audited_at?: string;
+  created_at: string;
+  updated_at?: string;
+}
