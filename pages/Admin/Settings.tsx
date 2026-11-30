@@ -40,6 +40,159 @@ export interface BillingSettings {
     paymentTerms: string;
 }
 
+export type SystemRoleKey = 'superadmin' | 'community_manager' | 'reception' | 'finance';
+
+export interface ModulePermission {
+    read: boolean;
+    write: boolean;
+    delete: boolean;
+}
+
+export interface RoleDefinition {
+    id: SystemRoleKey;
+    name: string;
+    description: string;
+    badgeColor: string;
+    isSystem: boolean;
+    permissions: Record<string, ModulePermission>;
+}
+
+export interface StaffMember {
+    id: string;
+    name: string;
+    email: string;
+    role: SystemRoleKey;
+    venue: string;
+    active: boolean;
+}
+
+const systemModules = [
+    { key: 'dashboard', label: 'Dashboard & Analítica', icon: 'dashboard', category: 'PRINCIPAL' },
+    { key: 'members', label: 'Clientes & Socios', icon: 'groups', category: 'COMUNIDAD' },
+    { key: 'reservations', label: 'Reservas de Salas & Ateliers', icon: 'calendar_month', category: 'OPERACIONES' },
+    { key: 'spaces', label: 'Gestión de Espacios', icon: 'other_houses', category: 'OPERACIONES' },
+    { key: 'plans', label: 'Membresías & Planes', icon: 'card_membership', category: 'OPERACIONES' },
+    { key: 'events', label: 'Eventos & Talleres', icon: 'local_activity', category: 'OPERACIONES' },
+    { key: 'inventory', label: 'Inventario de Activos & Stock', icon: 'inventory_2', category: 'OPERACIONES' },
+    { key: 'reports', label: 'Reportes & Finanzas', icon: 'analytics', category: 'FINANZAS' },
+    { key: 'quotes', label: 'Cotizaciones Comerciales', icon: 'request_quote', category: 'FINANZAS' },
+    { key: 'settings', label: 'Configuración Global', icon: 'settings', category: 'SISTEMA' },
+];
+
+const defaultRoles: RoleDefinition[] = [
+    {
+        id: 'superadmin',
+        name: 'Súper Administrador',
+        description: 'Control absoluto sin restricciones sobre finanzas, base de datos, planes y llaves del sistema.',
+        badgeColor: 'bg-black text-[#FDE910]',
+        isSystem: true,
+        permissions: {
+            dashboard: { read: true, write: true, delete: true },
+            members: { read: true, write: true, delete: true },
+            reservations: { read: true, write: true, delete: true },
+            spaces: { read: true, write: true, delete: true },
+            plans: { read: true, write: true, delete: true },
+            events: { read: true, write: true, delete: true },
+            inventory: { read: true, write: true, delete: true },
+            reports: { read: true, write: true, delete: true },
+            quotes: { read: true, write: true, delete: true },
+            settings: { read: true, write: true, delete: true },
+        }
+    },
+    {
+        id: 'community_manager',
+        name: 'Community Manager',
+        description: 'Gestión integral de miembros, eventos, agenda de reservas, cotizaciones y abastecimiento de sede.',
+        badgeColor: 'bg-amber-100 text-amber-800',
+        isSystem: false,
+        permissions: {
+            dashboard: { read: true, write: false, delete: false },
+            members: { read: true, write: true, delete: false },
+            reservations: { read: true, write: true, delete: true },
+            spaces: { read: true, write: true, delete: false },
+            plans: { read: true, write: false, delete: false },
+            events: { read: true, write: true, delete: true },
+            inventory: { read: true, write: true, delete: false },
+            reports: { read: true, write: false, delete: false },
+            quotes: { read: true, write: true, delete: false },
+            settings: { read: false, write: false, delete: false },
+        }
+    },
+    {
+        id: 'reception',
+        name: 'Recepción / Front Desk',
+        description: 'Atención presencial, registro y check-in de invitados, verificación de salas y entrega de insumos.',
+        badgeColor: 'bg-blue-100 text-blue-800',
+        isSystem: false,
+        permissions: {
+            dashboard: { read: true, write: false, delete: false },
+            members: { read: true, write: false, delete: false },
+            reservations: { read: true, write: true, delete: false },
+            spaces: { read: true, write: false, delete: false },
+            plans: { read: false, write: false, delete: false },
+            events: { read: true, write: false, delete: false },
+            inventory: { read: true, write: true, delete: false },
+            reports: { read: false, write: false, delete: false },
+            quotes: { read: false, write: false, delete: false },
+            settings: { read: false, write: false, delete: false },
+        }
+    },
+    {
+        id: 'finance',
+        name: 'Finanzas & Contabilidad',
+        description: 'Auditoría de ingresos, emisión de cotizaciones formales, liquidación de ITBMS y control de cobros.',
+        badgeColor: 'bg-emerald-100 text-emerald-800',
+        isSystem: false,
+        permissions: {
+            dashboard: { read: true, write: false, delete: false },
+            members: { read: true, write: false, delete: false },
+            reservations: { read: true, write: false, delete: false },
+            spaces: { read: true, write: false, delete: false },
+            plans: { read: true, write: true, delete: false },
+            events: { read: false, write: false, delete: false },
+            inventory: { read: true, write: false, delete: false },
+            reports: { read: true, write: true, delete: true },
+            quotes: { read: true, write: true, delete: true },
+            settings: { read: true, write: false, delete: false },
+        }
+    }
+];
+
+const defaultStaff: StaffMember[] = [
+    {
+        id: 'staff-1',
+        name: 'Workspace Admin',
+        email: 'workspace_admin@buropanama.com',
+        role: 'superadmin',
+        venue: 'Todas las Sedes',
+        active: true
+    },
+    {
+        id: 'staff-2',
+        name: 'Coordinador Casco',
+        email: 'cm.casco@buropanama.com',
+        role: 'community_manager',
+        venue: 'Sede Casco Antiguo',
+        active: true
+    },
+    {
+        id: 'staff-3',
+        name: 'Recepción Costa del Este',
+        email: 'recepcion.cde@buropanama.com',
+        role: 'reception',
+        venue: 'Sede Costa del Este',
+        active: true
+    },
+    {
+        id: 'staff-4',
+        name: 'Oficina Contable',
+        email: 'contabilidad@buropanama.com',
+        role: 'finance',
+        venue: 'Todas las Sedes',
+        active: true
+    }
+];
+
 const defaultVenues: VenueLocation[] = [
     {
         id: 'casco-antiguo',
@@ -90,13 +243,25 @@ const defaultBilling: BillingSettings = {
 
 const Settings: React.FC = () => {
     const { tenant } = useTenant();
-    const [activeTab, setActiveTab] = useState<'general' | 'locations' | 'policies' | 'billing' | 'smtp'>('general');
+    const [activeTab, setActiveTab] = useState<'general' | 'locations' | 'policies' | 'billing' | 'roles' | 'smtp'>('general');
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [testing, setTesting] = useState(false);
     const [testEmail, setTestEmail] = useState('');
     const [showTestModal, setShowTestModal] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
+
+    // Roles & Staff State
+    const [roles, setRoles] = useState<RoleDefinition[]>(defaultRoles);
+    const [selectedRoleKey, setSelectedRoleKey] = useState<SystemRoleKey>('community_manager');
+    const [staffList, setStaffList] = useState<StaffMember[]>(defaultStaff);
+    const [showInviteModal, setShowInviteModal] = useState(false);
+    const [newStaffMember, setNewStaffMember] = useState({
+        name: '',
+        email: '',
+        role: 'community_manager' as SystemRoleKey,
+        venue: 'Sede Casco Antiguo'
+    });
 
     // Form states
     const [generalData, setGeneralData] = useState({
@@ -154,6 +319,14 @@ const Settings: React.FC = () => {
 
                 if (settings.billing) {
                     setBilling({ ...defaultBilling, ...settings.billing });
+                }
+
+                if (Array.isArray(settings.role_definitions) && settings.role_definitions.length > 0) {
+                    setRoles(settings.role_definitions);
+                }
+
+                if (Array.isArray(settings.staff_list) && settings.staff_list.length > 0) {
+                    setStaffList(settings.staff_list);
                 }
 
                 // Load secure SMTP credentials from tenant_secrets
@@ -265,6 +438,68 @@ const Settings: React.FC = () => {
         }, 'DATOS FISCALES E ITBMS GUARDADOS');
     };
 
+    const handleSaveRoles = async (e: React.FormEvent) => {
+        e.preventDefault();
+        await saveSettingsSection({
+            role_definitions: roles,
+            staff_list: staffList
+        }, 'MATRIZ DE ROLES Y PERMISOS GUARDADA');
+    };
+
+    const handleTogglePermission = (moduleKey: string, permKey: 'read' | 'write' | 'delete') => {
+        const activeRole = roles.find(r => r.id === selectedRoleKey);
+        if (activeRole?.isSystem) {
+            toast.error('El rol de Súper Administrador no puede ser restringido.');
+            return;
+        }
+
+        const updated = roles.map(role => {
+            if (role.id === selectedRoleKey) {
+                const currentPerm = role.permissions[moduleKey] || { read: false, write: false, delete: false };
+                return {
+                    ...role,
+                    permissions: {
+                        ...role.permissions,
+                        [moduleKey]: {
+                            ...currentPerm,
+                            [permKey]: !currentPerm[permKey]
+                        }
+                    }
+                };
+            }
+            return role;
+        });
+
+        setRoles(updated);
+    };
+
+    const handleAddStaffMember = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!newStaffMember.name || !newStaffMember.email) {
+            toast.error('Nombre y correo son obligatorios.');
+            return;
+        }
+
+        const newEntry: StaffMember = {
+            id: `staff-${Date.now()}`,
+            name: newStaffMember.name,
+            email: newStaffMember.email,
+            role: newStaffMember.role,
+            venue: newStaffMember.venue,
+            active: true
+        };
+
+        setStaffList([...staffList, newEntry]);
+        setShowInviteModal(false);
+        setNewStaffMember({
+            name: '',
+            email: '',
+            role: 'community_manager',
+            venue: 'Sede Casco Antiguo'
+        });
+        toast.success(`Colaborador ${newEntry.name} añadido.`);
+    };
+
     const handleSaveSMTP = async (e: React.FormEvent) => {
         e.preventDefault();
         setSaving(true);
@@ -347,6 +582,8 @@ const Settings: React.FC = () => {
         );
     }
 
+    const currentRole = roles.find(r => r.id === selectedRoleKey) || roles[0];
+
     return (
         <div className="max-w-[1240px] mx-auto space-y-10 animate-fade pb-32 px-4 sm:px-6">
             {/* Header */}
@@ -360,7 +597,7 @@ const Settings: React.FC = () => {
                         Configuración Global
                     </h1>
                     <p className="text-xs text-slate-400 font-medium mt-1">
-                        Ajustes de marca, sedes físicas, políticas de reserva, cumplimiento fiscal y correo.
+                        Ajustes de marca, sedes físicas, políticas de reserva, cumplimiento fiscal, roles y correo.
                     </p>
                 </div>
 
@@ -368,35 +605,42 @@ const Settings: React.FC = () => {
                 <div className="flex flex-wrap bg-slate-100 p-1.5 rounded-2xl border border-slate-200/80 shadow-inner gap-1">
                     <button
                         onClick={() => setActiveTab('general')}
-                        className={`px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer border-none font-display flex items-center gap-2 ${activeTab === 'general' ? 'bg-[#11171D] text-[#FDE910] shadow-md' : 'text-slate-600 hover:text-slate-900 bg-transparent'}`}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer border-none font-display flex items-center gap-1.5 ${activeTab === 'general' ? 'bg-[#11171D] text-[#FDE910] shadow-md' : 'text-slate-600 hover:text-slate-900 bg-transparent'}`}
                     >
                         <Icon name="palette" className="!text-sm" />
                         Marca
                     </button>
                     <button
                         onClick={() => setActiveTab('locations')}
-                        className={`px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer border-none font-display flex items-center gap-2 ${activeTab === 'locations' ? 'bg-[#11171D] text-[#FDE910] shadow-md' : 'text-slate-600 hover:text-slate-900 bg-transparent'}`}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer border-none font-display flex items-center gap-1.5 ${activeTab === 'locations' ? 'bg-[#11171D] text-[#FDE910] shadow-md' : 'text-slate-600 hover:text-slate-900 bg-transparent'}`}
                     >
                         <Icon name="location_on" className="!text-sm" />
                         Sedes & WiFi
                     </button>
                     <button
                         onClick={() => setActiveTab('policies')}
-                        className={`px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer border-none font-display flex items-center gap-2 ${activeTab === 'policies' ? 'bg-[#11171D] text-[#FDE910] shadow-md' : 'text-slate-600 hover:text-slate-900 bg-transparent'}`}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer border-none font-display flex items-center gap-1.5 ${activeTab === 'policies' ? 'bg-[#11171D] text-[#FDE910] shadow-md' : 'text-slate-600 hover:text-slate-900 bg-transparent'}`}
                     >
                         <Icon name="event_available" className="!text-sm" />
                         Políticas
                     </button>
                     <button
                         onClick={() => setActiveTab('billing')}
-                        className={`px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer border-none font-display flex items-center gap-2 ${activeTab === 'billing' ? 'bg-[#11171D] text-[#FDE910] shadow-md' : 'text-slate-600 hover:text-slate-900 bg-transparent'}`}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer border-none font-display flex items-center gap-1.5 ${activeTab === 'billing' ? 'bg-[#11171D] text-[#FDE910] shadow-md' : 'text-slate-600 hover:text-slate-900 bg-transparent'}`}
                     >
                         <Icon name="payments" className="!text-sm" />
                         Fiscal & ITBMS
                     </button>
                     <button
+                        onClick={() => setActiveTab('roles')}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer border-none font-display flex items-center gap-1.5 ${activeTab === 'roles' ? 'bg-[#11171D] text-[#FDE910] shadow-md' : 'text-slate-600 hover:text-slate-900 bg-transparent'}`}
+                    >
+                        <Icon name="verified_user" className="!text-sm" />
+                        Roles & Permisos
+                    </button>
+                    <button
                         onClick={() => setActiveTab('smtp')}
-                        className={`px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer border-none font-display flex items-center gap-2 ${activeTab === 'smtp' ? 'bg-[#11171D] text-[#FDE910] shadow-md' : 'text-slate-600 hover:text-slate-900 bg-transparent'}`}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer border-none font-display flex items-center gap-1.5 ${activeTab === 'smtp' ? 'bg-[#11171D] text-[#FDE910] shadow-md' : 'text-slate-600 hover:text-slate-900 bg-transparent'}`}
                     >
                         <Icon name="mail" className="!text-sm" />
                         SMTP
@@ -986,7 +1230,259 @@ const Settings: React.FC = () => {
                 </div>
             )}
 
-            {/* TAB 5: SMTP Infrastructure */}
+            {/* TAB 5: Roles & Permissions (RBAC & Staff) */}
+            {activeTab === 'roles' && (
+                <div className="space-y-10 animate-slide">
+                    {/* Top banner / role selector */}
+                    <div className="bg-white rounded-[2.5rem] border border-slate-200/80 p-8 shadow-sm space-y-6">
+                        <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 border-b border-slate-100 pb-5">
+                            <div>
+                                <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[#F59E0B] block mb-1">
+                                    GOBERNANZA & SEGURIDAD OPERACIONAL
+                                </span>
+                                <h2 className="text-2xl font-black text-slate-900 uppercase tracking-tight font-display">Matriz de Roles & Privilegios</h2>
+                                <p className="text-xs text-slate-400 font-medium mt-0.5">
+                                    Control granular de accesos por módulo para colaboradores, recepcionistas, administradores y contadores.
+                                </p>
+                            </div>
+                            <div className="flex gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setShowInviteModal(true)}
+                                    className="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-black uppercase tracking-wider transition-all border border-slate-200 cursor-pointer flex items-center gap-2 font-display"
+                                >
+                                    <Icon name="person_add" className="!text-sm" />
+                                    Invitar Staff
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={handleSaveRoles}
+                                    disabled={saving}
+                                    className="px-6 py-3 bg-[#11171D] hover:bg-black text-[#FDE910] rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer border-none shadow-md flex items-center gap-2 font-display"
+                                >
+                                    {saving ? 'Guardando...' : 'Guardar Matriz'}
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Roles pills selector */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            {roles.map(r => {
+                                const isSelected = selectedRoleKey === r.id;
+                                return (
+                                    <button
+                                        key={r.id}
+                                        type="button"
+                                        onClick={() => setSelectedRoleKey(r.id)}
+                                        className={`p-5 rounded-2xl border text-left transition-all cursor-pointer relative ${
+                                            isSelected 
+                                                ? 'bg-[#11171D] border-[#11171D] text-white shadow-xl ring-2 ring-[#FDE910]/40' 
+                                                : 'bg-slate-50 border-slate-200/80 hover:bg-white text-slate-900'
+                                        }`}
+                                    >
+                                        <div className="flex items-center justify-between mb-2">
+                                            <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${
+                                                isSelected ? 'bg-[#FDE910] text-[#11171D]' : r.badgeColor
+                                            }`}>
+                                                {r.isSystem ? 'Sistema' : 'Personalizable'}
+                                            </span>
+                                            {isSelected && (
+                                                <div className="size-2 rounded-full bg-[#FDE910] animate-pulse"></div>
+                                            )}
+                                        </div>
+                                        <h3 className={`text-sm font-black uppercase font-display tracking-wide ${isSelected ? 'text-white' : 'text-slate-900'}`}>
+                                            {r.name}
+                                        </h3>
+                                        <p className={`text-[11px] font-medium leading-relaxed mt-1 line-clamp-2 ${isSelected ? 'text-slate-300' : 'text-slate-400'}`}>
+                                            {r.description}
+                                        </p>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+
+                    {/* Permissions Table for active role */}
+                    <div className="bg-white rounded-[2.5rem] border border-slate-200/80 p-8 shadow-sm space-y-6">
+                        <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2 border-b border-slate-100 pb-4">
+                            <div className="flex items-center gap-3">
+                                <div className="size-10 rounded-xl bg-[#11171D] text-[#FDE910] flex items-center justify-center font-black">
+                                    <Icon name="security" className="!text-lg" />
+                                </div>
+                                <div>
+                                    <h3 className="text-lg font-black uppercase text-slate-900 font-display">
+                                        Permisos Activos: <span className="text-[#F59E0B]">{currentRole.name}</span>
+                                    </h3>
+                                    <p className="text-xs text-slate-400 font-medium">
+                                        {currentRole.isSystem 
+                                            ? 'Este rol de sistema posee permisos completos protegidos.' 
+                                            : 'Activa o desactiva las capacidades de lectura, escritura y eliminación por módulo.'}
+                                    </p>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-6 text-[10px] font-black uppercase tracking-widest text-slate-400 px-4">
+                                <span className="w-16 text-center">Ver</span>
+                                <span className="w-16 text-center">Editar</span>
+                                <span className="w-16 text-center">Eliminar</span>
+                            </div>
+                        </div>
+
+                        <div className="divide-y divide-slate-100">
+                            {systemModules.map(m => {
+                                const perm = currentRole.permissions[m.key] || { read: false, write: false, delete: false };
+                                return (
+                                    <div key={m.key} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/50 px-4 rounded-xl transition-colors">
+                                        <div className="flex items-center gap-3">
+                                            <div className="size-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
+                                                <Icon name={m.icon} className="!text-sm" />
+                                            </div>
+                                            <div>
+                                                <p className="text-xs font-black text-slate-800 uppercase font-display">{m.label}</p>
+                                                <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{m.category}</span>
+                                            </div>
+                                        </div>
+
+                                        <div className="flex items-center gap-6 self-end sm:self-auto">
+                                            {/* Read toggle */}
+                                            <button
+                                                type="button"
+                                                onClick={() => handleTogglePermission(m.key, 'read')}
+                                                disabled={currentRole.isSystem}
+                                                className={`w-16 py-1.5 rounded-xl text-xs font-black uppercase transition-all flex items-center justify-center border-none cursor-pointer ${
+                                                    perm.read ? 'bg-emerald-100 text-emerald-800 shadow-xs' : 'bg-slate-100 text-slate-400'
+                                                } ${currentRole.isSystem ? 'cursor-not-allowed opacity-90' : 'hover:scale-105'}`}
+                                            >
+                                                {perm.read ? 'SÍ' : 'NO'}
+                                            </button>
+
+                                            {/* Write toggle */}
+                                            <button
+                                                type="button"
+                                                onClick={() => handleTogglePermission(m.key, 'write')}
+                                                disabled={currentRole.isSystem}
+                                                className={`w-16 py-1.5 rounded-xl text-xs font-black uppercase transition-all flex items-center justify-center border-none cursor-pointer ${
+                                                    perm.write ? 'bg-emerald-100 text-emerald-800 shadow-xs' : 'bg-slate-100 text-slate-400'
+                                                } ${currentRole.isSystem ? 'cursor-not-allowed opacity-90' : 'hover:scale-105'}`}
+                                            >
+                                                {perm.write ? 'SÍ' : 'NO'}
+                                            </button>
+
+                                            {/* Delete toggle */}
+                                            <button
+                                                type="button"
+                                                onClick={() => handleTogglePermission(m.key, 'delete')}
+                                                disabled={currentRole.isSystem}
+                                                className={`w-16 py-1.5 rounded-xl text-xs font-black uppercase transition-all flex items-center justify-center border-none cursor-pointer ${
+                                                    perm.delete ? 'bg-rose-100 text-rose-800 shadow-xs' : 'bg-slate-100 text-slate-400'
+                                                } ${currentRole.isSystem ? 'cursor-not-allowed opacity-90' : 'hover:scale-105'}`}
+                                            >
+                                                {perm.delete ? 'SÍ' : 'NO'}
+                                            </button>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+
+                    {/* Staff Team Directory */}
+                    <div className="bg-white rounded-[2.5rem] border border-slate-200/80 p-8 shadow-sm space-y-6">
+                        <div className="border-b border-slate-100 pb-4">
+                            <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[#F59E0B] block mb-1">
+                                EQUIPO DE OPERACIONES INTERNO
+                            </span>
+                            <h2 className="text-xl font-black text-slate-900 uppercase tracking-tight font-display">
+                                Directorio del Staff & Asignación de Roles
+                            </h2>
+                            <p className="text-xs text-slate-400 font-medium mt-0.5">
+                                Miembros del equipo con credenciales de acceso al panel de administración y sus respectivas sedes.
+                            </p>
+                        </div>
+
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left text-xs">
+                                <thead>
+                                    <tr className="border-b border-slate-100 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                                        <th className="pb-3 px-4">Colaborador</th>
+                                        <th className="pb-3 px-4">Sede Operativa</th>
+                                        <th className="pb-3 px-4">Rol Asignado</th>
+                                        <th className="pb-3 px-4 text-center">Estado</th>
+                                        <th className="pb-3 px-4 text-right">Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100">
+                                    {staffList.map((member, sIdx) => {
+                                        return (
+                                            <tr key={member.id} className="hover:bg-slate-50/50 transition-colors">
+                                                <td className="py-4 px-4">
+                                                    <div className="flex items-center gap-3">
+                                                        <div className="size-9 rounded-xl bg-[#11171D] text-[#FDE910] font-black flex items-center justify-center font-display text-xs">
+                                                            {member.name.substring(0, 2).toUpperCase()}
+                                                        </div>
+                                                        <div>
+                                                            <p className="font-bold text-slate-900">{member.name}</p>
+                                                            <p className="text-[11px] text-slate-400">{member.email}</p>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td className="py-4 px-4 font-semibold text-slate-700">
+                                                    {member.venue}
+                                                </td>
+                                                <td className="py-4 px-4">
+                                                    <select
+                                                        value={member.role}
+                                                        onChange={e => {
+                                                            const copy = [...staffList];
+                                                            copy[sIdx].role = e.target.value as SystemRoleKey;
+                                                            setStaffList(copy);
+                                                        }}
+                                                        disabled={member.role === 'superadmin' && staffList.filter(s => s.role === 'superadmin').length <= 1}
+                                                        className="border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800 bg-white focus:outline-none focus:border-[#11171D]"
+                                                    >
+                                                        <option value="superadmin">Súper Administrador</option>
+                                                        <option value="community_manager">Community Manager</option>
+                                                        <option value="reception">Recepción / Front Desk</option>
+                                                        <option value="finance">Finanzas & Contabilidad</option>
+                                                    </select>
+                                                </td>
+                                                <td className="py-4 px-4 text-center">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            const copy = [...staffList];
+                                                            copy[sIdx].active = !copy[sIdx].active;
+                                                            setStaffList(copy);
+                                                        }}
+                                                        className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border-none cursor-pointer transition-all ${
+                                                            member.active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-400'
+                                                        }`}
+                                                    >
+                                                        {member.active ? 'Activo' : 'Suspendido'}
+                                                    </button>
+                                                </td>
+                                                <td className="py-4 px-4 text-right">
+                                                    {member.role !== 'superadmin' && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setStaffList(staffList.filter(s => s.id !== member.id))}
+                                                            className="size-8 rounded-lg hover:bg-red-50 text-slate-400 hover:text-red-500 transition-colors border-none bg-transparent cursor-pointer"
+                                                            title="Eliminar colaborador"
+                                                        >
+                                                            <Icon name="delete" className="!text-sm" />
+                                                        </button>
+                                                    )}
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* TAB 6: SMTP Infrastructure */}
             {activeTab === 'smtp' && (
                 <div className="bg-white rounded-[2.5rem] border border-slate-200/80 shadow-sm p-8 sm:p-12 max-w-3xl mx-auto space-y-8 animate-slide">
                     <div className="flex flex-col sm:flex-row justify-between sm:items-start gap-4 border-b border-slate-100 pb-5">
@@ -1101,6 +1597,109 @@ const Settings: React.FC = () => {
                             </button>
                         </div>
                     </form>
+                </div>
+            )}
+
+            {/* Invite Staff Member Modal */}
+            {showInviteModal && (
+                <div className="modal-backdrop" role="dialog" aria-modal="true">
+                    <div className="modal-container max-w-md !rounded-[2.5rem] shadow-2xl p-8 bg-white border border-slate-200/80 relative">
+                        <button 
+                            type="button"
+                            onClick={() => setShowInviteModal(false)}
+                            className="modal-close-btn absolute right-6 top-6 size-10 rounded-full border border-slate-200 bg-white hover:bg-slate-100 flex items-center justify-center text-slate-700 cursor-pointer transition-all hover:scale-105 shadow-sm"
+                            title="Cerrar modal"
+                        >
+                            <Icon name="close" className="!text-lg text-slate-700" />
+                        </button>
+
+                        <div className="size-16 bg-[#11171D] text-[#FDE910] rounded-2xl flex items-center justify-center mx-auto shadow-md mb-6">
+                            <Icon name="person_add" className="!text-3xl" />
+                        </div>
+
+                        <div className="space-y-1.5 text-center mb-6">
+                            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#F59E0B] block">
+                                GESTIÓN DE EQUIPO
+                            </span>
+                            <h3 className="text-2xl font-black uppercase tracking-tight text-slate-900 leading-tight font-display">
+                                Invitar Colaborador
+                            </h3>
+                            <p className="text-slate-400 text-xs font-medium">
+                                Asigna el rol operativo y la sede autorizada para el nuevo miembro del staff.
+                            </p>
+                        </div>
+
+                        <form onSubmit={handleAddStaffMember} className="space-y-4">
+                            <div>
+                                <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest text-left mb-1.5">Nombre Completo</label>
+                                <input
+                                    type="text"
+                                    required
+                                    value={newStaffMember.name}
+                                    onChange={e => setNewStaffMember({ ...newStaffMember, name: e.target.value })}
+                                    placeholder="Ej. Ana Morales"
+                                    className="w-full border border-slate-200 rounded-xl p-3.5 text-xs font-semibold focus:outline-none focus:border-[#11171D]"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest text-left mb-1.5">Correo Electrónico</label>
+                                <input
+                                    type="email"
+                                    required
+                                    value={newStaffMember.email}
+                                    onChange={e => setNewStaffMember({ ...newStaffMember, email: e.target.value })}
+                                    placeholder="ana.morales@buropanama.com"
+                                    className="w-full border border-slate-200 rounded-xl p-3.5 text-xs font-medium focus:outline-none focus:border-[#11171D]"
+                                />
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest text-left mb-1.5">Rol Inicial</label>
+                                    <select
+                                        value={newStaffMember.role}
+                                        onChange={e => setNewStaffMember({ ...newStaffMember, role: e.target.value as SystemRoleKey })}
+                                        className="w-full border border-slate-200 rounded-xl p-3.5 text-xs font-bold text-slate-800 bg-white focus:outline-none focus:border-[#11171D]"
+                                    >
+                                        <option value="community_manager">Community Manager</option>
+                                        <option value="reception">Recepción</option>
+                                        <option value="finance">Finanzas</option>
+                                        <option value="superadmin">Súper Admin</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest text-left mb-1.5">Sede</label>
+                                    <select
+                                        value={newStaffMember.venue}
+                                        onChange={e => setNewStaffMember({ ...newStaffMember, venue: e.target.value })}
+                                        className="w-full border border-slate-200 rounded-xl p-3.5 text-xs font-bold text-slate-800 bg-white focus:outline-none focus:border-[#11171D]"
+                                    >
+                                        <option value="Sede Casco Antiguo">Casco Antiguo</option>
+                                        <option value="Sede Costa del Este">Costa del Este</option>
+                                        <option value="Todas las Sedes">Todas las Sedes</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div className="flex flex-col gap-3 pt-3">
+                                <button
+                                    type="submit"
+                                    className="w-full h-14 bg-[#11171D] hover:bg-black text-[#FDE910] rounded-xl font-black text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 border-none cursor-pointer font-display shadow-lg"
+                                >
+                                    <Icon name="check" className="!text-base" />
+                                    Confirmar e Invitar
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowInviteModal(false)}
+                                    className="w-full h-12 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold text-xs uppercase tracking-wider transition-all border-none cursor-pointer"
+                                >
+                                    Descartar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             )}
 
