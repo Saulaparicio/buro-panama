@@ -237,39 +237,43 @@ const MemberDetail: React.FC = () => {
     return (
         <div className="max-w-[1600px] mx-auto space-y-12 animate-fade pb-32 px-6 md:px-12">
             {/* Header / Navigation */}
-            <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.4em] text-slate-400 mb-2">
-                <Link to="/admin/members" className="hover:text-indigo-600 transition-colors">Clientes</Link>
-                <Icon name="chevron_right" className="!text-[10px]" />
-                <span>Detalle</span>
+            <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.25em] text-[#F59E0B] mb-2">
+                <Link to="/admin/members" className="hover:text-black transition-colors">Clientes</Link>
+                <Icon name="chevron_right" className="!text-[10px] text-slate-400" />
+                <span className="text-slate-400">Expediente de Miembro</span>
             </div>
 
-            {/* CoWork Manager Profile Dashboard Layout (Screenshot 1) */}
-            <div className="bg-slate-50/50 p-8 sm:p-12 rounded-[2.5rem] border border-slate-100 shadow-sm space-y-12">
+            {/* CoWork Manager Profile Dashboard Layout */}
+            <div className="bg-white p-8 sm:p-12 rounded-[2.5rem] border border-slate-200/80 shadow-sm space-y-12">
                 {/* 1. Header & Top Profile Card */}
                 <div className="flex flex-col lg:flex-row items-center justify-between gap-8 pb-8 border-b border-slate-100">
                     <div className="flex flex-col sm:flex-row items-center gap-6">
-                        <div className="relative size-32 rounded-3xl overflow-hidden border border-slate-200 shadow-lg shrink-0">
+                        <div className="relative size-32 rounded-3xl overflow-hidden border-2 border-slate-200 shadow-md shrink-0 bg-slate-100">
                             <img
                                 src={member.image || `https://api.dicebear.com/7.x/bottts-neutral/svg?seed=${member.id}`}
                                 alt={displayName}
                                 className="w-full h-full object-cover"
                             />
-                            <div className="absolute bottom-2 right-2 size-8 bg-indigo-600 text-white rounded-full flex items-center justify-center shadow-md cursor-pointer hover:bg-indigo-700 transition-all">
-                                <Icon name="photo_camera" className="!text-base" />
+                            <div 
+                                onClick={() => setIsEditing(true)}
+                                className="absolute bottom-2 right-2 size-8 bg-[#11171D] text-[#FDE910] rounded-full flex items-center justify-center shadow-md cursor-pointer hover:scale-105 transition-all"
+                                title="Cambiar foto de perfil"
+                            >
+                                <Icon name="photo_camera" className="!text-sm" />
                             </div>
                         </div>
 
                         <div className="space-y-3 text-center sm:text-left">
-                            <h2 className="text-4xl font-black text-slate-950 tracking-tight leading-none uppercase">
+                            <h2 className="text-4xl font-black text-slate-950 tracking-tight leading-none uppercase font-display">
                                 {displayName}
                             </h2>
                             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
-                                <span className="px-3 py-1 bg-amber-100 text-amber-800 rounded-lg text-[9px] font-black tracking-widest uppercase">
-                                    {membership?.tier?.name || 'Premium Member'}
+                                <span className="px-3.5 py-1 bg-amber-100 text-amber-900 border border-amber-200 rounded-xl text-[10px] font-black tracking-widest uppercase font-mono">
+                                    {membership?.tier?.name || 'Plan Premium Buró'}
                                 </span>
-                                <span className="flex items-center gap-1 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                                    <Icon name="location_on" className="!text-sm" />
-                                    Madrid, ES
+                                <span className="flex items-center gap-1 text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">
+                                    <Icon name="location_on" className="!text-sm text-amber-500" />
+                                    Casco Antiguo / Costa del Este, Panamá
                                 </span>
                             </div>
                         </div>
@@ -277,42 +281,42 @@ const MemberDetail: React.FC = () => {
 
                     <button 
                         onClick={() => setIsEditing(true)}
-                        className="h-14 px-8 bg-white border border-slate-200 rounded-2xl text-xs font-bold uppercase tracking-widest text-slate-700 hover:bg-slate-50 transition-all flex items-center gap-3 shadow-sm hover:shadow-md cursor-pointer"
+                        className="h-14 px-8 bg-[#11171D] hover:bg-black text-[#FDE910] rounded-2xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-3 shadow-lg border-none cursor-pointer font-display"
                     >
-                        <Icon name="edit" className="!text-lg" />
+                        <Icon name="edit" className="!text-lg text-[#FDE910]" />
                         Editar Perfil
                     </button>
                 </div>
 
                 {/* 2. KPI Cards Row */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div className="bg-white p-8 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-6">
-                        <div className="size-14 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center">
+                    <div className="bg-slate-50/70 p-8 rounded-3xl border border-slate-200/70 shadow-xs flex items-center gap-6">
+                        <div className="size-14 bg-amber-50 text-amber-700 rounded-2xl flex items-center justify-center shadow-xs">
                             <Icon name="calendar_today" className="!text-2xl" />
                         </div>
                         <div>
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">RESERVAS ACTIVAS</p>
-                            <p className="text-3xl font-black text-slate-900 leading-none">12</p>
+                            <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-1">RESERVAS ACTIVAS</p>
+                            <p className="text-3xl font-black text-slate-900 leading-none font-display font-mono">12</p>
                         </div>
                     </div>
 
-                    <div className="bg-white p-8 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-6">
-                        <div className="size-14 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center">
+                    <div className="bg-slate-50/70 p-8 rounded-3xl border border-slate-200/70 shadow-xs flex items-center gap-6">
+                        <div className="size-14 bg-emerald-50 text-emerald-700 rounded-2xl flex items-center justify-center shadow-xs">
                             <Icon name="schedule" className="!text-2xl" />
                         </div>
                         <div>
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">TOTAL HORAS</p>
-                            <p className="text-3xl font-black text-slate-900 leading-none">148h</p>
+                            <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-1">TOTAL HORAS</p>
+                            <p className="text-3xl font-black text-slate-900 leading-none font-display font-mono">148h</p>
                         </div>
                     </div>
 
-                    <div className="bg-white p-8 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-6">
-                        <div className="size-14 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center">
+                    <div className="bg-slate-50/70 p-8 rounded-3xl border border-slate-200/70 shadow-xs flex items-center gap-6">
+                        <div className="size-14 bg-slate-200/80 text-[#11171D] rounded-2xl flex items-center justify-center shadow-xs">
                             <Icon name="workspace_premium" className="!text-2xl" />
                         </div>
                         <div>
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">PUNTOS COMMUNITY</p>
-                            <p className="text-3xl font-black text-slate-900 leading-none">2,450</p>
+                            <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-1">PUNTOS COMMUNITY</p>
+                            <p className="text-3xl font-black text-slate-900 leading-none font-display font-mono">2,450</p>
                         </div>
                     </div>
                 </div>
@@ -322,44 +326,54 @@ const MemberDetail: React.FC = () => {
                     {/* Left Column: Personal Info & Bookings History */}
                     <div className="lg:col-span-8 space-y-8">
                         {/* Personal Information */}
-                        <div className="bg-white p-10 rounded-3xl border border-slate-100 shadow-sm space-y-8">
-                            <h3 className="text-xl font-bold text-slate-900 tracking-tight uppercase border-b border-slate-50 pb-4">
-                                Información Personal
-                            </h3>
+                        <div className="bg-white p-10 rounded-[2.5rem] border border-slate-200/80 shadow-xs space-y-8">
+                            <div className="border-b border-slate-100 pb-4">
+                                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#F59E0B] block mb-1">
+                                    DATOS GENERALES
+                                </span>
+                                <h3 className="text-xl font-black text-slate-900 tracking-tight uppercase font-display">
+                                    Información Personal
+                                </h3>
+                            </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
                                 <div className="space-y-1">
-                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Correo Electrónico</p>
+                                    <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">Correo Electrónico</p>
                                     <p className="text-sm font-semibold text-slate-800 lowercase">{member.email}</p>
                                 </div>
                                 <div className="space-y-1">
-                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Teléfono</p>
-                                    <p className="text-sm font-semibold text-slate-800">{member.phone || '+34 612 345 678'}</p>
+                                    <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">Teléfono</p>
+                                    <p className="text-sm font-semibold text-slate-800 font-mono">{member.phone || '+507 6123-4567'}</p>
                                 </div>
                                 <div className="space-y-1">
-                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Empresa</p>
+                                    <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">Empresa / Razón Social</p>
                                     <p className="text-sm font-semibold text-slate-800">{member.company || 'Proton Creative Agency'}</p>
                                 </div>
                                 <div className="space-y-1">
-                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Cargo</p>
+                                    <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">Cargo / Posición</p>
                                     <p className="text-sm font-semibold text-slate-800">{member.role || 'Senior Art Director'}</p>
                                 </div>
                             </div>
                         </div>
 
                         {/* Booking History */}
-                        <div className="bg-white p-10 rounded-3xl border border-slate-100 shadow-sm space-y-8">
-                            <div className="flex justify-between items-center border-b border-slate-50 pb-4">
-                                <h3 className="text-xl font-bold text-slate-900 tracking-tight uppercase">
-                                    Historial de Reservas
-                                </h3>
-                                <Link to="/admin/reservations" className="text-xs font-bold text-indigo-600 hover:underline uppercase tracking-wider">
-                                    Ver todo
+                        <div className="bg-white p-10 rounded-[2.5rem] border border-slate-200/80 shadow-xs space-y-8">
+                            <div className="flex justify-between items-center border-b border-slate-100 pb-4">
+                                <div>
+                                    <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#F59E0B] block mb-1">
+                                        REGISTRO OPERATIVO
+                                    </span>
+                                    <h3 className="text-xl font-black text-slate-900 tracking-tight uppercase font-display">
+                                        Historial de Reservas
+                                    </h3>
+                                </div>
+                                <Link to="/admin/reservations" className="text-xs font-bold text-slate-800 hover:text-black uppercase tracking-wider flex items-center gap-1">
+                                    Ver todo <Icon name="arrow_forward" className="!text-sm" />
                                 </Link>
                             </div>
 
-                            <div className="space-y-6">
+                            <div className="space-y-4">
                                 {reservations.length > 0 ? reservations.map((res: any) => (
-                                    <div key={res.id} className="flex gap-4 items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                                    <div key={res.id} className="flex gap-4 items-center justify-between p-4 bg-slate-50/80 rounded-2xl border border-slate-200/60">
                                         <div className="flex items-center gap-4">
                                             <div className="size-12 rounded-xl overflow-hidden bg-slate-200 shrink-0">
                                                 <img 
@@ -377,7 +391,7 @@ const MemberDetail: React.FC = () => {
                                                 </p>
                                             </div>
                                         </div>
-                                        <span className="px-3 py-1 bg-green-50 text-green-700 rounded-lg text-[9px] font-bold uppercase tracking-widest">
+                                        <span className="px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200/60 rounded-lg text-[9px] font-bold uppercase tracking-widest">
                                             {res.status === 'completed' ? 'Completado' : 'Confirmado'}
                                         </span>
                                     </div>
@@ -393,17 +407,19 @@ const MemberDetail: React.FC = () => {
 
                     {/* Right Column: Plan & Settings */}
                     <div className="lg:col-span-4 space-y-8">
-                        {/* Membership & Billing */}
-                        <div className="bg-indigo-600 text-white p-10 rounded-3xl shadow-lg space-y-6 relative overflow-hidden group">
-                            <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full translate-x-8 -translate-y-8 group-hover:scale-150 transition-all duration-1000"></div>
+                        {/* Membership & Billing in Buró Carbón & Amarillo */}
+                        <div className="bg-[#11171D] text-white p-10 rounded-[2.5rem] shadow-xl border border-slate-800 space-y-6 relative overflow-hidden group">
+                            <div className="absolute top-0 right-0 w-36 h-36 bg-[#FDE910]/10 rounded-full translate-x-8 -translate-y-8 group-hover:scale-150 transition-all duration-1000"></div>
                             
                             <div className="space-y-1 relative z-10">
-                                <p className="text-[10px] font-bold uppercase tracking-widest text-indigo-200">Membresía & Facturación</p>
-                                <p className="text-[10px] text-indigo-300">Plan Actual</p>
-                                <p className="text-3xl font-black uppercase tracking-tight">
-                                    {membership?.tier?.name || 'Pro Plan'}
+                                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#FDE910] block mb-2">
+                                    MEMBRESÍA & FACTURACIÓN
+                                </span>
+                                <p className="text-[10px] text-slate-400 uppercase tracking-wider font-bold">Plan Corporativo Actual</p>
+                                <p className="text-3xl font-black uppercase tracking-tight text-white font-display">
+                                    {membership?.tier?.name || 'Plan Flex Buró'}
                                 </p>
-                                <p className="text-xs text-indigo-200">Renovación: 15 Junio, 2024</p>
+                                <p className="text-xs text-slate-400 font-mono mt-1">Renovación programada: 15 de cada mes</p>
                             </div>
 
                             <button 
@@ -411,44 +427,49 @@ const MemberDetail: React.FC = () => {
                                     setSelectedTierId(membership?.tier_id || tiers[0]?.id);
                                     setIsPlanModalOpen(true);
                                 }}
-                                className="w-full py-4 bg-white text-indigo-600 font-bold text-xs uppercase tracking-widest rounded-xl hover:bg-slate-50 transition-all shadow-md relative z-10 border-none cursor-pointer"
+                                className="w-full py-4 bg-[#FDE910] hover:bg-yellow-400 text-[#11171D] font-black text-xs uppercase tracking-wider rounded-xl shadow-lg relative z-10 border-none cursor-pointer font-display transition-all"
                             >
                                 Gestionar Suscripción
                             </button>
                         </div>
 
                         {/* Preferences */}
-                        <div className="bg-white p-10 rounded-3xl border border-slate-100 shadow-sm space-y-8">
-                            <h3 className="text-xl font-bold text-slate-900 tracking-tight uppercase border-b border-slate-50 pb-4">
-                                Preferencias
-                            </h3>
+                        <div className="bg-white p-10 rounded-[2.5rem] border border-slate-200/80 shadow-xs space-y-8">
+                            <div className="border-b border-slate-100 pb-4">
+                                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#F59E0B] block mb-1">
+                                    CONFIGURACIÓN
+                                </span>
+                                <h3 className="text-xl font-black text-slate-900 tracking-tight uppercase font-display">
+                                    Preferencias
+                                </h3>
+                            </div>
 
                             <div className="space-y-6">
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <p className="text-xs font-bold text-slate-700">Notificaciones Push</p>
-                                        <p className="text-[10px] text-slate-400">Recibir alertas en tiempo real</p>
+                                        <p className="text-[10px] text-slate-400">Alertas en tiempo real sobre reservas</p>
                                     </div>
-                                    <div className={`w-10 h-5 rounded-full p-0.5 transition-all ${editForm.pushNotifications ? 'bg-indigo-600' : 'bg-slate-200'}`}>
-                                        <div className={`size-4 bg-white rounded-full transition-all ${editForm.pushNotifications ? 'translate-x-5' : ''}`}></div>
+                                    <div className={`w-11 h-6 rounded-full p-0.5 transition-all ${editForm.pushNotifications ? 'bg-[#11171D]' : 'bg-slate-200'}`}>
+                                        <div className={`size-5 bg-white rounded-full transition-all shadow-sm ${editForm.pushNotifications ? 'translate-x-5' : ''}`}></div>
                                     </div>
                                 </div>
 
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <p className="text-xs font-bold text-slate-700">Resumen Semanal</p>
-                                        <p className="text-[10px] text-slate-400">Recibir resumen por correo</p>
+                                        <p className="text-[10px] text-slate-400">Resumen ejecutivo por correo</p>
                                     </div>
-                                    <div className={`w-10 h-5 rounded-full p-0.5 transition-all ${editForm.weeklySummary ? 'bg-indigo-600' : 'bg-slate-200'}`}>
-                                        <div className={`size-4 bg-white rounded-full transition-all ${editForm.weeklySummary ? 'translate-x-5' : ''}`}></div>
+                                    <div className={`w-11 h-6 rounded-full p-0.5 transition-all ${editForm.weeklySummary ? 'bg-[#11171D]' : 'bg-slate-200'}`}>
+                                        <div className={`size-5 bg-white rounded-full transition-all shadow-sm ${editForm.weeklySummary ? 'translate-x-5' : ''}`}></div>
                                     </div>
                                 </div>
 
-                                <div className="space-y-3 pt-4 border-t border-slate-50">
-                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Intereses de Espacio</p>
+                                <div className="space-y-3 pt-4 border-t border-slate-100">
+                                    <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">Intereses de Espacio</p>
                                     <div className="flex flex-wrap gap-2">
                                         {memberTags.map((tag: string) => (
-                                            <span key={tag} className="px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-[10px] font-bold uppercase tracking-wider">
+                                            <span key={tag} className="px-3 py-1 bg-slate-100 text-slate-700 rounded-lg text-[10px] font-bold uppercase tracking-wider">
                                                 {tag}
                                             </span>
                                         ))}
@@ -460,22 +481,31 @@ const MemberDetail: React.FC = () => {
                 </div>
             </div>
 
-            {/* Edit User Modal (Screenshot 2) */}
+            {/* Edit User Modal (Rediseñado Stitch) */}
             {isEditing && (
                 <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-6 animate-fade">
-                    <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setIsEditing(false)}></div>
-                    <div className="relative w-full max-w-2xl bg-white rounded-3xl overflow-hidden shadow-2xl flex flex-col border border-slate-100 max-h-[90vh]">
+                    <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={() => setIsEditing(false)}></div>
+                    <div className="relative w-full max-w-2xl bg-white rounded-[2.5rem] overflow-hidden shadow-2xl flex flex-col border border-slate-200/80 max-h-[92vh]">
                         {/* Modal Header */}
-                        <header className="p-8 sm:p-10 border-b border-slate-100 flex justify-between items-start shrink-0">
+                        <header className="p-8 sm:p-10 border-b border-slate-100 flex justify-between items-start shrink-0 bg-slate-50/50">
                             <div>
-                                <h3 className="text-3xl font-black text-slate-900 tracking-tight leading-none mb-2">Edit User</h3>
-                                <p className="text-xs text-slate-400 font-medium">Update profile information for {displayName}.</p>
+                                <div className="flex items-center gap-2 mb-2">
+                                    <span className="w-2 h-2 rounded-full bg-[#F59E0B]"></span>
+                                    <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#11171D]">Edición de Cliente</p>
+                                </div>
+                                <h3 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-none uppercase font-display">
+                                    Editar Perfil
+                                </h3>
+                                <p className="text-xs text-slate-400 font-medium mt-1">
+                                    Actualice la información y preferencias operativas de <strong className="text-slate-700">{displayName}</strong>.
+                                </p>
                             </div>
                             <button 
                                 onClick={() => setIsEditing(false)}
-                                className="size-10 rounded-full hover:bg-slate-50 flex items-center justify-center text-slate-400 transition-all border-none bg-transparent cursor-pointer"
+                                aria-label="Cerrar modal"
+                                className="modal-close-btn size-10 rounded-2xl bg-white border border-slate-200 hover:bg-[#11171D] text-slate-500 hover:text-[#FDE910] flex items-center justify-center transition-all cursor-pointer shadow-xs"
                             >
-                                <Icon name="close" />
+                                <Icon name="close" className="!text-lg" />
                             </button>
                         </header>
 
@@ -483,14 +513,14 @@ const MemberDetail: React.FC = () => {
                         <div className="p-8 sm:p-10 overflow-y-auto no-scrollbar space-y-8 flex-1">
                             {/* Profile Picture with Edit Icon */}
                             <div className="flex justify-center">
-                                <div className="relative size-28 rounded-2xl overflow-hidden border border-slate-200 shadow-md">
+                                <div className="relative size-28 rounded-3xl overflow-hidden border-2 border-slate-200 shadow-lg bg-slate-100 group">
                                     <img
                                         src={member.image || `https://api.dicebear.com/7.x/bottts-neutral/svg?seed=${member.id}`}
                                         alt={displayName}
                                         className="w-full h-full object-cover"
                                     />
-                                    <div className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity cursor-pointer">
-                                        <div className="size-8 bg-indigo-600 rounded-full flex items-center justify-center text-white shadow-md">
+                                    <div className="absolute inset-0 bg-[#11171D]/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                                        <div className="size-9 bg-[#11171D] rounded-full flex items-center justify-center text-[#FDE910] shadow-md border border-[#FDE910]/40">
                                             <Icon name="edit" className="!text-sm" />
                                         </div>
                                     </div>
@@ -499,91 +529,102 @@ const MemberDetail: React.FC = () => {
 
                             {/* Section: Personal Information */}
                             <div className="space-y-6">
-                                <p className="text-[10px] font-black text-indigo-600 uppercase tracking-[0.2em]">PERSONAL INFORMATION</p>
+                                <div className="flex items-center gap-2">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[#11171D]"></span>
+                                    <p className="text-[10px] font-black text-[#11171D] uppercase tracking-[0.25em]">Información Personal</p>
+                                </div>
 
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <div className="space-y-1">
-                                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Full Name</label>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                    <div className="space-y-1.5">
+                                        <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Nombre Completo</label>
                                         <input 
                                             type="text" 
                                             value={editForm.name}
                                             onChange={e => setEditForm({ ...editForm, name: e.target.value })}
-                                            className="w-full h-12 px-4 rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-500 text-sm font-medium"
+                                            className="w-full h-12 px-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white focus:bg-white focus:outline-none focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D] text-sm font-medium transition-all"
+                                            placeholder="Ej. Juan Pérez"
                                         />
                                     </div>
 
-                                    <div className="space-y-1">
-                                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Email Address</label>
+                                    <div className="space-y-1.5">
+                                        <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Correo Electrónico</label>
                                         <input 
                                             type="email" 
                                             value={editForm.email}
                                             onChange={e => setEditForm({ ...editForm, email: e.target.value })}
-                                            className="w-full h-12 px-4 rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-500 text-sm font-medium"
+                                            className="w-full h-12 px-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white focus:bg-white focus:outline-none focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D] text-sm font-medium transition-all"
+                                            placeholder="correo@ejemplo.com"
                                         />
                                     </div>
 
-                                    <div className="space-y-1">
-                                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Phone Number</label>
+                                    <div className="space-y-1.5">
+                                        <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Teléfono de Contacto</label>
                                         <input 
                                             type="text" 
                                             value={editForm.phone}
                                             onChange={e => setEditForm({ ...editForm, phone: e.target.value })}
-                                            className="w-full h-12 px-4 rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-500 text-sm font-medium"
+                                            className="w-full h-12 px-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white focus:bg-white focus:outline-none focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D] text-sm font-medium transition-all"
+                                            placeholder="+507 6000-0000"
                                         />
                                     </div>
 
-                                    <div className="space-y-1">
-                                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Company</label>
+                                    <div className="space-y-1.5">
+                                        <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Empresa / Organización</label>
                                         <input 
                                             type="text" 
                                             value={editForm.company}
                                             onChange={e => setEditForm({ ...editForm, company: e.target.value })}
-                                            className="w-full h-12 px-4 rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-500 text-sm font-medium"
+                                            className="w-full h-12 px-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white focus:bg-white focus:outline-none focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D] text-sm font-medium transition-all"
+                                            placeholder="Empresa S.A."
                                         />
                                     </div>
                                 </div>
 
-                                <div className="space-y-1">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Role</label>
+                                <div className="space-y-1.5">
+                                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Cargo / Rol Operativo</label>
                                     <input 
                                         type="text" 
                                         value={editForm.role}
                                         onChange={e => setEditForm({ ...editForm, role: e.target.value })}
-                                        className="w-full h-12 px-4 rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-500 text-sm font-medium"
+                                        className="w-full h-12 px-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white focus:bg-white focus:outline-none focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D] text-sm font-medium transition-all"
+                                        placeholder="Ej. Director Creativo / Socio"
                                     />
                                 </div>
                             </div>
 
                             {/* Section: Preferences */}
                             <div className="space-y-6 pt-6 border-t border-slate-100">
-                                <p className="text-[10px] font-black text-indigo-600 uppercase tracking-[0.2em]">PREFERENCES</p>
+                                <div className="flex items-center gap-2">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[#11171D]"></span>
+                                    <p className="text-[10px] font-black text-[#11171D] uppercase tracking-[0.25em]">Preferencias de Comunicación</p>
+                                </div>
 
-                                <div className="space-y-4">
-                                    <div className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                                <div className="space-y-3">
+                                    <div className="flex items-center justify-between p-4 bg-slate-50/80 hover:bg-slate-50 rounded-2xl border border-slate-200/80 transition-all">
                                         <div>
-                                            <p className="text-xs font-bold text-slate-700">Push Notifications</p>
-                                            <p className="text-[10px] text-slate-400">Receive real-time alerts for booking changes.</p>
+                                            <p className="text-xs font-black text-slate-800">Notificaciones Push</p>
+                                            <p className="text-[11px] text-slate-400">Alertas en tiempo real sobre confirmación de reservas y accesos.</p>
                                         </div>
                                         <button 
                                             type="button"
                                             onClick={() => setEditForm({ ...editForm, pushNotifications: !editForm.pushNotifications })}
-                                            className={`w-12 h-6 rounded-full p-1 transition-all ${editForm.pushNotifications ? 'bg-indigo-600' : 'bg-slate-300'}`}
+                                            className={`w-12 h-6 rounded-full p-1 transition-all border-none cursor-pointer ${editForm.pushNotifications ? 'bg-[#11171D]' : 'bg-slate-200'}`}
                                         >
-                                            <div className={`size-4 bg-white rounded-full transition-transform ${editForm.pushNotifications ? 'translate-x-6' : ''}`}></div>
+                                            <div className={`size-4 bg-white rounded-full transition-transform shadow-xs ${editForm.pushNotifications ? 'translate-x-6' : ''}`}></div>
                                         </button>
                                     </div>
 
-                                    <div className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                                    <div className="flex items-center justify-between p-4 bg-slate-50/80 hover:bg-slate-50 rounded-2xl border border-slate-200/80 transition-all">
                                         <div>
-                                            <p className="text-xs font-bold text-slate-700">Weekly Summary</p>
-                                            <p className="text-[10px] text-slate-400">Get an email digest of your workspace usage.</p>
+                                            <p className="text-xs font-black text-slate-800">Resumen Semanal</p>
+                                            <p className="text-[11px] text-slate-400">Informe ejecutivo consolidado de consumo de espacios y créditos.</p>
                                         </div>
                                         <button 
                                             type="button"
                                             onClick={() => setEditForm({ ...editForm, weeklySummary: !editForm.weeklySummary })}
-                                            className={`w-12 h-6 rounded-full p-1 transition-all ${editForm.weeklySummary ? 'bg-indigo-600' : 'bg-slate-300'}`}
+                                            className={`w-12 h-6 rounded-full p-1 transition-all border-none cursor-pointer ${editForm.weeklySummary ? 'bg-[#11171D]' : 'bg-slate-200'}`}
                                         >
-                                            <div className={`size-4 bg-white rounded-full transition-transform ${editForm.weeklySummary ? 'translate-x-6' : ''}`}></div>
+                                            <div className={`size-4 bg-white rounded-full transition-transform shadow-xs ${editForm.weeklySummary ? 'translate-x-6' : ''}`}></div>
                                         </button>
                                     </div>
                                 </div>
@@ -591,34 +632,37 @@ const MemberDetail: React.FC = () => {
                         </div>
 
                         {/* Modal Footer */}
-                        <footer className="p-8 sm:p-10 border-t border-slate-100 flex items-center justify-between bg-slate-50/50 shrink-0">
+                        <footer className="p-6 sm:p-8 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4 bg-slate-50/50 shrink-0">
                             <button
                                 type="button"
                                 onClick={handleDeleteMember}
-                                className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-red-500 hover:text-red-700 transition-colors border-none bg-transparent cursor-pointer"
+                                className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 px-4 py-2.5 rounded-xl transition-colors border-none cursor-pointer"
                             >
                                 <Icon name="delete" className="!text-base" />
-                                Delete User
+                                Eliminar Usuario
                             </button>
 
-                            <div className="flex gap-4">
+                            <div className="flex items-center gap-3 w-full sm:w-auto">
                                 <button
                                     type="button"
                                     onClick={() => setIsEditing(false)}
-                                    className="h-12 px-6 bg-white border border-slate-200 rounded-xl text-xs font-bold uppercase tracking-widest text-slate-500 hover:bg-slate-50 transition-all cursor-pointer"
+                                    className="flex-1 sm:flex-initial h-12 px-6 bg-white border border-slate-200 hover:bg-slate-100 rounded-xl text-xs font-black uppercase tracking-widest text-slate-600 transition-all cursor-pointer shadow-xs"
                                 >
-                                    Cancel
+                                    Descartar
                                 </button>
                                 <button
                                     type="button"
                                     onClick={handleSaveProfile}
                                     disabled={saving}
-                                    className="h-12 px-6 bg-indigo-600 text-white rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-indigo-700 transition-all shadow-md flex items-center justify-center gap-2 border-none cursor-pointer"
+                                    className="flex-1 sm:flex-initial h-12 px-7 bg-[#11171D] hover:bg-black text-[#FDE910] rounded-xl text-xs font-black font-display uppercase tracking-widest shadow-md hover:shadow-xl transition-all flex items-center justify-center gap-2 border-none cursor-pointer"
                                 >
                                     {saving ? (
-                                        <div className="size-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                                        <div className="size-5 border-2 border-[#FDE910] border-t-transparent rounded-full animate-spin"></div>
                                     ) : (
-                                        'Update Profile'
+                                        <>
+                                            <span>Guardar Cambios</span>
+                                            <Icon name="check" className="!text-base" />
+                                        </>
                                     )}
                                 </button>
                             </div>
@@ -630,20 +674,24 @@ const MemberDetail: React.FC = () => {
             {/* Plan Assignment Modal Overhaul */}
             {isPlanModalOpen && (
                 <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-6 animate-fade">
-                    <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setIsPlanModalOpen(false)}></div>
-                    <div className="relative w-full max-w-xl bg-white rounded-3xl overflow-hidden shadow-2xl flex flex-col border border-slate-100">
-                        <header className="p-8 sm:p-10 border-b border-slate-100 flex justify-between items-center shrink-0">
+                    <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={() => setIsPlanModalOpen(false)}></div>
+                    <div className="relative w-full max-w-xl bg-white rounded-[2.5rem] overflow-hidden shadow-2xl flex flex-col border border-slate-200/80">
+                        <header className="p-8 sm:p-10 border-b border-slate-100 flex justify-between items-center shrink-0 bg-slate-50/50">
                             <div>
-                                <p className="text-[10px] font-black uppercase tracking-[0.4em] text-indigo-600 opacity-60">Architectural Tier Selection</p>
-                                <h3 className="text-3xl font-black text-slate-900 tracking-tight leading-none uppercase">
-                                    {membership ? 'Evolución' : 'Asignación'} Plan
+                                <div className="flex items-center gap-2 mb-2">
+                                    <span className="w-2 h-2 rounded-full bg-[#F59E0B]"></span>
+                                    <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#11171D]">Curaduría de Membresías</p>
+                                </div>
+                                <h3 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-none uppercase font-display">
+                                    {membership ? 'Evolución de Plan' : 'Asignación de Membresía'}
                                 </h3>
                             </div>
                             <button 
                                 onClick={() => setIsPlanModalOpen(false)} 
-                                className="size-10 rounded-full hover:bg-slate-50 flex items-center justify-center text-slate-400 transition-all border-none bg-transparent cursor-pointer"
+                                aria-label="Cerrar modal"
+                                className="modal-close-btn size-10 rounded-2xl bg-white border border-slate-200 hover:bg-[#11171D] text-slate-500 hover:text-[#FDE910] flex items-center justify-center transition-all cursor-pointer shadow-xs"
                             >
-                                <Icon name="close" />
+                                <Icon name="close" className="!text-lg" />
                             </button>
                         </header>
 
@@ -654,14 +702,23 @@ const MemberDetail: React.FC = () => {
                                     <button
                                         key={tier.id}
                                         onClick={() => setSelectedTierId(tier.id)}
-                                        className={`w-full flex items-center justify-between p-6 rounded-2xl border-2 transition-all text-left relative overflow-hidden ${isSelected ? 'bg-indigo-600 border-indigo-600 text-white shadow-lg' : 'bg-slate-50 border-slate-100 hover:border-slate-300 hover:bg-white text-slate-900'}`}
+                                        className={`w-full flex items-center justify-between p-6 rounded-2xl border-2 transition-all text-left relative overflow-hidden cursor-pointer ${
+                                            isSelected 
+                                                ? 'bg-[#11171D] border-[#11171D] text-white shadow-xl ring-2 ring-[#FDE910]/40' 
+                                                : 'bg-slate-50 border-slate-200/80 hover:border-slate-300 hover:bg-white text-slate-900'
+                                        }`}
                                     >
                                         <div>
-                                            <p className="text-lg font-black tracking-wide uppercase">{tier.name}</p>
-                                            <p className={`text-[10px] font-bold uppercase tracking-wider ${isSelected ? 'text-indigo-200' : 'text-slate-400'}`}>{tier.billing_cycle}</p>
+                                            <p className="text-lg font-black tracking-wide uppercase font-display">{tier.name}</p>
+                                            <p className={`text-[10px] font-bold uppercase tracking-wider mt-0.5 ${isSelected ? 'text-[#FDE910]' : 'text-slate-400'}`}>
+                                                {tier.billing_cycle}
+                                            </p>
                                         </div>
-                                        <div>
-                                            <span className="text-2xl font-black">${tier.price}</span>
+                                        <div className="text-right">
+                                            <span className={`text-2xl font-black font-display ${isSelected ? 'text-[#FDE910]' : 'text-slate-900'}`}>
+                                                ${tier.price}
+                                            </span>
+                                            <p className={`text-[10px] font-bold uppercase ${isSelected ? 'text-slate-300' : 'text-slate-400'}`}>/ período</p>
                                         </div>
                                     </button>
                                 );
@@ -672,9 +729,11 @@ const MemberDetail: React.FC = () => {
                             <button
                                 onClick={handleUpdatePlan}
                                 disabled={updatingPlan}
-                                className="w-full h-14 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold uppercase text-xs tracking-widest shadow-md flex items-center justify-center gap-2 border-none cursor-pointer"
+                                className="w-full h-14 bg-[#11171D] hover:bg-black text-[#FDE910] rounded-2xl font-black font-display uppercase text-xs tracking-widest shadow-xl flex items-center justify-center gap-2 border-none cursor-pointer transition-all"
                             >
-                                {updatingPlan ? <div className="size-6 border-2 border-white/20 border-t-white rounded-full animate-spin"></div> : (
+                                {updatingPlan ? (
+                                    <div className="size-6 border-2 border-[#FDE910] border-t-transparent rounded-full animate-spin"></div>
+                                ) : (
                                     <>
                                         <span>Confirmar Membresía</span>
                                         <Icon name="bolt" className="!text-lg" />
