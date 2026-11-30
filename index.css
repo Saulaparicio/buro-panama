@@ -534,18 +534,31 @@ body.fc-unselectable .relative {
     background: #FAFAFA !important;
 }
 
-/* Modal Inputs & Buttons default styling */
-.modal-container input:not([type="checkbox"]):not([type="radio"]),
+/* Modal Inputs & Buttons default styling (without destructive !important on padding/borders) */
+.modal-container input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
 .modal-container select,
 .modal-container textarea {
-    border: 1.5px solid #E2E8F0 !important;
-    border-radius: 14px !important;
-    padding: 0.75rem 1rem !important;
-    font-family: 'Manrope', sans-serif !important;
-    color: #11171D !important;
-    background-color: #FFFFFF !important;
-    font-weight: 600 !important;
-    transition: all 0.2s ease !important;
+    border: 1.5px solid #E2E8F0;
+    border-radius: 14px;
+    padding: 0.75rem 1rem;
+    font-family: 'Manrope', sans-serif;
+    color: #11171D;
+    background-color: #FFFFFF;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+/* Explicit helpers for inputs with left icons/currencies */
+.modal-container input.has-icon-left,
+.has-icon-left input,
+input.has-icon-left {
+    padding-left: 2.75rem !important;
+}
+
+.modal-container input.has-currency-left,
+.has-currency-left input,
+input.has-currency-left {
+    padding-left: 2.5rem !important;
 }
 
 .modal-container input:focus,

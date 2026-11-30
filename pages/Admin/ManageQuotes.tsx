@@ -630,14 +630,15 @@ const ManageQuotes: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <h2 className="text-xl font-bold text-slate-900 tracking-tight">Propuestas Recientes</h2>
           <div className="flex items-center gap-4">
-            <div className="relative w-64">
-              <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 !text-lg" />
+            <div className="relative w-64 flex items-center">
+              <Icon name="search" className="absolute left-3 text-slate-400 !text-lg pointer-events-none select-none z-10" />
               <input
                 type="text"
                 placeholder="Buscar propuesta..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D]"
+                className="w-full pr-4 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D]"
+                style={{ paddingLeft: '2.5rem' }}
               />
             </div>
             <select
@@ -849,8 +850,8 @@ const ManageQuotes: React.FC = () => {
                   <label className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block mb-2">
                     CLIENTE / MIEMBRO
                   </label>
-                  <div className="relative">
-                    <Icon name="search" className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 !text-lg" />
+                  <div className="relative flex items-center has-icon-left">
+                    <Icon name="search" className="absolute left-4 text-slate-400 !text-lg pointer-events-none select-none z-10" />
                     <input
                       type="text"
                       placeholder="Busca o ingresa un cliente..."
@@ -863,7 +864,8 @@ const ManageQuotes: React.FC = () => {
                           setNewQuoteClient(prev => ({ ...prev, clientEmail: matched.email }));
                         }
                       }}
-                      className="w-full pl-11 pr-4 py-3.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D] font-medium"
+                      className="has-icon-left w-full pr-4 py-3.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D] font-medium"
+                      style={{ paddingLeft: '3rem' }}
                     />
                   </div>
                 </div>

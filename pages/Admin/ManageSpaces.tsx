@@ -576,7 +576,8 @@ const ManageSpaces: React.FC = () => {
                     {/* Location */}
                     <div>
                       <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Location</label>
-                      <div className="relative">
+                      <div className="relative flex items-center has-icon-left">
+                        <Icon name="location_on" className="absolute left-3.5 text-slate-400 !text-lg pointer-events-none select-none z-10" />
                         <input 
                           type="text" 
                           placeholder="Floor 4, West Wing" 
@@ -585,9 +586,9 @@ const ManageSpaces: React.FC = () => {
                             const descParts = (editingSpace.description || '').split(' | ');
                             setEditingSpace({ ...editingSpace, description: `${descParts[0] || ''} | ${e.target.value}` });
                           }}
-                          className="w-full border border-slate-200 rounded-xl p-3 pl-10 text-xs font-bold"
+                          className="has-icon-left w-full border border-slate-200 rounded-xl py-3 pr-4 text-xs font-bold text-slate-800 bg-slate-50/50 focus:bg-white focus:outline-none focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D] transition-all"
+                          style={{ paddingLeft: '2.75rem' }}
                         />
-                        <Icon name="location_on" className="absolute left-3 top-3 text-slate-400 !text-lg" />
                       </div>
                     </div>
 
@@ -628,11 +629,11 @@ const ManageSpaces: React.FC = () => {
                             type="number" 
                             value={editingSpace.capacity || 1} 
                             onChange={(e) => setEditingSpace({ ...editingSpace, capacity: parseInt(e.target.value) || 1 })} 
-                            className="w-16 border-none p-0 text-xl font-black text-slate-800 focus:ring-0 focus:outline-none bg-transparent"
+                            className="w-20 border border-slate-200 rounded-lg py-1 px-2.5 text-base font-black text-slate-800 bg-slate-50/50 focus:bg-white focus:outline-none focus:border-[#11171D] transition-all"
                           />
                         </div>
                       </div>
-                      <span className="text-[10px] font-black uppercase text-slate-400">people</span>
+                      <span className="text-[10px] font-black uppercase text-slate-400">personas</span>
                     </div>
 
                     <div className="bg-white border border-slate-200 p-4 rounded-xl flex items-center justify-between shadow-sm">
@@ -645,11 +646,11 @@ const ManageSpaces: React.FC = () => {
                             step={0.5}
                             value={editingSpace.price || 0} 
                             onChange={(e) => setEditingSpace({ ...editingSpace, price: parseFloat(e.target.value) || 0 })} 
-                            className="w-20 border-none p-0 text-xl font-black text-slate-800 focus:ring-0 focus:outline-none bg-transparent"
+                            className="w-24 border border-slate-200 rounded-lg py-1 px-2.5 text-base font-black text-slate-800 bg-slate-50/50 focus:bg-white focus:outline-none focus:border-[#11171D] transition-all"
                           />
                         </div>
                       </div>
-                      <span className="text-[10px] font-black uppercase bg-slate-100 text-slate-500 px-2 py-0.5 rounded-md">USD</span>
+                      <span className="text-[10px] font-black uppercase bg-slate-100 text-slate-500 px-2 py-0.5 rounded-md">USD/hr</span>
                     </div>
                   </div>
 
@@ -810,12 +811,15 @@ const ManageSpaces: React.FC = () => {
                       <Icon name="groups" className="text-[var(--primary)]" />
                       <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Capacity</span>
                     </div>
-                    <input 
-                      type="number" 
-                      value={editingSpace.capacity || 1} 
-                      onChange={(e) => setEditingSpace({ ...editingSpace, capacity: parseInt(e.target.value) || 1 })} 
-                      className="w-16 border-none p-0 text-right text-xl font-black text-[var(--primary)] focus:ring-0 focus:outline-none bg-transparent"
-                    />
+                    <div className="flex items-center gap-1.5">
+                      <input 
+                        type="number" 
+                        value={editingSpace.capacity || 1} 
+                        onChange={(e) => setEditingSpace({ ...editingSpace, capacity: parseInt(e.target.value) || 1 })} 
+                        className="w-20 border border-slate-200 rounded-xl py-1.5 px-3 text-right text-base font-black text-[var(--primary)] bg-slate-50/50 focus:bg-white focus:outline-none focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D] transition-all"
+                      />
+                      <span className="text-[10px] font-black text-slate-400 uppercase">pax</span>
+                    </div>
                   </div>
 
                   {/* Price Box */}
@@ -824,15 +828,18 @@ const ManageSpaces: React.FC = () => {
                       <Icon name="payments" className="text-emerald-600" />
                       <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Price</span>
                     </div>
-                    <div className="flex items-center justify-end gap-1">
-                      <span className="text-xl font-black text-emerald-600">$</span>
-                      <input 
-                        type="number" 
-                        step={0.5}
-                        value={editingSpace.price || 0} 
-                        onChange={(e) => setEditingSpace({ ...editingSpace, price: parseFloat(e.target.value) || 0 })} 
-                        className="w-16 border-none p-0 text-right text-xl font-black text-emerald-600 focus:ring-0 focus:outline-none bg-transparent"
-                      />
+                    <div className="flex items-center justify-end gap-2">
+                      <div className="relative flex items-center">
+                        <span className="absolute left-2.5 text-sm font-black text-emerald-600 pointer-events-none select-none z-10">$</span>
+                        <input 
+                          type="number" 
+                          step={0.5}
+                          value={editingSpace.price || 0} 
+                          onChange={(e) => setEditingSpace({ ...editingSpace, price: parseFloat(e.target.value) || 0 })} 
+                          className="w-24 border border-slate-200 rounded-xl py-1.5 pr-2.5 text-right text-base font-black text-emerald-600 bg-slate-50/50 focus:bg-white focus:outline-none focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D] transition-all"
+                          style={{ paddingLeft: '1.75rem' }}
+                        />
+                      </div>
                       <span className="text-[10px] font-black text-slate-400">/hr</span>
                     </div>
                   </div>

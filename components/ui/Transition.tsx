@@ -140,8 +140,8 @@ export const Transition: React.FC<TransitionProps> = ({
   };
 
   return (
-    <div ref={ref} className='relative w-full min-h-full'>
-      <div className='relative z-0 w-full min-h-full'>{children}</div>
+    <div ref={ref} className='w-full min-h-full'>
+      <div className='w-full min-h-full'>{children}</div>
 
       {showIntro && (
         <div

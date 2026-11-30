@@ -551,14 +551,15 @@ const ManageInventory: React.FC = () => {
       <div className="bg-white border border-slate-200/80 rounded-[2.5rem] p-8 shadow-sm space-y-6">
         {/* Filter bar */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="relative flex-1 max-w-md">
-            <Icon name="search" className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 !text-lg" />
+          <div className="relative flex-1 max-w-md flex items-center">
+            <Icon name="search" className="absolute left-4 text-slate-400 !text-lg pointer-events-none select-none z-10" />
             <input
               type="text"
               placeholder="Buscar por activo, SKU o ubicación asignada..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-11 pr-4 py-3 border border-slate-200 rounded-2xl text-xs font-medium focus:outline-none focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D]"
+              className="w-full pr-4 py-3 border border-slate-200 rounded-2xl text-xs font-medium focus:outline-none focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D]"
+              style={{ paddingLeft: '2.75rem' }}
             />
           </div>
 

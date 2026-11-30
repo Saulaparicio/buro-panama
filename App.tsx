@@ -363,13 +363,14 @@ const AdminLayout: React.FC<{ children: React.ReactNode, profile: any, darkMode:
 
             {/* Middle Search */}
             <div className="hidden lg:flex items-center flex-1 max-w-sm mx-10">
-                <div className="relative w-full">
-                    <Icon name="search" className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 !text-xl" />
+                <div className="relative w-full flex items-center">
+                    <Icon name="search" className="absolute left-4 text-slate-400 !text-xl pointer-events-none select-none z-10" />
                     <input 
                         type="text" 
                         placeholder="Search here..." 
                         defaultValue=""
-                        className="w-full h-10 pl-12 pr-4 bg-slate-50 border border-slate-100 rounded-lg text-sm focus:outline-none focus:border-[var(--primary)] focus:bg-white transition-all"
+                        className="w-full h-10 pr-4 bg-slate-50 border border-slate-100 rounded-lg text-sm focus:outline-none focus:border-[var(--primary)] focus:bg-white transition-all"
+                        style={{ paddingLeft: '3rem' }}
                     />
                 </div>
             </div>

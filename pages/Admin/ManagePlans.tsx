@@ -366,14 +366,15 @@ const ManagePlans: React.FC = () => {
                                             <label className="block text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1.5">
                                                 Costo Base (USD)
                                             </label>
-                                            <div className="relative">
-                                                <span className="absolute left-3.5 top-3.5 text-xs font-bold text-slate-400">$</span>
+                                            <div className="relative flex items-center has-currency-left">
+                                                <span className="absolute left-3.5 text-xs font-black text-slate-400 pointer-events-none select-none z-10">$</span>
                                                 <input
                                                     required
                                                     type="number"
                                                     value={editingTier.price || 0}
                                                     onChange={e => setEditingTier({ ...editingTier, price: +e.target.value })}
-                                                    className="w-full border border-slate-200 rounded-xl p-3.5 pl-8 text-sm font-black text-[#11171D] bg-slate-50/50 focus:bg-white focus:border-[#11171D] transition-all"
+                                                    className="has-currency-left w-full border border-slate-200 rounded-xl py-3 pr-4 text-sm font-black text-[#11171D] bg-slate-50/50 focus:bg-white focus:outline-none focus:border-[#11171D] focus:ring-1 focus:ring-[#11171D] transition-all"
+                                                    style={{ paddingLeft: '2.5rem' }}
                                                 />
                                             </div>
                                         </div>
