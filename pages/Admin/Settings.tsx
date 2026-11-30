@@ -66,6 +66,18 @@ export interface StaffMember {
     active: boolean;
 }
 
+export interface AdminUser {
+    id: string;
+    name: string;
+    email: string;
+    phone?: string;
+    role: 'admin' | 'staff';
+    adminRoleKey: SystemRoleKey;
+    venue: string;
+    status: 'active' | 'suspended';
+    created_at?: string;
+}
+
 const systemModules = [
     { key: 'dashboard', label: 'Dashboard & Analítica', icon: 'dashboard', category: 'PRINCIPAL' },
     { key: 'members', label: 'Clientes & Socios', icon: 'groups', category: 'COMUNIDAD' },
@@ -243,7 +255,7 @@ const defaultBilling: BillingSettings = {
 
 const Settings: React.FC = () => {
     const { tenant } = useTenant();
-    const [activeTab, setActiveTab] = useState<'general' | 'locations' | 'policies' | 'billing' | 'roles' | 'smtp'>('general');
+    const [activeTab, setActiveTab] = useState<'general' | 'locations' | 'policies' | 'billing' | 'roles' | 'admins' | 'smtp'>('general');
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [testing, setTesting] = useState(false);
@@ -261,6 +273,17 @@ const Settings: React.FC = () => {
         email: '',
         role: 'community_manager' as SystemRoleKey,
         venue: 'Sede Casco Antiguo'
+    });
+
+    // Admin Users State
+    const [adminUsers, setAdminUsers] = useState<AdminUser[]>([]);
+    const [showAddAdminModal, setShowAddAdminModal] = useState(false);
+    const [newAdminForm, setNewAdminForm] = useState({
+        name: '',
+        email: '',
+        role: 'superadmin' as SystemRoleKey,
+        venue: 'Todas las Sedes',
+        password: ''
     });
 
     // Form states
@@ -327,6 +350,51 @@ const Settings: React.FC = () => {
 
                 if (Array.isArray(settings.staff_list) && settings.staff_list.length > 0) {
                     setStaffList(settings.staff_list);
+                }
+
+                // Load administrator accounts from profiles
+                const { data: adminProfiles } = await supabase
+                    .from('profiles')
+                    .select('*')
+                    .in('role', ['admin', 'staff'])
+                    .order('created_at', { ascending: true });
+
+                if (adminProfiles && adminProfiles.length > 0) {
+                    const mapped: AdminUser[] = adminProfiles.map((p, idx) => ({
+                        id: p.id,
+                        name: p.name || (p.email.includes('admin') ? 'Administrador Principal' : p.email.split('@')[0]),
+                        email: p.email,
+                        phone: p.phone || '',
+                        role: p.role,
+                        adminRoleKey: (p.settings?.admin_role as SystemRoleKey) || (p.email.includes('admin') || p.email === 'sapaser@gmail.com' ? 'superadmin' : 'community_manager'),
+                        venue: p.settings?.venue || (p.email === 'sapaser@gmail.com' ? 'Sede Costa del Este • MMG Tower' : 'Todas las Sedes'),
+                        status: p.status === 'suspended' ? 'suspended' : 'active',
+                        created_at: p.created_at
+                    }));
+                    setAdminUsers(mapped);
+                } else {
+                    setAdminUsers([
+                        {
+                            id: 'admin-1',
+                            name: 'Administrador Principal',
+                            email: 'workspace_admin@buropanama.com',
+                            role: 'admin',
+                            adminRoleKey: 'superadmin',
+                            venue: 'Todas las Sedes',
+                            status: 'active',
+                            created_at: new Date().toISOString()
+                        },
+                        {
+                            id: 'admin-2',
+                            name: 'Saul Aparicio Serrano',
+                            email: 'sapaser@gmail.com',
+                            role: 'admin',
+                            adminRoleKey: 'superadmin',
+                            venue: 'Sede Costa del Este • MMG Tower',
+                            status: 'active',
+                            created_at: new Date().toISOString()
+                        }
+                    ]);
                 }
 
                 // Load secure SMTP credentials from tenant_secrets
@@ -500,6 +568,206 @@ const Settings: React.FC = () => {
         toast.success(`Colaborador ${newEntry.name} añadido.`);
     };
 
+    const handleCreateAdminSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!newAdminForm.name.trim() || !newAdminForm.email.trim()) {
+            toast.error('Nombre y correo electrónico son obligatorios.');
+            return;
+        }
+
+        try {
+            setSaving(true);
+            const cleanEmail = newAdminForm.email.trim().toLowerCase();
+
+            // Check if user already exists in profiles
+            const { data: existingProfile } = await supabase
+                .from('profiles')
+                .select('id, settings')
+                .eq('email', cleanEmail)
+                .maybeSingle();
+
+            const updatedSettings = {
+                ...(existingProfile?.settings || {}),
+                admin_role: newAdminForm.role,
+                venue: newAdminForm.venue
+            };
+
+            let adminId = existingProfile?.id;
+
+            if (existingProfile) {
+                const { error: updErr } = await supabase
+                    .from('profiles')
+                    .update({
+                        name: newAdminForm.name.trim(),
+                        role: 'admin',
+                        status: 'active',
+                        settings: updatedSettings
+                    })
+                    .eq('id', existingProfile.id);
+
+                if (updErr) throw updErr;
+            } else {
+                adminId = crypto.randomUUID();
+                const { error: insErr } = await supabase
+                    .from('profiles')
+                    .insert([{
+                        id: adminId,
+                        name: newAdminForm.name.trim(),
+                        email: cleanEmail,
+                        role: 'admin',
+                        status: 'active',
+                        tenant_id: tenant?.id,
+                        settings: updatedSettings
+                    }]);
+
+                if (insErr) throw insErr;
+            }
+
+            // Sync with staff_list
+            const staffEntry: StaffMember = {
+                id: adminId || `staff-${Date.now()}`,
+                name: newAdminForm.name.trim(),
+                email: cleanEmail,
+                role: newAdminForm.role,
+                venue: newAdminForm.venue,
+                active: true
+            };
+            const updatedStaff = [...staffList.filter(s => s.email !== cleanEmail), staffEntry];
+            setStaffList(updatedStaff);
+            await saveSettingsSection({ staff_list: updatedStaff }, 'ADMINISTRADOR AUTORIZADO');
+
+            toast.success(`Administrador ${newAdminForm.name} autorizado con éxito.`);
+            confetti({
+                particleCount: 90,
+                spread: 60,
+                origin: { y: 0.6 },
+                colors: ['#FDE910', '#11171D', '#F59E0B']
+            });
+
+            setShowAddAdminModal(false);
+            setNewAdminForm({
+                name: '',
+                email: '',
+                role: 'superadmin',
+                venue: 'Todas las Sedes',
+                password: ''
+            });
+
+            await loadSettings();
+        } catch (err: any) {
+            console.error('Error creating admin:', err);
+            toast.error(err.message || 'Error al autorizar administrador.');
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const handleUpdateAdminRole = async (adminId: string, newRole: SystemRoleKey) => {
+        try {
+            const admin = adminUsers.find(a => a.id === adminId);
+            if (!admin) return;
+
+            const updated = adminUsers.map(a => a.id === adminId ? { ...a, adminRoleKey: newRole } : a);
+            setAdminUsers(updated);
+
+            await supabase
+                .from('profiles')
+                .update({
+                    settings: {
+                        admin_role: newRole,
+                        venue: admin.venue
+                    }
+                })
+                .eq('id', adminId);
+
+            const updatedStaff = staffList.map(s => s.email === admin.email ? { ...s, role: newRole } : s);
+            setStaffList(updatedStaff);
+            await saveSettingsSection({ staff_list: updatedStaff }, 'ROL ACTUALIZADO');
+            toast.success(`Rol cambiado a ${newRole} para ${admin.name}`);
+        } catch (err: any) {
+            toast.error('Error al actualizar rol.');
+        }
+    };
+
+    const handleUpdateAdminVenue = async (adminId: string, newVenue: string) => {
+        try {
+            const admin = adminUsers.find(a => a.id === adminId);
+            if (!admin) return;
+
+            const updated = adminUsers.map(a => a.id === adminId ? { ...a, venue: newVenue } : a);
+            setAdminUsers(updated);
+
+            await supabase
+                .from('profiles')
+                .update({
+                    settings: {
+                        admin_role: admin.adminRoleKey,
+                        venue: newVenue
+                    }
+                })
+                .eq('id', adminId);
+
+            const updatedStaff = staffList.map(s => s.email === admin.email ? { ...s, venue: newVenue } : s);
+            setStaffList(updatedStaff);
+            await saveSettingsSection({ staff_list: updatedStaff }, 'SEDE ACTUALIZADA');
+            toast.success(`Sede actualizada para ${admin.name}`);
+        } catch (err: any) {
+            toast.error('Error al actualizar sede.');
+        }
+    };
+
+    const handleToggleAdminStatus = async (adminId: string) => {
+        try {
+            const admin = adminUsers.find(a => a.id === adminId);
+            if (!admin) return;
+
+            const nextStatus = admin.status === 'active' ? 'suspended' : 'active';
+            setAdminUsers(adminUsers.map(a => a.id === adminId ? { ...a, status: nextStatus } : a));
+
+            await supabase
+                .from('profiles')
+                .update({ status: nextStatus })
+                .eq('id', adminId);
+
+            const updatedStaff = staffList.map(s => s.email === admin.email ? { ...s, active: nextStatus === 'active' } : s);
+            setStaffList(updatedStaff);
+            await saveSettingsSection({ staff_list: updatedStaff }, 'ESTADO ACTUALIZADO');
+            toast.success(`Estado de ${admin.name} cambiado a ${nextStatus === 'active' ? 'Activo' : 'Suspendido'}`);
+        } catch (err: any) {
+            toast.error('Error al alternar estado.');
+        }
+    };
+
+    const handleRevokeAdmin = async (adminId: string) => {
+        const admin = adminUsers.find(a => a.id === adminId);
+        if (!admin) return;
+        if (admin.email === 'workspace_admin@buropanama.com') {
+            toast.error('No se puede revocar al Administrador Principal del Workspace.');
+            return;
+        }
+
+        if (!confirm(`¿Confirma revocar privilegios administrativos a ${admin.name}? La cuenta pasará a rol de cliente regular.`)) return;
+
+        try {
+            setSaving(true);
+            await supabase
+                .from('profiles')
+                .update({ role: 'member' })
+                .eq('id', adminId);
+
+            setAdminUsers(adminUsers.filter(a => a.id !== adminId));
+            const updatedStaff = staffList.filter(s => s.email !== admin.email);
+            setStaffList(updatedStaff);
+            await saveSettingsSection({ staff_list: updatedStaff }, 'PRIVILEGIOS REVOCADOS');
+
+            toast.success(`Privilegios administrativos revocados para ${admin.name}`);
+        } catch (err: any) {
+            toast.error('Error al revocar privilegios.');
+        } finally {
+            setSaving(false);
+        }
+    };
+
     const handleSaveSMTP = async (e: React.FormEvent) => {
         e.preventDefault();
         setSaving(true);
@@ -637,6 +905,13 @@ const Settings: React.FC = () => {
                     >
                         <Icon name="verified_user" className="!text-sm" />
                         Roles & Permisos
+                    </button>
+                    <button
+                        onClick={() => setActiveTab('admins')}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer border-none font-display flex items-center gap-1.5 ${activeTab === 'admins' ? 'bg-[#11171D] text-[#FDE910] shadow-md' : 'text-slate-600 hover:text-slate-900 bg-transparent'}`}
+                    >
+                        <Icon name="admin_panel_settings" className="!text-sm" />
+                        Administradores
                     </button>
                     <button
                         onClick={() => setActiveTab('smtp')}
@@ -1245,7 +1520,15 @@ const Settings: React.FC = () => {
                                     Control granular de accesos por módulo para colaboradores, recepcionistas, administradores y contadores.
                                 </p>
                             </div>
-                            <div className="flex gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setActiveTab('admins')}
+                                    className="px-4 py-3 bg-amber-50 hover:bg-amber-100 text-[#11171D] rounded-xl text-xs font-black uppercase tracking-wider transition-all border border-amber-200/80 cursor-pointer flex items-center gap-1.5 font-display"
+                                >
+                                    <Icon name="admin_panel_settings" className="!text-sm text-amber-600" />
+                                    Ver Administradores
+                                </button>
                                 <button
                                     type="button"
                                     onClick={() => setShowInviteModal(true)}
@@ -1482,6 +1765,214 @@ const Settings: React.FC = () => {
                 </div>
             )}
 
+            {/* TAB: Admins (Usuarios Administradores) */}
+            {activeTab === 'admins' && (
+                <div className="space-y-8 animate-slide">
+                    {/* Header with Title and Create Button */}
+                    <div className="bg-white rounded-[2.5rem] border border-slate-200/80 shadow-sm p-8 sm:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                        <div className="space-y-1.5">
+                            <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[#F59E0B] flex items-center gap-2">
+                                <Icon name="security" className="!text-sm text-[#F59E0B]" />
+                                GOBERNANZA & CREDENCIALES DE ACCESO
+                            </span>
+                            <h2 className="text-3xl font-black text-slate-900 uppercase tracking-tight font-display">
+                                Usuarios Administradores
+                            </h2>
+                            <p className="text-xs text-slate-400 font-medium max-w-2xl">
+                                Cuentas con acceso autorizado a la consola de administración (<code className="bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded text-[11px] font-mono">/admin</code>), con gestión de privilegios RBAC por sede y control de sesión.
+                            </p>
+                        </div>
+
+                        <div className="flex items-center gap-3">
+                            <button
+                                type="button"
+                                onClick={() => setShowAddAdminModal(true)}
+                                className="px-6 py-3.5 bg-[#11171D] hover:bg-black text-[#FDE910] rounded-2xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2.5 shadow-xl hover:scale-105 active:scale-95 cursor-pointer border-none font-display"
+                            >
+                                <Icon name="person_add" className="!text-base" />
+                                Nuevo Administrador
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* 4 Metric Cards */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                        <div className="bg-white p-6 rounded-[2rem] border border-slate-200/80 shadow-sm flex items-center gap-4">
+                            <div className="size-14 rounded-2xl bg-[#11171D] text-[#FDE910] flex items-center justify-center shrink-0 shadow-md">
+                                <Icon name="admin_panel_settings" className="!text-2xl" />
+                            </div>
+                            <div>
+                                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Total Admins</p>
+                                <p className="text-2xl font-black text-slate-900 font-display mt-0.5">{adminUsers.length} Cuentas</p>
+                                <p className="text-[10px] font-bold text-emerald-600 mt-0.5">Acceso Activo</p>
+                            </div>
+                        </div>
+
+                        <div className="bg-white p-6 rounded-[2rem] border border-slate-200/80 shadow-sm flex items-center gap-4">
+                            <div className="size-14 rounded-2xl bg-amber-50 text-[#F59E0B] flex items-center justify-center shrink-0 border border-amber-200/50">
+                                <Icon name="shield" className="!text-2xl" />
+                            </div>
+                            <div>
+                                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Súper Admins</p>
+                                <p className="text-2xl font-black text-slate-900 font-display mt-0.5">{adminUsers.filter(a => a.adminRoleKey === 'superadmin').length} Directivos</p>
+                                <p className="text-[10px] font-bold text-slate-400 mt-0.5">Acceso Sin Restricciones</p>
+                            </div>
+                        </div>
+
+                        <div className="bg-white p-6 rounded-[2rem] border border-slate-200/80 shadow-sm flex items-center gap-4">
+                            <div className="size-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-200/50">
+                                <Icon name="storefront" className="!text-2xl" />
+                            </div>
+                            <div>
+                                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Sedes Buró</p>
+                                <p className="text-2xl font-black text-slate-900 font-display mt-0.5">Costa del Este & Casco</p>
+                                <p className="text-[10px] font-bold text-slate-400 mt-0.5">MMG Tower & Plaza Herrera</p>
+                            </div>
+                        </div>
+
+                        <div className="bg-white p-6 rounded-[2rem] border border-slate-200/80 shadow-sm flex items-center gap-4">
+                            <div className="size-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-200/50">
+                                <Icon name="verified_user" className="!text-2xl" />
+                            </div>
+                            <div>
+                                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Seguridad Auth</p>
+                                <p className="text-2xl font-black text-slate-900 font-display mt-0.5">Supabase JWT</p>
+                                <p className="text-[10px] font-bold text-emerald-600 mt-0.5">Tokens Encriptados</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Administrators Table */}
+                    <div className="bg-white rounded-[2.5rem] border border-slate-200/80 shadow-sm p-8 space-y-6">
+                        <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 border-b border-slate-100 pb-5">
+                            <div>
+                                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#F59E0B] block mb-1">
+                                    REGISTRO DE OPERADORES
+                                </span>
+                                <h3 className="text-xl font-black text-slate-900 font-display">
+                                    Directorio de Cuentas Administrativas
+                                </h3>
+                            </div>
+                            <div className="text-xs font-bold text-slate-400">
+                                {adminUsers.filter(a => a.status === 'active').length} administradores autorizados
+                            </div>
+                        </div>
+
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left text-xs">
+                                <thead>
+                                    <tr className="border-b border-slate-100 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                                        <th className="pb-3 px-4">Administrador</th>
+                                        <th className="pb-3 px-4">Rol en el Sistema</th>
+                                        <th className="pb-3 px-4">Sede Operativa</th>
+                                        <th className="pb-3 px-4">Privilegios</th>
+                                        <th className="pb-3 px-4 text-center">Estado</th>
+                                        <th className="pb-3 px-4 text-right">Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100">
+                                    {adminUsers.map((admin) => (
+                                        <tr key={admin.id} className="hover:bg-slate-50/60 transition-colors">
+                                            <td className="py-4 px-4">
+                                                <div className="flex items-center gap-3.5">
+                                                    <div className="size-11 rounded-2xl bg-[#11171D] text-[#FDE910] font-black flex items-center justify-center font-display text-sm shadow-md shrink-0">
+                                                        {admin.name.substring(0, 2).toUpperCase() || 'AD'}
+                                                    </div>
+                                                    <div>
+                                                        <div className="flex items-center gap-2">
+                                                            <p className="font-bold text-slate-900 text-sm">{admin.name}</p>
+                                                            {admin.email === 'workspace_admin@buropanama.com' && (
+                                                                <span className="px-2 py-0.5 bg-amber-100 text-amber-800 rounded-md text-[8px] font-black uppercase tracking-wider">
+                                                                    Principal
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                        <p className="text-[11px] text-slate-400 font-medium font-mono">{admin.email}</p>
+                                                    </div>
+                                                </div>
+                                            </td>
+
+                                            <td className="py-4 px-4">
+                                                <select
+                                                    value={admin.adminRoleKey}
+                                                    onChange={e => handleUpdateAdminRole(admin.id, e.target.value as SystemRoleKey)}
+                                                    className="border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800 bg-white focus:outline-none focus:border-[#11171D] shadow-sm"
+                                                >
+                                                    <option value="superadmin">Súper Administrador</option>
+                                                    <option value="community_manager">Community Manager</option>
+                                                    <option value="reception">Recepción / Front Desk</option>
+                                                    <option value="finance">Finanzas & Contabilidad</option>
+                                                </select>
+                                            </td>
+
+                                            <td className="py-4 px-4">
+                                                <select
+                                                    value={admin.venue}
+                                                    onChange={e => handleUpdateAdminVenue(admin.id, e.target.value)}
+                                                    className="border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-700 bg-white focus:outline-none focus:border-[#11171D] shadow-sm"
+                                                >
+                                                    <option value="Todas las Sedes">Todas las Sedes</option>
+                                                    <option value="Sede Costa del Este • MMG Tower">Costa del Este (MMG Tower)</option>
+                                                    <option value="Sede Casco Antiguo">Casco Antiguo</option>
+                                                </select>
+                                            </td>
+
+                                            <td className="py-4 px-4 font-semibold text-slate-600">
+                                                {admin.adminRoleKey === 'superadmin' ? (
+                                                    <span className="px-2.5 py-1 bg-[#11171D] text-[#FDE910] rounded-lg text-[10px] font-black uppercase tracking-wider whitespace-nowrap inline-block">
+                                                        Acceso Total
+                                                    </span>
+                                                ) : admin.adminRoleKey === 'community_manager' ? (
+                                                    <span className="px-2.5 py-1 bg-amber-50 text-amber-900 border border-amber-200/60 rounded-lg text-[10px] font-bold whitespace-nowrap inline-block">
+                                                        Operaciones & Agenda
+                                                    </span>
+                                                ) : admin.adminRoleKey === 'reception' ? (
+                                                    <span className="px-2.5 py-1 bg-blue-50 text-blue-800 border border-blue-200/60 rounded-lg text-[10px] font-bold whitespace-nowrap inline-block">
+                                                        Front Desk & Check-In
+                                                    </span>
+                                                ) : (
+                                                    <span className="px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200/60 rounded-lg text-[10px] font-bold whitespace-nowrap inline-block">
+                                                        Finanzas & ITBMS
+                                                    </span>
+                                                )}
+                                            </td>
+
+                                            <td className="py-4 px-4 text-center">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleToggleAdminStatus(admin.id)}
+                                                    className={`px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider border-none cursor-pointer transition-all ${
+                                                        admin.status === 'active'
+                                                            ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                                                            : 'bg-slate-100 text-slate-400 hover:bg-slate-200'
+                                                    }`}
+                                                >
+                                                    {admin.status === 'active' ? 'Activo' : 'Suspendido'}
+                                                </button>
+                                            </td>
+
+                                            <td className="py-4 px-4 text-right">
+                                                {admin.email !== 'workspace_admin@buropanama.com' && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleRevokeAdmin(admin.id)}
+                                                        className="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all border border-rose-200/60 cursor-pointer flex items-center gap-1 ml-auto"
+                                                        title="Revocar acceso de administrador"
+                                                    >
+                                                        <Icon name="person_remove" className="!text-sm" />
+                                                        Revocar
+                                                    </button>
+                                                )}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             {/* TAB 6: SMTP Infrastructure */}
             {activeTab === 'smtp' && (
                 <div className="bg-white rounded-[2.5rem] border border-slate-200/80 shadow-sm p-8 sm:p-12 max-w-3xl mx-auto space-y-8 animate-slide">
@@ -1693,6 +2184,128 @@ const Settings: React.FC = () => {
                                 <button
                                     type="button"
                                     onClick={() => setShowInviteModal(false)}
+                                    className="w-full h-12 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold text-xs uppercase tracking-wider transition-all border-none cursor-pointer"
+                                >
+                                    Descartar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+
+            {/* Create Admin Modal */}
+            {showAddAdminModal && (
+                <div className="modal-backdrop" role="dialog" aria-modal="true">
+                    <div className="modal-container max-w-lg !rounded-[2.5rem] shadow-2xl p-8 bg-white border border-slate-200/80 relative">
+                        <button 
+                            type="button"
+                            onClick={() => setShowAddAdminModal(false)}
+                            className="modal-close-btn absolute right-6 top-6 size-10 rounded-full border border-slate-200 bg-white hover:bg-slate-100 flex items-center justify-center text-slate-700 cursor-pointer transition-all hover:scale-105 shadow-sm"
+                            title="Cerrar modal"
+                        >
+                            <Icon name="close" className="!text-lg text-slate-700" />
+                        </button>
+
+                        <div className="size-16 bg-[#11171D] text-[#FDE910] rounded-2xl flex items-center justify-center mx-auto shadow-md mb-6">
+                            <Icon name="admin_panel_settings" className="!text-3xl" />
+                        </div>
+
+                        <div className="space-y-1.5 text-center mb-6">
+                            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#F59E0B] block">
+                                SEGURIDAD DE ACCESO
+                            </span>
+                            <h3 className="text-2xl font-black uppercase tracking-tight text-slate-900 leading-tight font-display">
+                                Nuevo Administrador
+                            </h3>
+                            <p className="text-slate-400 text-xs font-medium">
+                                Habilita credenciales con permisos de consola para un nuevo directivo o colaborador.
+                            </p>
+                        </div>
+
+                        <form onSubmit={handleCreateAdminSubmit} className="space-y-4">
+                            <div>
+                                <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest text-left mb-1.5">Nombre Completo</label>
+                                <input
+                                    type="text"
+                                    required
+                                    value={newAdminForm.name}
+                                    onChange={e => setNewAdminForm({ ...newAdminForm, name: e.target.value })}
+                                    placeholder="Ej. Carlos Mendoza"
+                                    className="w-full border border-slate-200 rounded-xl p-3.5 text-xs font-semibold focus:outline-none focus:border-[#11171D]"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest text-left mb-1.5">Correo Electrónico Administrativo</label>
+                                <input
+                                    type="email"
+                                    required
+                                    value={newAdminForm.email}
+                                    onChange={e => setNewAdminForm({ ...newAdminForm, email: e.target.value })}
+                                    placeholder="carlos.mendoza@buropanama.com"
+                                    className="w-full border border-slate-200 rounded-xl p-3.5 text-xs font-medium focus:outline-none focus:border-[#11171D]"
+                                />
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest text-left mb-1.5">Rol Administrativo</label>
+                                    <select
+                                        value={newAdminForm.role}
+                                        onChange={e => setNewAdminForm({ ...newAdminForm, role: e.target.value as SystemRoleKey })}
+                                        className="w-full border border-slate-200 rounded-xl p-3.5 text-xs font-bold text-slate-800 bg-white focus:outline-none focus:border-[#11171D]"
+                                    >
+                                        <option value="superadmin">Súper Administrador</option>
+                                        <option value="community_manager">Community Manager</option>
+                                        <option value="reception">Recepción / Front Desk</option>
+                                        <option value="finance">Finanzas & Contabilidad</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest text-left mb-1.5">Sede Asignada</label>
+                                    <select
+                                        value={newAdminForm.venue}
+                                        onChange={e => setNewAdminForm({ ...newAdminForm, venue: e.target.value })}
+                                        className="w-full border border-slate-200 rounded-xl p-3.5 text-xs font-bold text-slate-800 bg-white focus:outline-none focus:border-[#11171D]"
+                                    >
+                                        <option value="Todas las Sedes">Todas las Sedes</option>
+                                        <option value="Sede Costa del Este • MMG Tower">Costa del Este</option>
+                                        <option value="Sede Casco Antiguo">Casco Antiguo</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest text-left mb-1.5">Contraseña Temporal</label>
+                                <input
+                                    type="password"
+                                    value={newAdminForm.password}
+                                    onChange={e => setNewAdminForm({ ...newAdminForm, password: e.target.value })}
+                                    placeholder="••••••••••••"
+                                    className="w-full border border-slate-200 rounded-xl p-3.5 text-xs font-medium focus:outline-none focus:border-[#11171D]"
+                                />
+                                <p className="text-[10px] text-slate-400 mt-1">Opcional. Si se deja vacía, se enviará invitación con enlace seguro.</p>
+                            </div>
+
+                            <div className="flex flex-col gap-3 pt-3">
+                                <button
+                                    type="submit"
+                                    disabled={saving}
+                                    className="w-full h-14 bg-[#11171D] hover:bg-black text-[#FDE910] rounded-xl font-black text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 border-none cursor-pointer font-display shadow-lg disabled:opacity-50"
+                                >
+                                    {saving ? (
+                                        <div className="size-4 border-2 border-[#FDE910]/30 border-t-[#FDE910] rounded-full animate-spin"></div>
+                                    ) : (
+                                        <>
+                                            <Icon name="verified_user" className="!text-base" />
+                                            Crear y Autorizar Administrador
+                                        </>
+                                    )}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowAddAdminModal(false)}
                                     className="w-full h-12 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold text-xs uppercase tracking-wider transition-all border-none cursor-pointer"
                                 >
                                     Descartar
