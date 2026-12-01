@@ -19,7 +19,7 @@ export const CommunityTab: React.FC<{ profile: any }> = ({ profile }) => {
     try {
       // Fetch upcoming events
       const { data: eventsData } = await supabase
-        .from('community_events')
+        .from('events')
         .select('*')
         .eq('is_active', true)
         .gte('event_date', new Date().toISOString())

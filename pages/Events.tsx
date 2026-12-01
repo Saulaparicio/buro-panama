@@ -14,21 +14,30 @@ const Events: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'upcoming' | 'past'>('upcoming');
 
   useEffect(() => {
-    fetchEvents();
+    if (tenant?.id) {
+      fetchEvents();
+    }
     fetchUserRsvps();
-  }, []);
+  }, [tenant?.id]);
 
   const fetchEvents = async () => {
+    if (!tenant?.id) return;
     try {
       setLoading(true);
       const { data, error } = await supabase
         .from('events')
         .select('*, rsvps_count:event_rsvps(count)')
-        .eq('tenant_id', tenant?.id)
+        .eq('tenant_id', tenant.id)
         .order('event_date', { ascending: true });
 
       if (error) throw error;
-      setEvents(data || []);
+      const formatted = (data || []).map((ev: any) => ({
+        ...ev,
+        rsvps_count: Array.isArray(ev.rsvps_count)
+          ? (ev.rsvps_count[0]?.count ?? 0)
+          : (typeof ev.rsvps_count === 'object' && ev.rsvps_count !== null ? (ev.rsvps_count.count ?? 0) : (ev.rsvps_count ?? 0))
+      }));
+      setEvents(formatted);
     } catch (err) {
       console.error('Error fetching events:', err);
     } finally {
