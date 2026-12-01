@@ -13,43 +13,113 @@ const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [infoMessage, setInfoMessage] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [rememberSession, setRememberSession] = useState(true);
+  const [needsOtp, setNeedsOtp] = useState(false);
+  const [otpToken, setOtpToken] = useState('');
+
+  const completeAdminSignIn = async (userId: string) => {
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', userId)
+      .single();
+
+    if (profileError || !profile) {
+      throw new Error('No se pudo encontrar el perfil de usuario asociado.');
+    }
+
+    const role = profile.role;
+    if (role === 'admin' || role === 'staff') {
+      onLoginSuccess(role);
+      navigate('/welcome', { state: { from: '/admin' } });
+    } else {
+      await supabase.auth.signOut();
+      throw new Error('Acceso restringido. Esta cuenta no posee autorización de administración.');
+    }
+  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
+    setInfoMessage(null);
 
     try {
       const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
         email: email.trim().toLowerCase(),
         password
       });
-      if (authError) throw authError;
+      if (authError) {
+        if (authError.message?.toLowerCase().includes('email not confirmed')) {
+          setNeedsOtp(true);
+          setInfoMessage('Tu correo aún no está confirmado. Ingresa el código de verificación enviado a tu bandeja.');
+          return;
+        }
+        throw authError;
+      }
 
       if (authData?.user) {
-        const { data: profile, error: profileError } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('id', authData.user.id)
-          .single();
-
-        if (profileError || !profile) {
-          throw new Error('No se pudo encontrar el perfil de usuario asociado.');
-        }
-
-        const role = profile.role;
-        if (role === 'admin' || role === 'staff') {
-          onLoginSuccess(role);
-          navigate('/welcome', { state: { from: '/admin' } });
-        } else {
-          await supabase.auth.signOut();
-          throw new Error('Acceso restringido. Esta cuenta no posee autorización de administración.');
-        }
+        await completeAdminSignIn(authData.user.id);
       }
     } catch (err: any) {
       setError(err.message || 'Error en la autenticación del administrador.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim() || !otpToken.trim()) {
+      setError('Ingresa tu correo institucional y el código de verificación.');
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+    setInfoMessage(null);
+
+    try {
+      const { data, error: otpError } = await supabase.auth.verifyOtp({
+        email: email.trim().toLowerCase(),
+        token: otpToken.trim(),
+        type: 'signup'
+      });
+      if (otpError) throw otpError;
+
+      if (data?.user) {
+        await completeAdminSignIn(data.user.id);
+      } else {
+        throw new Error('No se pudo verificar el código.');
+      }
+    } catch (err: any) {
+      setError(err.message || 'Código inválido o expirado. Intenta nuevamente.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    if (!email.trim()) {
+      setError('Ingresa primero tu correo institucional para reenviar el código.');
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+    setInfoMessage(null);
+
+    try {
+      const { error: resendErr } = await supabase.auth.resend({
+        type: 'signup',
+        email: email.trim().toLowerCase()
+      });
+      if (resendErr) throw resendErr;
+      setInfoMessage(`Código reenviado a ${email.trim().toLowerCase()}.`);
+    } catch (err: any) {
+      setError(err.message || 'No se pudo reenviar el código de verificación.');
     } finally {
       setLoading(false);
     }
@@ -195,6 +265,14 @@ const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
                 </p>
               </div>
 
+              {/* Info Message */}
+              {infoMessage && (
+                <div className="p-4 bg-amber-50 border border-amber-200 text-amber-800 rounded-2xl text-xs font-semibold flex items-center gap-3 animate-fade">
+                  <Icon name="mark_email_read" className="!text-lg shrink-0 text-amber-600" />
+                  <span className="flex-1">{infoMessage}</span>
+                </div>
+              )}
+
               {/* Error Message */}
               {error && (
                 <div className="p-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-2xl text-xs font-semibold flex items-center gap-3 animate-fade">
@@ -204,6 +282,81 @@ const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
               )}
 
               {/* Form */}
+              {needsOtp ? (
+                <form onSubmit={handleVerifyOtp} className="space-y-5">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-stone-600 uppercase tracking-wider block">
+                      Correo Institucional
+                    </label>
+                    <div className="relative flex items-center border border-stone-200 rounded-xl px-4 bg-stone-50/50 focus-within:bg-white focus-within:border-[#11171D] focus-within:ring-1 focus-within:ring-[#11171D] transition-all">
+                      <Icon name="mail" className="!text-lg text-stone-400 mr-2.5 shrink-0" />
+                      <input
+                        type="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="control-buro@buropanama.com"
+                        className="w-full py-3.5 text-sm font-medium text-[#11171D] placeholder:text-stone-400 focus:outline-none bg-transparent"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-stone-600 uppercase tracking-wider block">
+                      Código de Verificación (6 dígitos)
+                    </label>
+                    <div className="relative flex items-center border border-stone-200 rounded-xl px-4 bg-stone-50/50 focus-within:bg-white focus-within:border-[#11171D] focus-within:ring-1 focus-within:ring-[#11171D] transition-all">
+                      <Icon name="pin" className="!text-lg text-stone-400 mr-2.5 shrink-0" />
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        required
+                        value={otpToken}
+                        onChange={(e) => setOtpToken(e.target.value)}
+                        placeholder="123456"
+                        className="w-full py-3.5 text-base font-mono tracking-[0.35em] text-[#11171D] placeholder:text-stone-400 focus:outline-none bg-transparent"
+                      />
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full py-4 bg-[#FDE910] hover:bg-yellow-300 text-[#11171D] rounded-xl text-xs font-black uppercase tracking-[0.2em] transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2.5 active:scale-[0.99] disabled:opacity-50"
+                  >
+                    {loading ? (
+                      <div className="size-4 border-2 border-[#11171D] border-t-transparent rounded-full animate-spin" />
+                    ) : (
+                      <>
+                        <Icon name="verified_user" className="!text-base" />
+                        Confirmar Código y Entrar
+                      </>
+                    )}
+                  </button>
+
+                  <div className="flex items-center justify-between pt-1">
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={handleResendOtp}
+                      className="text-[11px] font-bold uppercase tracking-wider text-stone-500 hover:text-[#11171D] transition-colors"
+                    >
+                      Reenviar código
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNeedsOtp(false);
+                        setError(null);
+                        setInfoMessage(null);
+                      }}
+                      className="text-[11px] font-bold uppercase tracking-wider text-stone-500 hover:text-[#11171D] transition-colors"
+                    >
+                      Volver al acceso
+                    </button>
+                  </div>
+                </form>
+              ) : (
               <form onSubmit={handleLogin} className="space-y-5">
                 {/* Email Field */}
                 <div className="space-y-1.5">
@@ -303,7 +456,21 @@ const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
                     </>
                   )}
                 </button>
+                <div className="text-center pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNeedsOtp(true);
+                      setError(null);
+                      setInfoMessage(null);
+                    }}
+                    className="text-[11px] font-bold uppercase tracking-wider text-stone-400 hover:text-[#11171D] transition-colors"
+                  >
+                    ¿Tienes un código de verificación?
+                  </button>
+                </div>
               </form>
+              )}
 
               {/* Fast links */}
               <div className="pt-6 border-t border-stone-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500">
