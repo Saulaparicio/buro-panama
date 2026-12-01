@@ -159,14 +159,27 @@ const MemberDetail: React.FC = () => {
 
     const handleDeleteMember = async () => {
         if (!id) return;
-        if (!window.confirm('¿Está seguro de que desea eliminar permanentemente este usuario?')) return;
+        if (!window.confirm('¿Está seguro de que desea eliminar permanentemente este usuario de la plataforma y de Supabase Auth?')) return;
         setSaving(true);
         try {
-            const { error } = await supabase
-                .from('profiles')
-                .delete()
-                .eq('id', id);
-            if (error) throw error;
+            const { error: rpcError } = await supabase.rpc('admin_delete_user', {
+                target_user_id: id
+            });
+
+            if (rpcError) {
+                const isMissingRpc = rpcError.code === 'PGRST202' || rpcError.code === '42883' || rpcError.message?.includes('admin_delete_user');
+                if (!isMissingRpc) throw rpcError;
+
+                const { error, count } = await supabase
+                    .from('profiles')
+                    .delete({ count: 'exact' })
+                    .eq('id', id);
+                if (error) throw error;
+                if (!count) {
+                    throw new Error('No se pudo eliminar el perfil en Supabase (falta ejecutar la migración supabase/03_admin_delete_user.sql).');
+                }
+            }
+
             toast.success('Usuario eliminado exitosamente');
             navigate('/admin/members');
         } catch (err: any) {
