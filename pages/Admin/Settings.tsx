@@ -709,7 +709,7 @@ const Settings: React.FC = () => {
                         : 'Tu cuenta de administrador ha sido autorizada. Revisa tu bandeja para configurar tu contraseña e ingresar al Centro de Control.',
                     details: [
                         { label: 'Correo', value: cleanEmail },
-                        { label: 'Rol', value: systemRoles.find(r => r.id === newAdminForm.role)?.name || newAdminForm.role },
+                        { label: 'Rol', value: defaultRoles.find(r => r.id === newAdminForm.role)?.name || newAdminForm.role },
                         { label: 'Sede', value: newAdminForm.venue },
                         ...(rawPassword ? [{ label: 'Contraseña temporal', value: rawPassword }] : [])
                     ],
