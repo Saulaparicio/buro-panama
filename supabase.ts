@@ -5,6 +5,29 @@ const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'sb_publishabl
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
+/**
+ * Create a new Supabase Auth user using an ephemeral client so the
+ * currently logged-in admin session is not replaced.
+ */
+export const signUpWithoutSessionSwitch = async (
+    email: string,
+    password: string,
+    metadata?: Record<string, any>
+) => {
+    const ephemeralClient = createClient(supabaseUrl, supabaseAnonKey, {
+        auth: {
+            persistSession: false,
+            autoRefreshToken: false,
+            detectSessionInUrl: false,
+        },
+    });
+    return ephemeralClient.auth.signUp({
+        email,
+        password,
+        options: metadata ? { data: metadata } : undefined,
+    });
+};
+
 // ─────────────────────────────────────────────
 // Email Notification Helpers (SMTP via Supabase Edge Function `send-email`)
 // ─────────────────────────────────────────────

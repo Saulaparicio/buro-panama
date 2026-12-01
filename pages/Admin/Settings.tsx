@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../../supabase';
+import { supabase, signUpWithoutSessionSwitch } from '../../supabase';
 import { useTenant } from '../../contexts/TenantContext';
 import { toast } from 'react-hot-toast';
 import confetti from 'canvas-confetti';
@@ -578,6 +578,12 @@ const Settings: React.FC = () => {
             return;
         }
 
+        const rawPassword = newAdminForm.password.trim();
+        if (rawPassword && rawPassword.length < 6) {
+            toast.error('La contraseña temporal debe tener al menos 6 caracteres.');
+            return;
+        }
+
         try {
             setSaving(true);
             const cleanEmail = newAdminForm.email.trim().toLowerCase();
@@ -596,8 +602,75 @@ const Settings: React.FC = () => {
             };
 
             let adminId = existingProfile?.id;
+            let needsEmailConfirm = false;
+            let sentResetLink = false;
 
-            if (existingProfile) {
+            if (!existingProfile || rawPassword) {
+                const passwordToUse = rawPassword || `${crypto.randomUUID()}Aa1!`;
+                const { data: authData, error: authErr } = await signUpWithoutSessionSwitch(
+                    cleanEmail,
+                    passwordToUse,
+                    {
+                        name: newAdminForm.name.trim(),
+                        full_name: newAdminForm.name.trim(),
+                        role: 'admin'
+                    }
+                );
+
+                if (authErr) {
+                    const msg = authErr.message?.toLowerCase() || '';
+                    const isAlreadyRegistered = msg.includes('already registered') || msg.includes('already exists');
+                    if (isAlreadyRegistered && existingProfile) {
+                        // Existing Auth user being promoted/updated in profiles
+                        const { error: updErr } = await supabase
+                            .from('profiles')
+                            .update({
+                                name: newAdminForm.name.trim(),
+                                role: 'admin',
+                                status: 'active',
+                                settings: updatedSettings
+                            })
+                            .eq('id', existingProfile.id);
+
+                        if (updErr) throw updErr;
+                    } else if (isAlreadyRegistered) {
+                        throw new Error('Este correo ya está registrado en Auth pero no tiene perfil en la tabla profiles.');
+                    } else {
+                        throw authErr;
+                    }
+                } else if (authData?.user) {
+                    adminId = authData.user.id;
+                    needsEmailConfirm = !authData.session;
+
+                    // If an orphaned profile (without Auth account) existed under a different UUID, remove it first
+                    if (existingProfile && existingProfile.id !== adminId) {
+                        await supabase.from('profiles').delete().eq('id', existingProfile.id);
+                    }
+
+                    const { error: upsertErr } = await supabase
+                        .from('profiles')
+                        .upsert([{
+                            id: adminId,
+                            name: newAdminForm.name.trim(),
+                            email: cleanEmail,
+                            role: 'admin',
+                            status: 'active',
+                            tenant_id: tenant?.id,
+                            settings: updatedSettings
+                        }], { onConflict: 'id' });
+
+                    if (upsertErr) throw upsertErr;
+
+                    if (!rawPassword) {
+                        const { error: resetErr } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
+                            redirectTo: `${window.location.origin}/#/reset-password`
+                        });
+                        if (!resetErr) {
+                            sentResetLink = true;
+                        }
+                    }
+                }
+            } else {
                 const { error: updErr } = await supabase
                     .from('profiles')
                     .update({
@@ -609,21 +682,6 @@ const Settings: React.FC = () => {
                     .eq('id', existingProfile.id);
 
                 if (updErr) throw updErr;
-            } else {
-                adminId = crypto.randomUUID();
-                const { error: insErr } = await supabase
-                    .from('profiles')
-                    .insert([{
-                        id: adminId,
-                        name: newAdminForm.name.trim(),
-                        email: cleanEmail,
-                        role: 'admin',
-                        status: 'active',
-                        tenant_id: tenant?.id,
-                        settings: updatedSettings
-                    }]);
-
-                if (insErr) throw insErr;
             }
 
             // Sync with staff_list
@@ -639,7 +697,13 @@ const Settings: React.FC = () => {
             setStaffList(updatedStaff);
             await saveSettingsSection({ staff_list: updatedStaff }, 'ADMINISTRADOR AUTORIZADO');
 
-            toast.success(`Administrador ${newAdminForm.name} autorizado con éxito.`);
+            if (sentResetLink) {
+                toast.success(`Administrador ${newAdminForm.name} creado. Se envió enlace para configurar contraseña.`);
+            } else if (needsEmailConfirm) {
+                toast.success(`Administrador ${newAdminForm.name} creado. Debe confirmar su correo antes de ingresar.`);
+            } else {
+                toast.success(`Administrador ${newAdminForm.name} autorizado con éxito.`);
+            }
             confetti({
                 particleCount: 90,
                 spread: 60,
