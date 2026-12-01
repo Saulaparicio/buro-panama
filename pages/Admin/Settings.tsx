@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase, signUpWithoutSessionSwitch, sendAlertEmail } from '../../supabase';
+import { supabase, signUpWithoutSessionSwitch, signInWithoutSessionSwitch, sendAlertEmail } from '../../supabase';
 import { useTenant } from '../../contexts/TenantContext';
 import { toast } from 'react-hot-toast';
 import confetti from 'canvas-confetti';
@@ -620,10 +620,28 @@ const Settings: React.FC = () => {
                 const msg = authErr.message?.toLowerCase() || '';
                 const isAlreadyRegistered = msg.includes('already registered') || msg.includes('already exists');
                 if (isAlreadyRegistered && existingProfile) {
+                    let syncedAuthId = existingProfile.id;
+
+                    if (rawPassword) {
+                        const { data: signInData } = await signInWithoutSessionSwitch(cleanEmail, rawPassword);
+                        if (signInData?.user?.id) {
+                            syncedAuthId = signInData.user.id;
+                            adminId = syncedAuthId;
+                        } else {
+                            const { error: resetErr } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
+                                redirectTo: `${window.location.origin}/#/reset-password`
+                            });
+                            if (!resetErr) {
+                                sentResetLink = true;
+                            }
+                        }
+                    }
+
                     // Existing Auth user being promoted/updated in profiles
                     const { error: updErr } = await supabase
                         .from('profiles')
                         .update({
+                            id: syncedAuthId,
                             name: newAdminForm.name.trim(),
                             role: 'admin',
                             status: 'active',

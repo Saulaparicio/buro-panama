@@ -28,6 +28,17 @@ export const signUpWithoutSessionSwitch = async (
     });
 };
 
+export const signInWithoutSessionSwitch = async (email: string, password: string) => {
+    const ephemeralClient = createClient(supabaseUrl, supabaseAnonKey, {
+        auth: {
+            persistSession: false,
+            autoRefreshToken: false,
+            detectSessionInUrl: false,
+        },
+    });
+    return ephemeralClient.auth.signInWithPassword({ email, password });
+};
+
 // ─────────────────────────────────────────────
 // Email Notification Helpers (SMTP via Supabase Edge Function `send-email`)
 // ─────────────────────────────────────────────
