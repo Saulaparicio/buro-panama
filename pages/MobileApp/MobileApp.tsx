@@ -48,7 +48,7 @@ const MobileApp: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F9F9FB] text-[#111111] flex flex-col font-sans selection:bg-[#FDE910] selection:text-black">
+    <div className="min-h-[100dvh] bg-[#F9F9FB] text-[#111111] flex flex-col font-sans selection:bg-[#FDE910] selection:text-black">
       <TopHeader profile={profile} isOnline={isOnline} />
       
       <main className="flex-1 w-full overflow-y-auto no-scrollbar pb-[100px]">

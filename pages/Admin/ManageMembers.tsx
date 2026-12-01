@@ -187,7 +187,7 @@ const ManageMembers: React.FC = () => {
     });
 
     return (
-        <div className="space-y-12 animate-fade pb-32 max-w-[1600px] mx-auto px-6 md:px-12">
+        <div className="space-y-8 sm:space-y-12 animate-fade pb-12 max-w-[1600px] mx-auto px-1 sm:px-4 md:px-6">
             {/* SaaS Actions Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-8 mb-10">
                 <div className="flex items-center gap-6">
@@ -227,27 +227,27 @@ const ManageMembers: React.FC = () => {
             </div>
 
             {/* Modern Search & Filters Area */}
-            <section className="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm space-y-8">
-                <div className="flex flex-col md:flex-row items-center gap-8">
+            <section className="bg-white p-4 sm:p-8 rounded-3xl sm:rounded-[2rem] border border-slate-100 shadow-sm space-y-4 sm:space-y-8">
+                <div className="flex flex-col md:flex-row items-stretch md:items-center gap-4 sm:gap-6">
                     <div className="flex-1 relative w-full">
-                        <Icon name="search" className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-400 !text-xl" />
+                        <Icon name="search" className="absolute left-4 sm:left-6 top-1/2 -translate-y-1/2 text-slate-400 !text-lg sm:!text-xl pointer-events-none" />
                         <input
                             type="text"
                             placeholder="Buscar por nombre, email o empresa..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full h-14 pl-16 pr-6 bg-slate-50 border border-slate-100 rounded-2xl text-sm focus:outline-none focus:border-indigo-500 focus:bg-white transition-all text-slate-700 placeholder:text-slate-300"
+                            className="w-full h-12 sm:h-14 pl-12 sm:pl-16 pr-4 sm:pr-6 bg-slate-50 border border-slate-100 rounded-2xl text-xs sm:text-sm focus:outline-none focus:border-indigo-500 focus:bg-white transition-all text-slate-700 placeholder:text-slate-400"
                         />
                     </div>
 
-                    <div className="flex p-1.5 bg-slate-50 rounded-2xl border border-slate-100 w-full md:w-auto">
+                    <div className="flex p-1 bg-slate-50 rounded-2xl border border-slate-100 w-full md:w-auto">
                         {['all', 'admin', 'member'].map(role => (
                             <button
                                 key={role}
                                 onClick={() => setFilterRole(role)}
-                                className={`px-8 h-11 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-all ${filterRole === role
+                                className={`flex-1 md:flex-none px-3 sm:px-7 h-10 sm:h-11 rounded-xl text-[10px] font-bold uppercase tracking-wider sm:tracking-widest transition-all cursor-pointer border-none ${filterRole === role
                                     ? 'bg-white text-slate-900 shadow-md'
-                                    : 'text-slate-400 hover:text-slate-700'
+                                    : 'bg-transparent text-slate-500 hover:text-slate-700'
                                     }`}
                             >
                                 {role === 'all' ? 'Todos' : role === 'admin' ? 'Admins' : 'Miembros'}

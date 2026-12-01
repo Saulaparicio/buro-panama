@@ -853,7 +853,7 @@ const Settings: React.FC = () => {
     const currentRole = roles.find(r => r.id === selectedRoleKey) || roles[0];
 
     return (
-        <div className="max-w-[1240px] mx-auto space-y-10 animate-fade pb-32 px-4 sm:px-6">
+        <div className="max-w-[1240px] mx-auto space-y-6 sm:space-y-10 animate-fade pb-12 px-1 sm:px-4">
             {/* Header */}
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-4">
                 <div>

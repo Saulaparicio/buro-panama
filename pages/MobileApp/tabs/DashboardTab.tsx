@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { TabValue } from '../components/BottomNav';
 import { supabase } from '../../../supabase';
 import { format, isToday, isTomorrow } from 'date-fns';
@@ -156,6 +157,46 @@ export const DashboardTab: React.FC<{ profile: any; onNavigate: (tab: TabValue) 
               Hacer una reserva
             </button>
           </div>
+        )}
+      </div>
+
+      {/* Ecosystem Quick Navigation */}
+      <div className="pt-2 space-y-3">
+        <h2 className="text-xs font-bold uppercase tracking-widest text-gray-400">Explorar Buró Panamá</h2>
+        <div className="grid grid-cols-2 gap-3">
+          {[
+            { to: '/plans', label: 'Planes', sub: 'Membresías', icon: 'workspace_premium' },
+            { to: '/events', label: 'Eventos', sub: 'Agenda cultural', icon: 'local_activity' },
+            { to: '/benefits', label: 'Beneficios', sub: 'Alianzas socios', icon: 'loyalty' },
+            { to: '/guests', label: 'Invitados', sub: 'Registrar visita', icon: 'person_add' },
+          ].map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className="bg-white border border-gray-100 rounded-2xl p-3.5 shadow-sm flex items-center gap-3 active:scale-95 transition-transform"
+            >
+              <div className="size-9 rounded-xl bg-[#F9F9FB] border border-gray-100 flex items-center justify-center shrink-0 text-[#111111]">
+                <Icon name={item.icon} className="!text-lg" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-black uppercase text-[#111111] truncate">{item.label}</p>
+                <p className="text-[10px] text-gray-400 font-medium truncate">{item.sub}</p>
+              </div>
+            </Link>
+          ))}
+        </div>
+
+        {(profile?.role === 'admin' || profile?.role === 'staff') && (
+          <Link
+            to="/admin"
+            className="w-full p-4 bg-[#111111] text-[#FDE910] rounded-2xl shadow-md flex items-center justify-between active:scale-98 transition-transform"
+          >
+            <span className="flex items-center gap-2.5 text-xs font-black uppercase tracking-wider">
+              <Icon name="admin_panel_settings" className="!text-lg" />
+              Ir a Consola Admin
+            </span>
+            <Icon name="arrow_forward" className="!text-base" />
+          </Link>
         )}
       </div>
     </div>

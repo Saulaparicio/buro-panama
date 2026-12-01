@@ -273,7 +273,7 @@ const ManageReservations: React.FC = () => {
     });
 
     return (
-        <div className="space-y-12 pb-32 max-w-[1600px] mx-auto px-6 md:px-12">
+        <div className="space-y-8 sm:space-y-12 pb-12 max-w-[1600px] mx-auto px-1 sm:px-4 md:px-6">
             {/* SaaS Actions Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-8 mb-10">
                 <div className="flex items-center gap-6">
@@ -346,13 +346,13 @@ const ManageReservations: React.FC = () => {
                     />
                 </div>
             ) : viewMode === 'calendar' ? (
-                <div className="card-workspace group/calendar fc-theme-custom min-h-[900px] overflow-visible">
-                    <div className="p-6 lg:p-10">
+                <div className="card-workspace group/calendar fc-theme-custom min-h-[500px] sm:min-h-[900px] overflow-x-auto">
+                    <div className="p-1 sm:p-6 lg:p-10">
                         <div className="absolute inset-0 bg-[radial-gradient(var(--on-surface)_0.5px,transparent_0.5px)] [background-size:24px_24px] opacity-[0.03] pointer-events-none rounded-[2rem]"></div>
                         <FullCalendar
                             ref={calendarRef}
                             plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin, listPlugin]}
-                            initialView="timeGridWeek"
+                            initialView={typeof window !== 'undefined' && window.innerWidth < 768 ? 'listWeek' : 'timeGridWeek'}
                             events={events}
                             editable={true}
                             selectable={false}

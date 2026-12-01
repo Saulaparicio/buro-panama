@@ -460,7 +460,7 @@ const ManageQuotes: React.FC = () => {
   };
 
   return (
-    <div className="space-y-10 animate-fade pb-24 max-w-[1600px] mx-auto px-6 md:px-10">
+    <div className="space-y-6 sm:space-y-10 animate-fade pb-12 max-w-[1600px] mx-auto px-1 sm:px-4 md:px-6">
       {/* Header section */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
         <div>

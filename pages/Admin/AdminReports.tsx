@@ -160,12 +160,12 @@ const AdminReports: React.FC = () => {
     );
 
     return (
-        <div className="space-y-12 animate-fade pb-32 max-w-[1600px] mx-auto px-6 md:px-12">
+        <div className="space-y-8 sm:space-y-12 animate-fade pb-12 max-w-[1600px] mx-auto px-1 sm:px-4 md:px-6">
             {/* SaaS Actions Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-8 mb-10">
-                <div className="flex items-center gap-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6 mb-6 sm:mb-10">
+                <div className="flex flex-wrap items-center gap-3 sm:gap-6">
                     <div className="flex bg-white p-1.5 rounded-xl border border-slate-100 shadow-sm">
-                        <div className="px-6 py-2 rounded-lg text-xs font-bold uppercase tracking-widest bg-slate-900 text-white shadow-lg flex items-center gap-2">
+                        <div className="px-4 sm:px-6 py-2 rounded-lg text-xs font-bold uppercase tracking-widest bg-slate-900 text-white shadow-lg flex items-center gap-2">
                             <Icon name="analytics" className="!text-lg" />
                             Estadísticas
                         </div>
@@ -173,21 +173,21 @@ const AdminReports: React.FC = () => {
                     
                     <div className="h-8 w-[1px] bg-slate-200 hidden md:block"></div>
 
-                    <div className="flex items-center gap-4 bg-white border border-slate-100 px-4 py-2 rounded-xl shadow-sm">
-                        <Icon name="calendar_today" className="!text-base text-slate-400" />
-                        <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2.5 sm:gap-4 bg-white border border-slate-100 px-3 sm:px-4 py-2 rounded-xl shadow-sm w-full sm:w-auto justify-between sm:justify-start">
+                        <Icon name="calendar_today" className="!text-base text-slate-400 shrink-0" />
+                        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
                             <input 
                                 type="date" 
                                 value={dateRange.start} 
                                 onChange={e => setDateRange({...dateRange, start: e.target.value})} 
-                                className="text-[10px] font-bold bg-transparent border-none p-0 focus:ring-0 text-slate-700 w-24 cursor-pointer uppercase tracking-widest" 
+                                className="text-[10px] font-bold bg-transparent border-none p-0 focus:ring-0 text-slate-700 w-[105px] cursor-pointer uppercase tracking-wider" 
                             />
                             <span className="text-slate-300">—</span>
                             <input 
                                 type="date" 
                                 value={dateRange.end} 
                                 onChange={e => setDateRange({...dateRange, end: e.target.value})} 
-                                className="text-[10px] font-bold bg-transparent border-none p-0 focus:ring-0 text-slate-700 w-24 cursor-pointer uppercase tracking-widest" 
+                                className="text-[10px] font-bold bg-transparent border-none p-0 focus:ring-0 text-slate-700 w-[105px] cursor-pointer uppercase tracking-wider" 
                             />
                         </div>
                     </div>
@@ -196,9 +196,9 @@ const AdminReports: React.FC = () => {
                 <div className="flex items-center gap-4">
                     <button 
                         onClick={handleExportData} 
-                        className="px-6 py-3 bg-slate-900 text-white rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-black transition-all flex items-center gap-3 shadow-lg shadow-slate-200 border-none cursor-pointer"
+                        className="w-full sm:w-auto justify-center px-5 py-3 bg-slate-900 text-white rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-black transition-all flex items-center gap-2.5 shadow-lg shadow-slate-200 border-none cursor-pointer"
                     >
-                        <Icon name="download" className="!text-xl" />
+                        <Icon name="download" className="!text-lg" />
                         Exportar CSV
                     </button>
                 </div>

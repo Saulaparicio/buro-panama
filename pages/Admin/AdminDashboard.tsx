@@ -469,7 +469,7 @@ const AdminDashboard: React.FC = () => {
   };
 
   return (
-    <div className="max-w-[1440px] mx-auto space-y-8 animate-fade pb-32 px-4 md:px-8">
+    <div className="max-w-[1440px] mx-auto space-y-6 sm:space-y-8 animate-fade pb-12 px-1 sm:px-4 md:px-6">
       {/* 1. Header Area matching the image */}
       <div className="mb-10">
         <h1 className="text-3xl font-black text-slate-900 tracking-tight uppercase">
