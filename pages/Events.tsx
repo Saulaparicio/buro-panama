@@ -95,12 +95,12 @@ const Events: React.FC = () => {
 
         if (event && profile) {
           sendRsvpEmail({
-            to: profile.email || user.email,
-            memberName: profile.name || user.email,
+            to: profile.email || user.email || '',
+            memberName: profile.name || user.email || 'Socio',
             eventName: event.title,
             eventDate: `${new Date(event.event_date).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} a las ${new Date(event.event_date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`,
             eventLocation: event.location,
-            tenantId: ''
+            tenantId: tenant?.id || event.tenant_id
           }).catch(err => console.error('Error sending RSVP email:', err));
         }
       }

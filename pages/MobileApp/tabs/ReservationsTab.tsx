@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../../../supabase';
+import { supabase, sendReservationEmail } from '../../../supabase';
 import { format, addDays, isSameDay, parseISO, setHours, setMinutes, startOfDay } from 'date-fns';
 import { es } from 'date-fns/locale';
 import toast from 'react-hot-toast';
@@ -90,17 +90,29 @@ export const ReservationsTab: React.FC<{ profile: any }> = ({ profile }) => {
       const startTime = setMinutes(setHours(selectedDate, hours), minutes);
       const endTime = setHours(startTime, hours + 1); // 1 hour duration
 
+      const refCode = `RES-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
       const { error } = await supabase.from('reservations').insert({
         tenant_id: profile.tenant_id,
         space_id: selectedSpace.id,
         member_id: profile.id,
         start_time: startTime.toISOString(),
         end_time: endTime.toISOString(),
-        status: 'pending',
-        reference_code: `RES-${Math.random().toString(36).substring(2, 8).toUpperCase()}`
+        status: 'confirmed',
+        reference_code: refCode
       });
 
       if (error) throw error;
+
+      if (profile.email) {
+        sendReservationEmail({
+          to: profile.email,
+          memberName: profile.name || 'Socio Buró',
+          spaceName: selectedSpace.name,
+          reservationDate: `${format(startTime, "EEEE d 'de' MMMM yyyy", { locale: es })} • ${format(startTime, 'HH:mm')} - ${format(endTime, 'HH:mm')}`,
+          referenceCode: refCode,
+          tenantId: profile.tenant_id
+        }).catch(err => console.error('Mobile reservation email error:', err));
+      }
 
       toast.success('Reserva confirmada');
       checkAvailability(); // refresh availability

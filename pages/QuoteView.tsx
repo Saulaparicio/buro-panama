@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { supabase } from '../supabase';
+import { supabase, sendQuoteAcceptedEmail } from '../supabase';
 import { Quote } from '../types';
 import { Icon } from '../components/ui/Icon';
 import { LabeledProgressIndicator } from '../components/ui/LabeledProgressIndicator';
@@ -56,6 +56,13 @@ const QuoteView: React.FC = () => {
             if (error) throw error;
             setAccepted(true);
             setShowSuccessModal(true);
+
+            // Notify Admin (Alert) & Client (Receipt) via SMTP Edge Function
+            sendQuoteAcceptedEmail({
+                quoteId: quote.id,
+                quoteUrl: window.location.href,
+                tenantId: quote.tenant_id
+            }).catch(err => console.error('Error sending quote acceptance alert:', err));
         } catch (err) {
             console.error('Error accepting quote:', err);
         }

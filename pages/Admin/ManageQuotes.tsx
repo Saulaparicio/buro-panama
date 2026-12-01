@@ -327,7 +327,7 @@ const ManageQuotes: React.FC = () => {
       if (data && data[0]) {
         const quote = data[0];
         const quoteUrl = `${window.location.origin}/#/quote/${quote.id}`;
-        await sendQuoteEmail({
+        const emailResult = await sendQuoteEmail({
           to: newQuoteClient.clientEmail,
           clientName: newQuoteClient.clientName,
           quoteId: quote.id,
@@ -337,9 +337,14 @@ const ManageQuotes: React.FC = () => {
           quoteUrl,
           tenantId: tenant.id
         });
+        if (emailResult.error) {
+          toast.error(`Cotización guardada, pero falló el envío SMTP: ${emailResult.error.message}`);
+        } else {
+          toast.success('COTIZACIÓN CREADA Y ENVIADA POR SMTP');
+        }
+      } else {
+        toast.success('COTIZACIÓN CREADA');
       }
-
-      toast.success('COTIZACIÓN CREADA Y ENVIADA');
       confetti({
         particleCount: 150,
         spread: 70,

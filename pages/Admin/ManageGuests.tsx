@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { supabase } from '../../supabase';
+import { supabase, sendAlertEmail } from '../../supabase';
 import { Guest } from '../../types';
+import { useTenant } from '../../contexts/TenantContext';
 import { toast } from 'react-hot-toast';
 import confetti from 'canvas-confetti';
 import { Icon } from '../../components/ui/Icon';
 import { LabeledProgressIndicator } from '../../components/ui/LabeledProgressIndicator';
 
 const ManageGuests: React.FC = () => {
+    const { tenant } = useTenant();
     const [guests, setGuests] = useState<Guest[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
@@ -59,7 +61,24 @@ const ManageGuests: React.FC = () => {
                     origin: { y: 0.6 },
                     colors: ['#FDE910', '#11171D', '#FFFFFF']
                 });
-                toast.success('INVITADO REGISTRADO');
+                toast.success('INVITADO REGISTRADO EN RECEPCIÓN');
+
+                const guestObj = guests.find(g => g.id === id);
+                const hostEmail = (guestObj?.host as any)?.email;
+                if (guestObj && hostEmail) {
+                    sendAlertEmail({
+                        to: hostEmail,
+                        alertCategory: 'RECEPCIÓN • VISITA',
+                        alertTitle: 'Tu invitado ha llegado a recepción',
+                        alertMessage: `Hola ${(guestObj.host as any)?.name || 'Socio'}, te informamos que tu visitante ya se encuentra registrado en la recepción de Buró Panamá.`,
+                        details: [
+                            { label: 'Invitado', value: guestObj.full_name },
+                            { label: 'Hora de llegada', value: new Date().toLocaleTimeString('es-PA', { hour: '2-digit', minute: '2-digit' }) },
+                            { label: 'Estado', value: 'En Recepción' }
+                        ],
+                        tenantId: tenant?.id
+                    }).catch(err => console.error('Guest arrival alert error:', err));
+                }
             } else {
                 toast.success(`ESTADO: ${status.toUpperCase()}`);
             }

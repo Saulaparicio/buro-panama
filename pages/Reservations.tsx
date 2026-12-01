@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../supabase';
+import { supabase, sendReservationEmail, sendAlertEmail } from '../supabase';
 import {
   format,
   addMonths,
@@ -184,6 +184,35 @@ const Reservations: React.FC<ReservationsProps> = ({ role }) => {
       }]).select('*, space:spaces(*)');
 
       if (error) throw error;
+
+      const bookedSpace = spaces.find(s => s.id === bookingSpaceId);
+      const formattedSlot = `${format(startDateTime, "EEEE d 'de' MMMM yyyy", { locale: es })} • ${bookingStartTime} - ${bookingEndTime}`;
+
+      if (currentUser.email) {
+        sendReservationEmail({
+          to: currentUser.email,
+          memberName: currentUser.user_metadata?.name || currentUser.email.split('@')[0],
+          spaceName: bookedSpace?.name || 'Espacio Buró',
+          reservationDate: formattedSlot,
+          referenceCode: refCode,
+          notes: bookingNotes.trim() || undefined,
+          tenantId: tenant.id
+        }).catch(err => console.error('Member reservation confirmation email error:', err));
+      }
+
+      sendAlertEmail({
+        notifyAdmin: true,
+        alertCategory: 'NUEVA RESERVA DE ESPACIO',
+        alertTitle: `Reserva Confirmada (${refCode})`,
+        alertMessage: `Un socio ha programado una nueva reserva desde el portal de miembros.`,
+        details: [
+          { label: 'Socio', value: currentUser.email || 'Socio' },
+          { label: 'Espacio', value: bookedSpace?.name || 'Espacio' },
+          { label: 'Horario', value: formattedSlot },
+          { label: 'Código', value: refCode }
+        ],
+        tenantId: tenant.id
+      }).catch(err => console.error('Admin reservation alert error:', err));
 
       confetti({
         particleCount: 80,

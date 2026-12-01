@@ -1,4 +1,3 @@
-
 import { createClient } from '@supabase/supabase-js';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://ykzdknkvpbnpxxychzmj.supabase.co';
@@ -7,14 +6,55 @@ const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'sb_publishabl
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 // ─────────────────────────────────────────────
-// Email Notification Helpers (Resend via Edge Functions)
+// Email Notification Helpers (SMTP via Supabase Edge Function `send-email`)
 // ─────────────────────────────────────────────
 
 const invokeEmail = async (body: Record<string, any>) => {
     const { data, error } = await supabase.functions.invoke('send-email', { body });
-    if (error) console.error('Email error:', error);
-    return { data, error };
+    if (error) {
+        console.error('Email invoke error:', error);
+        return { data: null, error };
+    }
+    if (data?.error) {
+        console.error('SMTP delivery error:', data.error);
+        return { data, error: new Error(data.error) };
+    }
+    return { data, error: null };
 };
+
+/** Verify SMTP server TCP/TLS/Auth handshake without sending an email */
+export const verifySmtpConnection = async (params?: {
+    tenantId?: string;
+    smtp?: {
+        host: string;
+        port: number;
+        username: string;
+        password: string;
+        sender_email: string;
+        sender_name: string;
+    };
+}) => invokeEmail({ verifyOnly: true, ...params });
+
+/** Send an operational, commercial or reception alert email */
+export const sendAlertEmail = async (params: {
+    to?: string;
+    notifyAdmin?: boolean;
+    subject?: string;
+    alertCategory?: string;
+    alertTitle: string;
+    alertMessage: string;
+    details?: { label: string; value: string }[];
+    ctaLabel?: string;
+    ctaUrl?: string;
+    tenantId?: string;
+}) => invokeEmail({ type: 'alert', ...params });
+
+/** Notify admin & client when a quote/proposal is accepted */
+export const sendQuoteAcceptedEmail = async (params: {
+    quoteId: string;
+    quoteUrl?: string;
+    tenantId?: string;
+}) => invokeEmail({ type: 'quote_accepted', ...params });
 
 /** Send a quote/proposal email to a client */
 export const sendQuoteEmail = async (params: {
@@ -25,7 +65,7 @@ export const sendQuoteEmail = async (params: {
     total: number;
     notes?: string;
     quoteUrl: string;
-    tenantId: string;
+    tenantId?: string;
 }) => invokeEmail({ type: 'quote', ...params });
 
 /** Send a reservation confirmation email */
@@ -34,7 +74,9 @@ export const sendReservationEmail = async (params: {
     memberName: string;
     spaceName: string;
     reservationDate: string;
-    tenantId: string;
+    referenceCode?: string;
+    notes?: string;
+    tenantId?: string;
 }) => invokeEmail({ type: 'reservation', ...params });
 
 /** Send an RSVP/event confirmation email */
@@ -44,32 +86,32 @@ export const sendRsvpEmail = async (params: {
     eventName: string;
     eventDate: string;
     eventLocation: string;
-    tenantId: string;
+    tenantId?: string;
 }) => invokeEmail({ type: 'rsvp', ...params });
 
 /** Send a welcome email to a new member */
 export const sendWelcomeEmail = async (params: {
     to: string;
     memberName: string;
-    tenantId: string;
+    tenantId?: string;
 }) => invokeEmail({ type: 'welcome', ...params });
 
-// Legacy compat — used by Events.tsx
+// Legacy compat
 export const sendEmailNotification = async (params: {
     to: string;
     subject: string;
     memberName: string;
     reservationDate: string;
     spaceName: string;
-    eventLocation?: string; // New optional parameter
+    eventLocation?: string;
     type?: 'reservation' | 'rsvp';
-    tenantId: string;
+    tenantId?: string;
 }) => {
     if (params.type === 'rsvp') {
         return sendRsvpEmail({
             to: params.to,
             memberName: params.memberName,
-            eventName: params.subject.replace('Confirmación de Registro: ', ''), // Extracting title from subject as a fallback
+            eventName: params.subject.replace('Confirmación de Registro: ', ''),
             eventDate: params.reservationDate,
             eventLocation: params.eventLocation || params.spaceName,
             tenantId: params.tenantId,

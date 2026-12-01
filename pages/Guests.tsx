@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../supabase';
+import { supabase, sendAlertEmail } from '../supabase';
 import { Guest } from '../types';
+import { useTenant } from '../contexts/TenantContext';
 import { toast } from 'react-hot-toast';
 import { Icon } from '../components/ui/Icon';
 
 const Guests: React.FC = () => {
+    const { tenant } = useTenant();
     const [guests, setGuests] = useState<Guest[]>([]);
     const [loading, setLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -54,6 +56,7 @@ const Guests: React.FC = () => {
         setSubmitting(true);
         try {
             const { error } = await supabase.from('guests').insert([{
+                tenant_id: tenant?.id,
                 host_id: user.id,
                 full_name: formData.full_name,
                 email: formData.email,
@@ -65,6 +68,21 @@ const Guests: React.FC = () => {
             }]);
 
             if (error) throw error;
+
+            if (formData.email) {
+                sendAlertEmail({
+                    to: formData.email,
+                    alertCategory: 'PASE DE VISITANTE',
+                    alertTitle: 'Invitación Registrada en BURÓ Panamá',
+                    alertMessage: `Hola ${formData.full_name}, tienes una visita programada en nuestras instalaciones. Presenta este correo o tu identificación al llegar a recepción.`,
+                    details: [
+                        { label: 'Fecha de Visita', value: formData.visit_date },
+                        { label: 'Hora Estimada', value: formData.visit_time || 'Horario hábil' },
+                        { label: 'Notas', value: formData.notes || 'Acceso autorizado por socio anfitrión' }
+                    ],
+                    tenantId: tenant?.id
+                }).catch(err => console.error('Guest pass email error:', err));
+            }
 
             toast.success('Invitado registrado exitosamente');
             setIsModalOpen(false);

@@ -259,7 +259,10 @@ const Settings: React.FC = () => {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [testing, setTesting] = useState(false);
+    const [verifyingSmtp, setVerifyingSmtp] = useState(false);
+    const [smtpVerifiedStatus, setSmtpVerifiedStatus] = useState<'idle' | 'ok' | 'error'>('idle');
     const [testEmail, setTestEmail] = useState('');
+    const [testTemplateType, setTestTemplateType] = useState<'alert' | 'quote' | 'reservation' | 'rsvp' | 'all'>('all');
     const [showTestModal, setShowTestModal] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
 
@@ -803,6 +806,37 @@ const Settings: React.FC = () => {
         }
     };
 
+    const buildSmtpOverride = () => ({
+        host: smtpData.host,
+        port: Number(smtpData.port) || 587,
+        username: smtpData.username,
+        password: smtpData.password,
+        sender_email: smtpData.senderEmail,
+        sender_name: smtpData.senderName
+    });
+
+    const handleVerifySmtpHandshake = async () => {
+        setVerifyingSmtp(true);
+        try {
+            const { data, error } = await supabase.functions.invoke('send-email', {
+                body: {
+                    verifyOnly: true,
+                    tenantId: tenant?.id,
+                    smtp: smtpData.host ? buildSmtpOverride() : undefined
+                }
+            });
+            if (error) throw error;
+            if (data?.error) throw new Error(data.error);
+            setSmtpVerifiedStatus('ok');
+            toast.success(`Conexión SMTP verificada (${data?.host || smtpData.host}:${data?.port || smtpData.port})`);
+        } catch (err: any) {
+            setSmtpVerifiedStatus('error');
+            toast.error(err.message || 'Fallo al verificar handshake SMTP.');
+        } finally {
+            setVerifyingSmtp(false);
+        }
+    };
+
     const handleSendTestEmail = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!testEmail) {
@@ -812,30 +846,78 @@ const Settings: React.FC = () => {
 
         setTesting(true);
         try {
-            const { data, error } = await supabase.functions.invoke('send-email', {
-                body: {
-                    type: 'welcome',
+            const smtpPayload = smtpData.host ? buildSmtpOverride() : undefined;
+            const templatesToSend = testTemplateType === 'all'
+                ? (['alert', 'quote', 'reservation', 'rsvp'] as const)
+                : ([testTemplateType] as const);
+
+            for (const tpl of templatesToSend) {
+                let bodyPayload: Record<string, any> = {
+                    type: tpl,
                     to: testEmail,
-                    memberName: 'Usuario de Prueba SMTP',
                     tenantId: tenant?.id,
-                    smtp: {
-                        host: smtpData.host,
-                        port: smtpData.port,
-                        username: smtpData.username,
-                        password: smtpData.password,
-                        sender_email: smtpData.senderEmail,
-                        sender_name: smtpData.senderName
-                    }
+                    smtp: smtpPayload
+                };
+
+                if (tpl === 'alert') {
+                    bodyPayload = {
+                        ...bodyPayload,
+                        alertCategory: 'ALERTA OPERATIVA • PRUEBA SMTP',
+                        alertTitle: 'Verificación de Canal de Alertas',
+                        alertMessage: 'Este mensaje confirma que el canal de alertas operativas, recepción e inventario de Buró Panamá está conectado correctamente.',
+                        details: [
+                            { label: 'Servidor', value: `${smtpData.host}:${smtpData.port}` },
+                            { label: 'Remitente', value: smtpData.senderEmail },
+                            { label: 'Estado', value: 'Operativo (SSL/TLS)' }
+                        ]
+                    };
+                } else if (tpl === 'quote') {
+                    bodyPayload = {
+                        ...bodyPayload,
+                        clientName: 'Cliente Ejecutivo (Prueba SMTP)',
+                        quoteId: 'DEMO-QUOTE-001',
+                        items: [
+                            { description: 'Plan Premium — Membresía Mensual', quantity: 2, price: 450 },
+                            { description: 'Sala de Reuniones Ejecutiva (Horas Extra)', quantity: 4, price: 25 }
+                        ],
+                        total: 1000,
+                        notes: 'Propuesta de prueba generada desde Configuración Global.',
+                        quoteUrl: `${window.location.origin}/#/admin/quotes`
+                    };
+                } else if (tpl === 'reservation') {
+                    bodyPayload = {
+                        ...bodyPayload,
+                        memberName: 'Socio Residente (Prueba SMTP)',
+                        spaceName: 'Sala de Reuniones Ejecutiva • MMG Tower',
+                        reservationDate: 'Jueves 4 de diciembre de 2026 • 10:00 - 12:00',
+                        referenceCode: 'RES-SMTP01',
+                        notes: 'Pantalla 4K y estación de café Geisha preparada.'
+                    };
+                } else if (tpl === 'rsvp') {
+                    bodyPayload = {
+                        ...bodyPayload,
+                        memberName: 'Socio Residente (Prueba SMTP)',
+                        eventName: 'Sunset Networking & Cata de Café Geisha',
+                        eventDate: 'Jueves 4 de diciembre de 2026 a las 18:00',
+                        eventLocation: 'Terraza Lounge • MMG Tower, Costa del Este'
+                    };
                 }
-            });
 
-            if (error) throw error;
-            if (data && data.error) throw new Error(data.error);
+                const { data, error } = await supabase.functions.invoke('send-email', { body: bodyPayload });
+                if (error) throw error;
+                if (data && data.error) throw new Error(data.error);
+            }
 
-            toast.success('¡Correo de prueba enviado con éxito! Revisa tu bandeja.');
+            setSmtpVerifiedStatus('ok');
+            toast.success(
+                templatesToSend.length > 1
+                    ? `¡4 plantillas de prueba enviadas a ${testEmail}!`
+                    : '¡Correo de prueba enviado con éxito!'
+            );
             setShowTestModal(false);
         } catch (err: any) {
             console.error('SMTP test error:', err);
+            setSmtpVerifiedStatus('error');
             toast.error(err.message || 'Error al enviar el correo de prueba.');
         } finally {
             setTesting(false);
@@ -1978,20 +2060,63 @@ const Settings: React.FC = () => {
                 <div className="bg-white rounded-[2.5rem] border border-slate-200/80 shadow-sm p-8 sm:p-12 max-w-3xl mx-auto space-y-8 animate-slide">
                     <div className="flex flex-col sm:flex-row justify-between sm:items-start gap-4 border-b border-slate-100 pb-5">
                         <div>
-                            <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[#F59E0B] block mb-1">
-                                INFRAESTRUCTURA DE CORREO
-                            </span>
+                            <div className="flex items-center gap-2 mb-1">
+                                <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[#F59E0B]">
+                                    INFRAESTRUCTURA DE CORREO
+                                </span>
+                                {smtpVerifiedStatus === 'ok' && (
+                                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9px] font-black uppercase tracking-wider">
+                                        ● Conectado SSL/TLS
+                                    </span>
+                                )}
+                                {smtpVerifiedStatus === 'error' && (
+                                    <span className="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[9px] font-black uppercase tracking-wider">
+                                        ● Error de Conexión
+                                    </span>
+                                )}
+                            </div>
                             <h2 className="text-2xl font-black text-slate-900 uppercase tracking-tight font-display">Servidor de Correo SMTP</h2>
-                            <p className="text-xs text-slate-400 font-medium mt-1">Configura las credenciales SMTP para el envío global de notificaciones y cotizaciones.</p>
+                            <p className="text-xs text-slate-400 font-medium mt-1">Transmisión activa para alertas operativas, cotizaciones comerciales, confirmaciones de reserva y eventos RSVP.</p>
                         </div>
-                        <button
-                            type="button"
-                            onClick={() => setShowTestModal(true)}
-                            className="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold uppercase tracking-wider transition-all border border-slate-200 cursor-pointer flex items-center gap-2 self-start sm:self-auto"
-                        >
-                            <Icon name="mail" className="!text-sm" />
-                            Probar Conexión
-                        </button>
+                        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                            <button
+                                type="button"
+                                disabled={verifyingSmtp}
+                                onClick={handleVerifySmtpHandshake}
+                                className="px-4 py-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 rounded-xl text-xs font-black uppercase tracking-wider transition-all border border-emerald-200 cursor-pointer flex items-center gap-2 disabled:opacity-50"
+                            >
+                                <Icon name="verified" className="!text-sm" />
+                                {verifyingSmtp ? 'Verificando...' : 'Verificar Handshake'}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setShowTestModal(true)}
+                                className="px-5 py-3 bg-[#11171D] hover:bg-black text-[#FDE910] rounded-xl text-xs font-black uppercase tracking-wider transition-all border-none cursor-pointer flex items-center gap-2 shadow-sm"
+                            >
+                                <Icon name="mail" className="!text-sm" />
+                                Probar Plantillas
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Active Transactional Channels Summary */}
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        {[
+                            { label: 'Alertas', desc: 'Recepción, socios y sistema', icon: 'notifications_active' },
+                            { label: 'Cotizaciones', desc: 'Envío y firma digital', icon: 'request_quote' },
+                            { label: 'Confirmaciones', desc: 'Salas, oficinas y pases', icon: 'calendar_month' },
+                            { label: 'Eventos RSVP', desc: 'Cupos y recordatorios', icon: 'local_activity' },
+                        ].map((ch) => (
+                            <div key={ch.label} className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-start gap-2.5">
+                                <div className="size-8 rounded-xl bg-[#11171D] text-[#FDE910] flex items-center justify-center shrink-0">
+                                    <Icon name={ch.icon} className="!text-sm" />
+                                </div>
+                                <div className="min-w-0">
+                                    <p className="text-[11px] font-black uppercase text-slate-900 truncate">{ch.label}</p>
+                                    <p className="text-[10px] text-slate-400 font-medium leading-tight mt-0.5">{ch.desc}</p>
+                                </div>
+                            </div>
+                        ))}
                     </div>
 
                     <form onSubmit={handleSaveSMTP} className="space-y-6">
@@ -2344,7 +2469,22 @@ const Settings: React.FC = () => {
                             </p>
                         </div>
 
-                        <form onSubmit={handleSendTestEmail} className="space-y-6">
+                        <form onSubmit={handleSendTestEmail} className="space-y-4">
+                            <div>
+                                <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest text-left mb-1.5">Flujo / Plantilla a Validar</label>
+                                <select
+                                    value={testTemplateType}
+                                    onChange={(e) => setTestTemplateType(e.target.value as any)}
+                                    className="w-full border border-slate-200 rounded-xl p-3.5 text-xs font-bold text-slate-800 bg-white focus:outline-none focus:border-[#11171D]"
+                                >
+                                    <option value="all">Todos los flujos (4 correos: Alerta, Cotización, Reserva, Evento)</option>
+                                    <option value="alert">1. Alerta Operativa / Recepción</option>
+                                    <option value="quote">2. Cotización / Propuesta Comercial</option>
+                                    <option value="reservation">3. Confirmación de Reserva de Espacio</option>
+                                    <option value="rsvp">4. Confirmación de Evento (RSVP)</option>
+                                </select>
+                            </div>
+
                             <div>
                                 <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest text-left mb-1.5">Dirección de Destino</label>
                                 <input
