@@ -133,6 +133,7 @@ const nameMap: Record<string, string> = {
     person_search: 'UserSearch01Icon',
     phone_iphone: 'SmartPhone01Icon',
     photo_camera: 'Camera01Icon',
+    pin: 'DialpadSquare01Icon',
     place: 'Location01Icon',
     print: 'PrinterIcon',
     priority_high: 'Alert02Icon',
