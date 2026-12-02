@@ -553,258 +553,180 @@ const AdminDashboard: React.FC = () => {
         </div>
       </div>
  
-      {/* 3. Three Columns Section */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* Column 1: Today's Reservations */}
-        <div className="card-workspace space-y-6">
-          <div className="flex justify-between items-start">
-            <div className="space-y-1">
-              <h3 className="label-md text-[var(--primary)] uppercase tracking-[0.2em]">{t('agenda', "Agenda")}</h3>
-              <h2 className="text-lg font-black uppercase tracking-tight text-[var(--on-surface)]">{t('todays_reservations', "Today's Reservations")}</h2>
+      {/* 3. Asymmetric Operations Grid (65% Agenda / 35% Live Capacity + Events) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+        {/* Left 8 cols: Unified Agenda & Reservas de Hoy & Próximas */}
+        <div className="lg:col-span-8 bg-white border border-stone-200/80 rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-sm space-y-5 order-2 lg:order-1">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-stone-400">{t('agenda', "AGENDA OPERATIVA")}</p>
+              <h2 className="text-lg sm:text-xl font-black tracking-tight text-[#11171D] font-display mt-0.5">
+                {t('todays_reservations', "Reservas de Hoy & Próximas")}
+              </h2>
             </div>
-            <Icon name="calendar_today" className="text-[var(--primary)]" />
+            <Link
+              to="/admin/reservations"
+              className="px-3.5 py-2 rounded-full bg-stone-100 hover:bg-stone-200/80 text-[#11171D] text-[10px] font-black uppercase tracking-wider transition-colors whitespace-nowrap"
+            >
+              Ver calendario →
+            </Link>
           </div>
-          <div className="space-y-4">
-            {todayReservations.length > 0 ? (
-              todayReservations.map(r => (
-                <div key={r.id} className="p-4 rounded-xl bg-[var(--surface)] shadow-[var(--neu-flat-sm)] hover:shadow-[var(--neu-pressed-sm)] border-l-4 border-[var(--primary)] transition-all space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-[var(--primary)]">{r.timeRange}</span>
-                    <span className={`text-[9px] font-black uppercase tracking-widest px-2 py-1 rounded-md ${r.badgeColor}`}>
+
+          <div className="space-y-3">
+            {todayReservations.length > 0 || upcomingReservations.length > 0 ? (
+              <>
+                {todayReservations.map(r => (
+                  <div key={r.id} className="p-3.5 sm:p-4 rounded-2xl bg-[#FBFBFA] border border-stone-200/80 hover:border-stone-300 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-3 min-w-0">
+                      <span className="inline-flex self-start sm:self-auto px-2.5 py-1.5 rounded-lg bg-white border border-stone-200/90 font-mono text-[11px] font-bold text-[#11171D] shrink-0">
+                        {r.timeRange}
+                      </span>
+                      <div className="min-w-0">
+                        <h4 className="text-xs sm:text-sm font-bold text-[#11171D] truncate">{r.spaceName}</h4>
+                        <p className="text-[11px] font-medium text-stone-500 truncate">{r.memberName}</p>
+                      </div>
+                    </div>
+                    <span className={`self-start sm:self-auto text-[9px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full shrink-0 ${r.badgeColor}`}>
                       {r.statusBadge}
                     </span>
                   </div>
-                  <h4 className="text-xs font-black uppercase tracking-tight text-[var(--on-surface)]">{r.spaceName}</h4>
-                  <p className="text-[10px] font-black uppercase tracking-widest text-[var(--on-surface-subtle)]">By: {r.memberName}</p>
-                </div>
-              ))
-            ) : (
-              <p className="text-xs text-slate-400 font-medium">{t('no_reservations_today', "No reservations today")}</p>
-            )}
-          </div>
-        </div>
- 
-        {/* Column 2: Upcoming */}
-        <div className="card-workspace space-y-6">
-          <div className="flex justify-between items-start">
-            <div className="space-y-1">
-              <h3 className="label-md text-[var(--primary)] uppercase tracking-[0.2em]">{t('scheduled', "Scheduled")}</h3>
-              <h2 className="text-lg font-black uppercase tracking-tight text-[var(--on-surface)]">{t('upcoming', "Upcoming")}</h2>
-            </div>
-            <Icon name="schedule" className="text-slate-400" />
-          </div>
-          <div className="space-y-4">
-            {upcomingReservations.length > 0 ? (
-              upcomingReservations.map(r => (
-                <div key={r.id} className="p-4 rounded-xl bg-[var(--surface)] shadow-[var(--neu-flat-sm)] hover:shadow-[var(--neu-pressed-sm)] border-l-4 border-[var(--on-surface-subtle)] transition-all space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">{r.timeLabel}</span>
-                    <span className="text-[9px] font-black uppercase tracking-widest px-2 py-1 bg-amber-50 text-amber-700 border border-amber-200/60 rounded-md">
+                ))}
+                {upcomingReservations.slice(0, 4).map(r => (
+                  <div key={`up-${r.id}`} className="p-3.5 sm:p-4 rounded-2xl bg-[#FBFBFA] border border-stone-200/80 hover:border-stone-300 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-3 min-w-0">
+                      <span className="inline-flex self-start sm:self-auto px-2.5 py-1.5 rounded-lg bg-white border border-stone-200/90 font-mono text-[11px] font-bold text-[#11171D] shrink-0">
+                        {r.timeLabel}
+                      </span>
+                      <div className="min-w-0">
+                        <h4 className="text-xs sm:text-sm font-bold text-[#11171D] truncate">{r.spaceName}</h4>
+                        <p className="text-[11px] font-medium text-stone-500 truncate">{r.description}</p>
+                      </div>
+                    </div>
+                    <span className="self-start sm:self-auto text-[9px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200/60 shrink-0">
                       {r.startsInLabel}
                     </span>
                   </div>
-                  <h4 className="text-xs font-black uppercase tracking-tight text-[var(--on-surface)]">{r.spaceName}</h4>
-                  <p className="text-[10px] font-black uppercase tracking-widest text-[var(--on-surface-subtle)]">{r.description}</p>
-                </div>
-              ))
+                ))}
+              </>
             ) : (
-              <p className="text-xs text-slate-400 font-medium">{t('no_upcoming_reservations', "No upcoming reservations")}</p>
+              <div className="p-6 rounded-2xl bg-[#FBFBFA] border border-stone-200/80 text-center">
+                <p className="text-xs text-stone-400 font-semibold">{t('no_reservations_today', "No hay reservas programadas para hoy")}</p>
+              </div>
             )}
           </div>
         </div>
- 
-        {/* Column 3: Stacked widgets */}
-        <div className="space-y-6">
+
+        {/* Right 4 cols: Live Capacity + Upcoming Events */}
+        <div className="lg:col-span-4 space-y-5 order-1 lg:order-2">
           {/* Occupied Spaces */}
-          <div className="card-workspace space-y-4">
-            <div className="space-y-1">
-              <h3 className="label-md text-[var(--primary)] uppercase tracking-[0.2em]">{t('capacity', "Capacity")}</h3>
-              <h2 className="text-base font-black uppercase tracking-tight text-[var(--on-surface)]">{t('occupied_spaces', "Occupied Spaces")}</h2>
+          <div className="bg-white border border-stone-200/80 rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-stone-400">{t('capacity', "CAPACIDAD EN VIVO")}</p>
+                <h2 className="text-base font-black tracking-tight text-[#11171D] font-display mt-0.5">{t('occupied_spaces', "Espacios Ocupados Ahora")}</h2>
+              </div>
+              {occupiedSpaces.length > 0 && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 text-[9px] font-black uppercase tracking-wider">
+                  <span className="size-1.5 bg-rose-500 rounded-full animate-pulse" />
+                  {occupiedSpaces.length} en vivo
+                </span>
+              )}
             </div>
             <div className="space-y-3">
               {occupiedSpaces.length > 0 ? (
                 occupiedSpaces.map(r => (
-                  <div key={r.id} className="flex justify-between items-center text-xs">
-                    <div className="flex items-center gap-2">
-                      <span className="size-2 bg-red-500 rounded-full animate-pulse"></span>
-                      <span className="font-bold uppercase tracking-wider text-[var(--on-surface)] text-[10px]">{r.spaceName}</span>
+                  <div key={r.id} className="flex justify-between items-center gap-2 text-xs">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="size-2 bg-rose-500 rounded-full animate-pulse shrink-0"></span>
+                      <span className="font-bold text-[#11171D] text-xs truncate">{r.spaceName}</span>
                     </div>
-                    <div className="text-right">
-                      <span className="text-[10px] font-black uppercase tracking-widest text-[var(--on-surface-subtle)] block">{r.untilLabel}</span>
-                      <span className="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 bg-rose-50 text-rose-600 rounded-md inline-block mt-1">
-                        {r.countdownLabel.replace('(', '').replace(')', '')}
-                      </span>
+                    <span className="text-[9px] font-black uppercase tracking-wider px-2.5 py-1 bg-rose-50 text-rose-600 rounded-full shrink-0">
+                      {r.countdownLabel.replace('(', '').replace(')', '')}
+                    </span>
+                  </div>
+                ))
+              ) : (
+                <p className="text-xs text-stone-400 font-medium">{t('all_spaces_vacant', "Todos los espacios disponibles")}</p>
+              )}
+            </div>
+          </div>
+
+          {/* Next Events */}
+          <div className="bg-white border border-stone-200/80 rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-stone-400">{t('calendar', "COMUNIDAD & AGENDA")}</p>
+              <h2 className="text-base font-black tracking-tight text-[#11171D] font-display mt-0.5">{t('next_events', "Próximos Eventos")}</h2>
+            </div>
+            <div className="space-y-3">
+              {dashboardEvents.length > 0 ? (
+                dashboardEvents.map(evt => (
+                  <div key={evt.id} className="flex items-center gap-3 p-3 rounded-2xl bg-[#FBFBFA] border border-stone-200/80">
+                    <div className="size-9 bg-[#11171D] text-[#FDE910] rounded-xl flex items-center justify-center shrink-0">
+                      <Icon name="event" className="!text-base" />
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="text-xs font-bold text-[#11171D] truncate">{evt.title}</h4>
+                      <p className="font-mono text-[10px] font-medium text-stone-500 uppercase mt-0.5">{moment(evt.event_date).format('MMM D • h:mm A')}</p>
                     </div>
                   </div>
                 ))
               ) : (
-                <p className="text-[10px] text-slate-400 font-medium uppercase tracking-wider">{t('all_spaces_vacant', "All spaces vacant")}</p>
-              )}
-            </div>
-          </div>
- 
-          {/* Next Events */}
-          <div className="card-workspace space-y-4">
-            <div className="space-y-1">
-              <h3 className="label-md text-[var(--primary)] uppercase tracking-[0.2em]">{t('calendar', "Calendar")}</h3>
-              <h2 className="text-base font-black uppercase tracking-tight text-[var(--on-surface)]">{t('next_events', "Next Events")}</h2>
-            </div>
-            <div className="space-y-4">
-              {dashboardEvents.length > 0 ? (
-                dashboardEvents.map(evt => {
-                    return (
-                        <div key={evt.id} className="flex items-center gap-3">
-                            <div className="size-10 bg-[var(--surface)] shadow-[var(--neu-flat-sm)] text-[var(--secondary)] rounded-xl flex items-center justify-center">
-                                <Icon name="event" className="!text-xl" />
-                            </div>
-                            <div>
-                                <h4 className="text-[11px] font-black uppercase tracking-wider text-[var(--on-surface)] line-clamp-1">{evt.title}</h4>
-                                <p className="text-[10px] font-black uppercase tracking-widest text-[var(--on-surface-subtle)]">{moment(evt.event_date).format('MMM D, h:mm A')}</p>
-                            </div>
-                        </div>
-                    );
-                })
-              ) : (
-                <p className="text-[10px] text-slate-400 font-medium uppercase tracking-wider">No hay eventos próximos</p>
+                <p className="text-xs text-stone-400 font-medium">No hay eventos próximos</p>
               )}
             </div>
           </div>
         </div>
       </div>
 
-      {/* 4. Available Resources Section */}
-      <section className="space-y-6 pt-6">
-        <div className="flex justify-between items-end">
-          <div>
-            <h2 className="text-2xl font-black text-slate-900 uppercase">{t('available_resources', "Available Resources")}</h2>
-            <p className="text-xs text-slate-400 mt-1 font-bold uppercase tracking-wider">{t('manage_book_rooms', "Manage and book meeting rooms or equipment.")}</p>
-          </div>
-          <div className="flex gap-2">
-            <button className="p-2 border border-[var(--outline-variant)]/60 rounded-lg hover:bg-slate-50 transition-colors">
-              <Icon name="filter_list" className="text-slate-400 !text-xl" />
-            </button>
-            <button className="p-2 border border-[var(--outline-variant)]/60 rounded-lg hover:bg-slate-50 transition-colors">
-              <Icon name="grid_view" className="text-slate-400 !text-xl" />
-            </button>
-          </div>
+      {/* 4. Recursos & Reserva Rápida (Compact Architectural Cards) */}
+      <section className="space-y-4 pt-2">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-sm sm:text-base font-black text-[#11171D] uppercase tracking-wider font-display">
+            {t('available_resources', "RECURSOS & RESERVA RÁPIDA")}
+          </h2>
+          <Link to="/admin/spaces" className="text-xs font-bold text-stone-500 hover:text-[#11171D] transition-colors">
+            Gestionar todos los espacios →
+          </Link>
         </div>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {/* HDMI Room */}
-          <div className="card-workspace p-0 overflow-hidden group">
-            <div className="h-40 bg-[var(--surface)] overflow-hidden relative">
-              <img alt="HDMI Room" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=800" />
-              <span className="absolute top-4 left-4 font-label-md text-[10px] bg-emerald-100 text-[var(--tertiary)] px-3 py-1 rounded-full flex items-center gap-1 shadow-sm font-bold">
-                <span className="w-2 h-2 bg-[var(--tertiary)] rounded-full"></span> {t('available', "Available")}
-              </span>
-            </div>
-            <div className="p-5 space-y-4">
-              <div>
-                <h4 className="text-base font-bold text-[var(--on-surface)] mb-1">HDMI Room</h4>
-                <div className="flex gap-3 text-[var(--on-surface-subtle)] text-xs">
-                  <div className="flex items-center gap-1">
-                    <Icon name="groups" className="text-[16px]" /> 6 {t('seats', "Seats")}
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Icon name="tv" className="text-[16px]" /> {t('display_4k', "4K Display")}
-                  </div>
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {[
+            { key: 'HDMI', name: 'HDMI Room', meta: '6 puestos • 4K Display', available: true },
+            { key: 'RJ-45', name: 'RJ-45 Boardroom', meta: '8 puestos • Video Conf', available: false },
+            { key: 'Pod 04', name: 'Focus Pod 04', meta: '1 puesto • Cabina Acústica', available: true },
+            { key: 'Green Creative', name: 'Green Creative', meta: '12 puestos • Estudio', available: true },
+          ].map((res) => (
+            <div key={res.key} className="bg-white border border-stone-200/80 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-3">
+              <div className="space-y-1.5">
+                <div className="flex items-start justify-between gap-2">
+                  <h4 className="text-xs sm:text-sm font-black text-[#11171D] font-display leading-tight">{res.name}</h4>
+                  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider shrink-0 ${
+                    res.available ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'
+                  }`}>
+                    <span className={`size-1.5 rounded-full ${res.available ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+                    {res.available ? 'Libre' : 'Ocupada'}
+                  </span>
                 </div>
+                <p className="text-[11px] font-medium text-stone-500">{res.meta}</p>
               </div>
-              <div className="flex gap-2">
-                <button onClick={() => openQuickBook('HDMI')} className="flex-1 bg-[#11171D] hover:bg-black text-[#FDE910] py-2.5 rounded-xl text-[11px] font-black uppercase tracking-wider block transition-colors border-none cursor-pointer">{t('quick_book', "Quick Book")}</button>
-                <button className="p-2 border border-[var(--outline-variant)]/60 rounded-lg hover:bg-slate-50 transition-colors text-slate-400">
-                  <Icon name="more_horiz" />
+              {res.available ? (
+                <button
+                  type="button"
+                  onClick={() => openQuickBook(res.key)}
+                  className="w-full py-2.5 px-3 rounded-xl bg-[#11171D] hover:bg-black text-[#FDE910] text-[10px] font-black uppercase tracking-wider transition-colors border-none cursor-pointer"
+                >
+                  Reserva Rápida
                 </button>
-              </div>
+              ) : (
+                <Link
+                  to="/admin/reservations"
+                  className="w-full py-2.5 px-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600 text-[10px] font-black uppercase tracking-wider text-center transition-colors block"
+                >
+                  Ver Horarios
+                </Link>
+              )}
             </div>
-          </div>
- 
-          {/* RJ-45 Room */}
-          <div className="card-workspace p-0 overflow-hidden group">
-            <div className="h-40 bg-[var(--surface)] overflow-hidden relative">
-              <img alt="RJ-45 Room" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&q=80&w=800" />
-              <span className="absolute top-4 left-4 font-label-md text-[10px] bg-red-100 text-red-700 px-3 py-1 rounded-full flex items-center gap-1 shadow-sm font-bold">
-                <span className="w-2 h-2 bg-red-600 rounded-full animate-pulse"></span> {t('occupied', "Occupied")}
-              </span>
-            </div>
-            <div className="p-5 space-y-4">
-              <div>
-                <h4 className="text-base font-bold text-[var(--on-surface)] mb-1">RJ-45 Room</h4>
-                <div className="flex gap-3 text-[var(--on-surface-subtle)] text-xs">
-                  <div className="flex items-center gap-1">
-                    <Icon name="groups" className="text-[16px]" /> 2 {t('seats', "Seats")}
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Icon name="bolt" className="text-[16px]" /> {t('fiber_1gbps', "Fiber 1Gbps")}
-                  </div>
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <button className="flex-1 bg-slate-100 text-slate-400 py-2 rounded-lg text-xs font-bold uppercase tracking-wider cursor-not-allowed">{t('unavailable', "Unavailable")}</button>
-                <button className="p-2 border border-[var(--outline-variant)]/60 rounded-lg hover:bg-slate-50 transition-colors text-slate-400">
-                  <Icon name="more_horiz" />
-                </button>
-              </div>
-            </div>
-          </div>
- 
-          {/* Private Pod 04 */}
-          <div className="card-workspace p-0 overflow-hidden group">
-            <div className="h-40 bg-[var(--surface)] overflow-hidden relative">
-              <img alt="Private Pod" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&q=80&w=800" />
-              <span className="absolute top-4 left-4 font-label-md text-[10px] bg-emerald-100 text-[var(--tertiary)] px-3 py-1 rounded-full flex items-center gap-1 shadow-sm font-bold">
-                <span className="w-2 h-2 bg-[var(--tertiary)] rounded-full"></span> {t('available', "Available")}
-              </span>
-            </div>
-            <div className="p-5 space-y-4">
-              <div>
-                <h4 className="text-base font-bold text-[var(--on-surface)] mb-1">Private Pod 04</h4>
-                <div className="flex gap-3 text-[var(--on-surface-subtle)] text-xs">
-                  <div className="flex items-center gap-1">
-                    <Icon name="person" className="text-[16px]" /> 1 {t('seat', "Seat")}
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Icon name="noise_control_on" className="text-[16px]" /> {t('soundproof', "Soundproof")}
-                  </div>
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <button onClick={() => openQuickBook('Pod 04')} className="flex-1 bg-[#11171D] hover:bg-black text-[#FDE910] py-2.5 rounded-xl text-[11px] font-black uppercase tracking-wider block transition-colors border-none cursor-pointer">{t('quick_book', "Quick Book")}</button>
-                <button className="p-2 border border-[var(--outline-variant)]/60 rounded-lg hover:bg-slate-50 transition-colors text-slate-400">
-                  <Icon name="more_horiz" />
-                </button>
-              </div>
-            </div>
-          </div>
- 
-          {/* Green Creative */}
-          <div className="card-workspace p-0 overflow-hidden group">
-            <div className="h-40 bg-[var(--surface)] overflow-hidden relative">
-              <img alt="Green Creative" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&q=80&w=800" />
-              <span className="absolute top-4 left-4 font-label-md text-[10px] bg-emerald-100 text-[var(--tertiary)] px-3 py-1 rounded-full flex items-center gap-1 shadow-sm font-bold">
-                <span className="w-2 h-2 bg-[var(--tertiary)] rounded-full"></span> {t('available', "Available")}
-              </span>
-            </div>
-            <div className="p-5 space-y-4">
-              <div>
-                <h4 className="text-base font-bold text-[var(--on-surface)] mb-1">Green Creative</h4>
-                <div className="flex gap-3 text-[var(--on-surface-subtle)] text-xs">
-                  <div className="flex items-center gap-1">
-                    <Icon name="groups" className="text-[16px]" /> 12 {t('seats', "Seats")}
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Icon name="draw" className="text-[16px]" /> {t('whiteboard', "Whiteboard")}
-                  </div>
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <button onClick={() => openQuickBook('Green Creative')} className="flex-1 bg-[#11171D] hover:bg-black text-[#FDE910] py-2.5 rounded-xl text-[11px] font-black uppercase tracking-wider block transition-colors border-none cursor-pointer">{t('quick_book', "Quick Book")}</button>
-                <button className="p-2 border border-[var(--outline-variant)]/60 rounded-lg hover:bg-slate-50 transition-colors text-slate-400">
-                  <Icon name="more_horiz" />
-                </button>
-              </div>
-            </div>
-          </div>
+          ))}
         </div>
       </section>
 
