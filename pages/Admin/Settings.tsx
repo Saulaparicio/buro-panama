@@ -1034,69 +1034,70 @@ const Settings: React.FC = () => {
     const currentRole = roles.find(r => r.id === selectedRoleKey) || roles[0];
 
     return (
-        <div className="max-w-[1240px] mx-auto space-y-6 sm:space-y-10 animate-fade pb-12 px-1 sm:px-4">
-            {/* Header */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-4">
+        <div className="max-w-[1600px] mx-auto space-y-6 sm:space-y-8 animate-fade pb-16 px-1 sm:px-4 md:px-6">
+            {/* Executive Header */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <div className="text-[10px] font-extrabold text-[#F59E0B] uppercase tracking-widest flex items-center gap-2 mb-1.5">
-                        <span className="w-2 h-2 rounded-full bg-[#F59E0B]"></span>
+                    <p className="text-[10px] font-black uppercase tracking-[0.22em] text-stone-400 mb-1">
                         GOBERNANZA OPERACIONAL • BURÓ PANAMÁ
-                    </div>
+                    </p>
                     <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-[#11171D] uppercase font-display">
                         CONFIGURACIÓN GLOBAL
                     </h1>
-                    <p className="text-xs text-slate-400 font-medium mt-1">
+                    <p className="text-xs text-stone-500 font-semibold mt-1">
                         Ajustes de marca, sedes físicas, políticas de reserva, cumplimiento fiscal, roles y correo.
                     </p>
                 </div>
+            </div>
 
-                {/* Navigation Tabs Bar */}
-                <div className="flex flex-wrap bg-slate-100 p-1.5 rounded-2xl border border-slate-200/80 shadow-inner gap-1">
+            {/* Full-Width Horizontal Tab Strip (scrollable on mobile, clean single row on desktop) */}
+            <div className="bg-white p-1.5 rounded-2xl border border-stone-200/80 shadow-sm overflow-x-auto no-scrollbar">
+                <div className="flex items-center gap-1.5 min-w-max">
                     <button
                         onClick={() => setActiveTab('general')}
-                        className={`px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer border-none font-display flex items-center gap-1.5 ${activeTab === 'general' ? 'bg-[#11171D] text-[#FDE910] shadow-md' : 'text-slate-600 hover:text-slate-900 bg-transparent'}`}
+                        className={`px-4 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all cursor-pointer border-none font-display flex items-center gap-2 whitespace-nowrap ${activeTab === 'general' ? 'bg-[#11171D] text-[#FDE910] shadow-sm' : 'text-stone-500 hover:text-[#11171D] hover:bg-stone-50 bg-transparent'}`}
                     >
                         <Icon name="palette" className="!text-sm" />
                         Marca
                     </button>
                     <button
                         onClick={() => setActiveTab('locations')}
-                        className={`px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer border-none font-display flex items-center gap-1.5 ${activeTab === 'locations' ? 'bg-[#11171D] text-[#FDE910] shadow-md' : 'text-slate-600 hover:text-slate-900 bg-transparent'}`}
+                        className={`px-4 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all cursor-pointer border-none font-display flex items-center gap-2 whitespace-nowrap ${activeTab === 'locations' ? 'bg-[#11171D] text-[#FDE910] shadow-sm' : 'text-stone-500 hover:text-[#11171D] hover:bg-stone-50 bg-transparent'}`}
                     >
                         <Icon name="location_on" className="!text-sm" />
                         Sedes & WiFi
                     </button>
                     <button
                         onClick={() => setActiveTab('policies')}
-                        className={`px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer border-none font-display flex items-center gap-1.5 ${activeTab === 'policies' ? 'bg-[#11171D] text-[#FDE910] shadow-md' : 'text-slate-600 hover:text-slate-900 bg-transparent'}`}
+                        className={`px-4 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all cursor-pointer border-none font-display flex items-center gap-2 whitespace-nowrap ${activeTab === 'policies' ? 'bg-[#11171D] text-[#FDE910] shadow-sm' : 'text-stone-500 hover:text-[#11171D] hover:bg-stone-50 bg-transparent'}`}
                     >
                         <Icon name="event_available" className="!text-sm" />
                         Políticas
                     </button>
                     <button
                         onClick={() => setActiveTab('billing')}
-                        className={`px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer border-none font-display flex items-center gap-1.5 ${activeTab === 'billing' ? 'bg-[#11171D] text-[#FDE910] shadow-md' : 'text-slate-600 hover:text-slate-900 bg-transparent'}`}
+                        className={`px-4 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all cursor-pointer border-none font-display flex items-center gap-2 whitespace-nowrap ${activeTab === 'billing' ? 'bg-[#11171D] text-[#FDE910] shadow-sm' : 'text-stone-500 hover:text-[#11171D] hover:bg-stone-50 bg-transparent'}`}
                     >
                         <Icon name="payments" className="!text-sm" />
                         Fiscal & ITBMS
                     </button>
                     <button
                         onClick={() => setActiveTab('roles')}
-                        className={`px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer border-none font-display flex items-center gap-1.5 ${activeTab === 'roles' ? 'bg-[#11171D] text-[#FDE910] shadow-md' : 'text-slate-600 hover:text-slate-900 bg-transparent'}`}
+                        className={`px-4 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all cursor-pointer border-none font-display flex items-center gap-2 whitespace-nowrap ${activeTab === 'roles' ? 'bg-[#11171D] text-[#FDE910] shadow-sm' : 'text-stone-500 hover:text-[#11171D] hover:bg-stone-50 bg-transparent'}`}
                     >
                         <Icon name="verified_user" className="!text-sm" />
                         Roles & Permisos
                     </button>
                     <button
                         onClick={() => setActiveTab('admins')}
-                        className={`px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer border-none font-display flex items-center gap-1.5 ${activeTab === 'admins' ? 'bg-[#11171D] text-[#FDE910] shadow-md' : 'text-slate-600 hover:text-slate-900 bg-transparent'}`}
+                        className={`px-4 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all cursor-pointer border-none font-display flex items-center gap-2 whitespace-nowrap ${activeTab === 'admins' ? 'bg-[#11171D] text-[#FDE910] shadow-sm' : 'text-stone-500 hover:text-[#11171D] hover:bg-stone-50 bg-transparent'}`}
                     >
                         <Icon name="admin_panel_settings" className="!text-sm" />
                         Administradores
                     </button>
                     <button
                         onClick={() => setActiveTab('smtp')}
-                        className={`px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer border-none font-display flex items-center gap-1.5 ${activeTab === 'smtp' ? 'bg-[#11171D] text-[#FDE910] shadow-md' : 'text-slate-600 hover:text-slate-900 bg-transparent'}`}
+                        className={`px-4 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all cursor-pointer border-none font-display flex items-center gap-2 whitespace-nowrap ${activeTab === 'smtp' ? 'bg-[#11171D] text-[#FDE910] shadow-sm' : 'text-stone-500 hover:text-[#11171D] hover:bg-stone-50 bg-transparent'}`}
                     >
                         <Icon name="mail" className="!text-sm" />
                         SMTP
@@ -1106,7 +1107,7 @@ const Settings: React.FC = () => {
 
             {/* TAB 1: General (Brand Identity) */}
             {activeTab === 'general' && (
-                <div className="bg-white rounded-[2.5rem] border border-slate-200/80 shadow-sm p-8 sm:p-12 max-w-3xl mx-auto space-y-8 animate-slide">
+                <div className="bg-white rounded-3xl border border-stone-200/80 shadow-sm p-6 sm:p-10 max-w-4xl space-y-8 animate-slide">
                     <div className="border-b border-slate-100 pb-5">
                         <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[#F59E0B] block mb-1">
                             IDENTIDAD DE MARCA
