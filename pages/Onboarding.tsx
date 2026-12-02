@@ -276,7 +276,7 @@ const Onboarding: React.FC = () => {
                   value={formData.companyName}
                   onChange={(e) => setFormData({...formData, companyName: e.target.value})}
                   placeholder="Ej. Studio Arq & Partners"
-                  className="w-full py-3.5 text-xs font-bold text-[#11171D] placeholder:text-[#11171D]/30 focus:outline-none bg-transparent tracking-wide border-none"
+                  className="w-full py-3.5 px-0 text-xs font-bold text-[#11171D] placeholder:text-[#11171D]/30 focus:outline-none focus:ring-0 bg-transparent tracking-wide border-0 border-none shadow-none"
                 />
               </div>
             </div>

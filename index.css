@@ -780,3 +780,23 @@ input:-webkit-autofill:active {
         gap: 0.65rem !important;
     }
 }
+
+/* Override @tailwindcss/forms inner border & focus ring on wrapped transparent inputs */
+input.bg-transparent,
+textarea.bg-transparent,
+input.border-none,
+textarea.border-none {
+    border-width: 0 !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+    --tw-ring-shadow: 0 0 #0000 !important;
+    --tw-ring-offset-shadow: 0 0 #0000 !important;
+}
+
+input.bg-transparent:-webkit-autofill,
+input.bg-transparent:-webkit-autofill:hover,
+input.bg-transparent:-webkit-autofill:focus {
+    -webkit-text-fill-color: #11171D;
+    transition: background-color 9999s ease-out 0s;
+}

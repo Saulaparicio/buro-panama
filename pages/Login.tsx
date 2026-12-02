@@ -193,7 +193,7 @@ const Login: React.FC = () => {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="usuario@buropanama.com"
-                      className="w-full py-3.5 text-xs font-bold text-[#11171D] placeholder:text-[#11171D]/30 focus:outline-none bg-transparent tracking-wide border-none"
+                      className="w-full py-3.5 px-0 text-xs font-bold text-[#11171D] placeholder:text-[#11171D]/30 focus:outline-none focus:ring-0 bg-transparent tracking-wide border-0 border-none shadow-none"
                     />
                   </div>
                 </div>
@@ -221,7 +221,7 @@ const Login: React.FC = () => {
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="••••••••••••"
-                        className="w-full py-3.5 text-xs font-bold text-[#11171D] placeholder:text-[#11171D]/30 focus:outline-none bg-transparent tracking-widest border-none"
+                        className="w-full py-3.5 px-0 text-xs font-bold text-[#11171D] placeholder:text-[#11171D]/30 focus:outline-none focus:ring-0 bg-transparent tracking-widest border-0 border-none shadow-none"
                       />
                       <button 
                         type="button" 

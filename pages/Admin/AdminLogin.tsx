@@ -296,7 +296,7 @@ const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="control-buro@buropanama.com"
-                        className="w-full py-3.5 text-sm font-medium text-[#11171D] placeholder:text-stone-400 focus:outline-none bg-transparent"
+                        className="w-full py-3.5 px-0 text-sm font-medium text-[#11171D] placeholder:text-stone-400 border-0 border-none focus:outline-none focus:ring-0 shadow-none bg-transparent"
                       />
                     </div>
                   </div>
@@ -314,7 +314,7 @@ const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
                         value={otpToken}
                         onChange={(e) => setOtpToken(e.target.value)}
                         placeholder="123456"
-                        className="w-full py-3.5 text-base font-mono tracking-[0.35em] text-[#11171D] placeholder:text-stone-400 focus:outline-none bg-transparent"
+                        className="w-full py-3.5 px-0 text-base font-mono tracking-[0.35em] text-[#11171D] placeholder:text-stone-400 border-0 border-none focus:outline-none focus:ring-0 shadow-none bg-transparent"
                       />
                     </div>
                   </div>
@@ -371,7 +371,7 @@ const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="workspace_admin@buropanama.com"
-                      className="w-full py-3.5 text-sm font-medium text-[#11171D] placeholder:text-stone-400 focus:outline-none bg-transparent"
+                      className="w-full py-3.5 px-0 text-sm font-medium text-[#11171D] placeholder:text-stone-400 border-0 border-none focus:outline-none focus:ring-0 shadow-none bg-transparent"
                     />
                   </div>
                 </div>
@@ -399,7 +399,7 @@ const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••••••"
-                      className="w-full py-3.5 text-sm font-mono text-[#11171D] placeholder:text-stone-400 focus:outline-none bg-transparent"
+                      className="w-full py-3.5 px-0 text-sm font-mono text-[#11171D] placeholder:text-stone-400 border-0 border-none focus:outline-none focus:ring-0 shadow-none bg-transparent"
                     />
                   </div>
                 </div>
