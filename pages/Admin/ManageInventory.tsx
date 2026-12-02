@@ -461,8 +461,8 @@ const ManageInventory: React.FC = () => {
           <div className="text-[10px] font-extrabold text-[#F59E0B] uppercase tracking-widest flex items-center gap-2 mb-1">
             OPERACIONES <span className="text-[8px] opacity-50">•</span> AUDITORÍA & CONTROL
           </div>
-          <h1 className="text-4xl font-black tracking-tight text-slate-900 font-display">
-            Inventario & Activos de Sedes
+          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-[#11171D] font-display uppercase">
+            INVENTARIO & ACTIVOS
           </h1>
           <p className="text-xs text-slate-400 font-medium uppercase tracking-wider mt-1">
             Gestión de mobiliario, equipamiento IT, insumos de cafetería y suministros en Casco Viejo y Costa del Este.
@@ -486,8 +486,8 @@ const ManageInventory: React.FC = () => {
         </div>
       </div>
 
-      {/* Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      {/* Metric Cards (2x2 on mobile, 4-col on desktop) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
         {/* Total Activos */}
         <div className="group relative overflow-hidden flex flex-col justify-between min-h-[170px] bg-[#11171D] text-white rounded-3xl p-6 sm:p-7 shadow-lg shadow-black/10 border border-slate-800 hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
           <div className="absolute -right-6 top-1/2 -translate-y-1/2 text-white/10 group-hover:text-white/20 group-hover:scale-105 group-hover:rotate-3 transition-all duration-500 pointer-events-none select-none text-[#FDE910]">

@@ -213,33 +213,52 @@ const ManageEvents: React.FC = () => {
     };
 
     return (
-        <div className="space-y-12 animate-fade pb-32 max-w-[1600px] mx-auto px-6 md:px-12">
-            {/* SaaS Actions Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-8 mb-10">
-                <div className="flex items-center gap-6">
-                    <div className="flex bg-white p-1.5 rounded-xl border border-slate-100 shadow-sm">
-                        <div className="px-6 py-2 rounded-lg text-xs font-bold uppercase tracking-widest bg-slate-900 text-white shadow-lg flex items-center gap-2">
-                            <Icon name="event_available" className="!text-lg" />
-                            Eventos
-                        </div>
-                    </div>
-                    
-                    <div className="h-8 w-[1px] bg-slate-200 hidden md:block"></div>
-                    
-                    <p className="text-sm text-slate-400 font-medium hidden md:block">
-                        {events.length} experiencias programadas
+        <div className="space-y-6 sm:space-y-8 animate-fade pb-20 max-w-[1600px] mx-auto px-1 sm:px-4 md:px-6">
+            {/* Executive Header */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
+                <div>
+                    <p className="text-[10px] font-black uppercase tracking-[0.22em] text-stone-400 mb-1">
+                        COMUNIDAD • AGENDA CULTURAL & NETWORKING
+                    </p>
+                    <h1 className="text-2xl sm:text-3xl font-black text-[#11171D] tracking-tight uppercase font-display">
+                        EVENTOS
+                    </h1>
+                    <p className="text-xs text-stone-500 mt-1 font-semibold">
+                        Programación de charlas, talleres y encuentros para miembros ({events.length} experiencias)
                     </p>
                 </div>
 
-                <div className="flex items-center gap-4">
-                    <button
-                        onClick={() => { setEditingEvent({ title: '', description: '', event_date: '', location: '', is_active: true } as CommunityEvent); setIsModalOpen(true); }}
-                        className="px-6 py-3 bg-slate-900 text-white rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-black transition-all flex items-center gap-3 shadow-lg shadow-slate-200 border-none cursor-pointer"
-                    >
-                        <Icon name="add" className="!text-lg" />
-                        Nuevo Evento
-                    </button>
-                </div>
+                <button
+                    type="button"
+                    onClick={() => { setEditingEvent({ title: '', description: '', event_date: '', location: '', is_active: true } as CommunityEvent); setIsModalOpen(true); }}
+                    className="w-full sm:w-auto px-5 py-3 bg-[#11171D] hover:bg-black text-[#FDE910] rounded-2xl text-xs font-black uppercase tracking-[0.15em] transition-all flex items-center justify-center gap-2 shadow-md border-none cursor-pointer"
+                >
+                    <Icon name="add" className="!text-base" />
+                    Nuevo Evento
+                </button>
+            </div>
+
+            {/* KPI Strip (2x2 on mobile, 4-col on desktop) */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+                {[
+                    { label: 'Total Eventos', value: events.length, icon: 'local_activity', badge: 'Programados', colorClass: 'bg-blue-600 shadow-blue-600/20 border-blue-400/20' },
+                    { label: 'Activos', value: events.filter(e => e.is_active !== false).length, icon: 'event_available', badge: 'Publicados', colorClass: 'bg-emerald-500 shadow-emerald-500/20 border-emerald-400/20' },
+                    { label: 'Próximos', value: events.filter(e => new Date(e.event_date) >= new Date()).length, icon: 'schedule', badge: 'En agenda', colorClass: 'bg-amber-500 shadow-amber-500/20 border-amber-400/20' },
+                    { label: 'Asistencia Est.', value: events.reduce((acc, e: any) => acc + (Number(e.rsvps_count?.[0]?.count ?? e.rsvps_count ?? 0)), 0), icon: 'groups', badge: 'RSVPs totales', colorClass: 'bg-indigo-600 shadow-indigo-600/20 border-indigo-400/20' },
+                ].map((stat, idx) => (
+                    <div key={idx} className={`group relative overflow-hidden flex flex-col justify-between min-h-[140px] sm:min-h-[170px] ${stat.colorClass.split(' ')[0]} text-white rounded-2xl sm:rounded-3xl p-4 sm:p-7 shadow-lg ${stat.colorClass.split(' ')[1]} border ${stat.colorClass.split(' ')[2]} hover:-translate-y-1 hover:shadow-xl transition-all duration-300`}>
+                        <div className="absolute -right-6 top-1/2 -translate-y-1/2 text-white/15 group-hover:text-white/25 group-hover:scale-105 group-hover:rotate-3 transition-all duration-500 pointer-events-none select-none">
+                            <Icon name={stat.icon} size={170} className="leading-none" />
+                        </div>
+                        <p className="text-[9px] sm:text-[10px] font-black uppercase tracking-[0.18em] text-white/85 relative z-10 font-display">{stat.label}</p>
+                        <div className="relative z-10 space-y-2 sm:space-y-3">
+                            <p className="text-3xl sm:text-5xl font-black tracking-tight font-display text-white leading-none">{stat.value}</p>
+                            <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[9px] sm:text-[10px] font-bold tracking-wide shadow-sm">
+                                {stat.badge}
+                            </span>
+                        </div>
+                    </div>
+                ))}
             </div>
 
             {loading ? (

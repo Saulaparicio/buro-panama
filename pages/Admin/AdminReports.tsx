@@ -161,65 +161,67 @@ const AdminReports: React.FC = () => {
 
     return (
         <div className="space-y-8 sm:space-y-12 animate-fade pb-12 max-w-[1600px] mx-auto px-1 sm:px-4 md:px-6">
-            {/* SaaS Actions Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6 mb-6 sm:mb-10">
-                <div className="flex flex-wrap items-center gap-3 sm:gap-6">
-                    <div className="flex bg-white p-1.5 rounded-xl border border-slate-100 shadow-sm">
-                        <div className="px-4 sm:px-6 py-2 rounded-lg text-xs font-bold uppercase tracking-widest bg-slate-900 text-white shadow-lg flex items-center gap-2">
-                            <Icon name="analytics" className="!text-lg" />
-                            Estadísticas
-                        </div>
-                    </div>
-                    
-                    <div className="h-8 w-[1px] bg-slate-200 hidden md:block"></div>
+            {/* Executive Header */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
+                <div>
+                    <p className="text-[10px] font-black uppercase tracking-[0.22em] text-stone-400 mb-1">
+                        FINANZAS • INTELIGENCIA DE NEGOCIO
+                    </p>
+                    <h1 className="text-2xl sm:text-3xl font-black text-[#11171D] tracking-tight uppercase font-display">
+                        REPORTES & FINANZAS
+                    </h1>
+                    <p className="text-xs text-stone-500 mt-1 font-semibold">
+                        Ingresos, ocupación por sede y evolución de membresías en tiempo real
+                    </p>
+                </div>
 
-                    <div className="flex items-center gap-2.5 sm:gap-4 bg-white border border-slate-100 px-3 sm:px-4 py-2 rounded-xl shadow-sm w-full sm:w-auto justify-between sm:justify-start">
-                        <Icon name="calendar_today" className="!text-base text-slate-400 shrink-0" />
-                        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <div className="flex items-center gap-2.5 bg-white border border-stone-200/80 px-3.5 py-2.5 rounded-xl shadow-sm w-full sm:w-auto justify-between sm:justify-start">
+                        <Icon name="calendar_today" className="!text-base text-stone-400 shrink-0" />
+                        <div className="flex items-center gap-1.5 min-w-0">
                             <input 
                                 type="date" 
                                 value={dateRange.start} 
                                 onChange={e => setDateRange({...dateRange, start: e.target.value})} 
-                                className="text-[10px] font-bold bg-transparent border-none p-0 focus:ring-0 text-slate-700 w-[105px] cursor-pointer uppercase tracking-wider" 
+                                className="text-[10px] font-bold bg-transparent border-none p-0 focus:ring-0 text-[#11171D] w-[105px] cursor-pointer uppercase tracking-wider" 
                             />
-                            <span className="text-slate-300">—</span>
+                            <span className="text-stone-300">—</span>
                             <input 
                                 type="date" 
                                 value={dateRange.end} 
                                 onChange={e => setDateRange({...dateRange, end: e.target.value})} 
-                                className="text-[10px] font-bold bg-transparent border-none p-0 focus:ring-0 text-slate-700 w-[105px] cursor-pointer uppercase tracking-wider" 
+                                className="text-[10px] font-bold bg-transparent border-none p-0 focus:ring-0 text-[#11171D] w-[105px] cursor-pointer uppercase tracking-wider" 
                             />
                         </div>
                     </div>
-                </div>
 
-                <div className="flex items-center gap-4">
                     <button 
+                        type="button"
                         onClick={handleExportData} 
-                        className="w-full sm:w-auto justify-center px-5 py-3 bg-slate-900 text-white rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-black transition-all flex items-center gap-2.5 shadow-lg shadow-slate-200 border-none cursor-pointer"
+                        className="w-full sm:w-auto justify-center px-5 py-3 bg-[#11171D] hover:bg-black text-[#FDE910] rounded-2xl text-xs font-black uppercase tracking-[0.15em] transition-all flex items-center gap-2 shadow-md border-none cursor-pointer"
                     >
-                        <Icon name="download" className="!text-lg" />
+                        <Icon name="download" className="!text-base" />
                         Exportar CSV
                     </button>
                 </div>
             </div>
 
-            {/* KPI Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {/* KPI Grid (2x2 on mobile, 4-col on desktop) */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
                 {[
                     { label: 'Ingresos Mensuales', value: `$${stats.monthlyIncome.toLocaleString()}`, change: '+12%', icon: 'payments', up: true, colorClass: 'bg-blue-600 shadow-blue-600/20 border-blue-400/20' },
                     { label: 'Tasa de Ocupación', value: `${stats.occupancyRate}%`, change: '+5%', icon: 'chair_alt', up: true, colorClass: 'bg-rose-500 shadow-rose-500/20 border-rose-400/20' },
                     { label: 'Comunidad Total', value: stats.activeMembers.toString(), change: '+8%', icon: 'groups', up: true, colorClass: 'bg-orange-500 shadow-orange-500/20 border-orange-400/20' },
                     { label: 'Tasa de Abandono', value: `${stats.churnRate}%`, change: '-0.5%', icon: 'heart_minus', up: false, colorClass: 'bg-emerald-500 shadow-emerald-500/20 border-emerald-400/20' },
                 ].map((stat, idx) => (
-                    <div key={idx} className={`group relative overflow-hidden flex flex-col justify-between min-h-[170px] ${stat.colorClass.split(' ')[0]} text-white rounded-3xl p-6 sm:p-7 shadow-lg ${stat.colorClass.split(' ')[1]} border ${stat.colorClass.split(' ')[2]} hover:-translate-y-1 hover:shadow-xl transition-all duration-300`}>
+                    <div key={idx} className={`group relative overflow-hidden flex flex-col justify-between min-h-[140px] sm:min-h-[170px] ${stat.colorClass.split(' ')[0]} text-white rounded-2xl sm:rounded-3xl p-4 sm:p-7 shadow-lg ${stat.colorClass.split(' ')[1]} border ${stat.colorClass.split(' ')[2]} hover:-translate-y-1 hover:shadow-xl transition-all duration-300`}>
                         <div className="absolute -right-6 top-1/2 -translate-y-1/2 text-white/15 group-hover:text-white/25 group-hover:scale-105 group-hover:rotate-3 transition-all duration-500 pointer-events-none select-none">
-                            <Icon name={stat.icon} size={190} className="leading-none" />
+                            <Icon name={stat.icon} size={170} className="leading-none" />
                         </div>
-                        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/85 relative z-10 font-display">{stat.label}</p>
-                        <div className="relative z-10 space-y-3">
-                            <p className="text-4xl sm:text-5xl font-black tracking-tight font-display text-white leading-none">{stat.value}</p>
-                            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[10px] font-bold tracking-wide shadow-sm">
+                        <p className="text-[9px] sm:text-[10px] font-black uppercase tracking-[0.18em] text-white/85 relative z-10 font-display">{stat.label}</p>
+                        <div className="relative z-10 space-y-2 sm:space-y-3">
+                            <p className="text-3xl sm:text-5xl font-black tracking-tight font-display text-white leading-none">{stat.value}</p>
+                            <span className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[9px] sm:text-[10px] font-bold tracking-wide shadow-sm">
                                 {stat.change}
                                 <Icon name={stat.up ? 'trending_up' : 'trending_down'} className="!text-xs" />
                             </span>

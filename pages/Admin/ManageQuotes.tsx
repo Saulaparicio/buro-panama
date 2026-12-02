@@ -472,8 +472,8 @@ const ManageQuotes: React.FC = () => {
           <div className="text-[10px] font-extrabold text-[#F59E0B] uppercase tracking-widest flex items-center gap-2 mb-1">
             Ventas <span className="text-[8px] opacity-50">•</span> Propuestas y Cotizaciones
           </div>
-          <h1 className="text-4xl font-black tracking-tight text-slate-900 font-display">
-            Propuestas y Cotizaciones
+          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-[#11171D] font-display uppercase">
+            PROPUESTAS & COTIZACIONES
           </h1>
         </div>
         <div className="flex items-center gap-4">
@@ -504,8 +504,8 @@ const ManageQuotes: React.FC = () => {
         </div>
       </div>
 
-      {/* Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      {/* Metric Cards (2x2 on mobile, 4-col on desktop) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
         
         {/* Total Propuestas */}
         <div className="group relative overflow-hidden flex flex-col justify-between min-h-[170px] bg-blue-600 text-white rounded-3xl p-6 sm:p-7 shadow-lg shadow-blue-600/20 border border-blue-400/20 hover:-translate-y-1 hover:shadow-xl transition-all duration-300">

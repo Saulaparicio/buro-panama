@@ -146,33 +146,52 @@ const ManagePlans: React.FC = () => {
     };
 
     return (
-        <div className="max-w-[1600px] mx-auto space-y-8 sm:space-y-12 animate-fade pb-12 px-1 sm:px-4 md:px-6">
-            {/* SaaS Actions Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-8 mb-10">
-                <div className="flex items-center gap-6">
-                    <div className="flex bg-white p-1.5 rounded-xl border border-slate-100 shadow-sm">
-                        <div className="px-6 py-2 rounded-lg text-xs font-bold uppercase tracking-widest bg-slate-900 text-white shadow-lg flex items-center gap-2">
-                            <Icon name="card_membership" className="!text-lg" />
-                            Planes
-                        </div>
-                    </div>
-                    
-                    <div className="h-8 w-[1px] bg-slate-200 hidden md:block"></div>
-                    
-                    <p className="text-sm text-slate-400 font-medium hidden md:block">
-                        {tiers.length} estructuras registradas
+        <div className="max-w-[1600px] mx-auto space-y-6 sm:space-y-8 animate-fade pb-12 px-1 sm:px-4 md:px-6">
+            {/* Executive Header */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
+                <div>
+                    <p className="text-[10px] font-black uppercase tracking-[0.22em] text-stone-400 mb-1">
+                        COMERCIAL • ARQUITECTURA DE MEMBRESÍAS
+                    </p>
+                    <h1 className="text-2xl sm:text-3xl font-black text-[#11171D] tracking-tight uppercase font-display">
+                        PLANES & MEMBRESÍAS
+                    </h1>
+                    <p className="text-xs text-stone-500 mt-1 font-semibold">
+                        Configuración de tarifas mensuales, créditos incluidos y beneficios por nivel ({tiers.length} estructuras)
                     </p>
                 </div>
 
-                <div className="flex items-center gap-4">
-                    <button
-                        onClick={() => handleOpenForm()}
-                        className="px-6 py-3 bg-slate-900 text-white rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-black transition-all flex items-center gap-3 shadow-lg shadow-slate-200 border-none cursor-pointer"
-                    >
-                        <Icon name="architecture" className="!text-lg" />
-                        Nuevo Plan
-                    </button>
-                </div>
+                <button
+                    type="button"
+                    onClick={() => handleOpenForm()}
+                    className="w-full sm:w-auto px-5 py-3 bg-[#11171D] hover:bg-black text-[#FDE910] rounded-2xl text-xs font-black uppercase tracking-[0.15em] transition-all flex items-center justify-center gap-2 shadow-md border-none cursor-pointer"
+                >
+                    <Icon name="add" className="!text-base" />
+                    Nuevo Plan
+                </button>
+            </div>
+
+            {/* KPI Strip (2x2 on mobile, 4-col on desktop) */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+                {[
+                    { label: 'Planes Activos', value: tiers.length, icon: 'card_membership', badge: 'Catálogo vigente', colorClass: 'bg-blue-600 shadow-blue-600/20 border-blue-400/20' },
+                    { label: 'Plan Estrella', value: tiers.filter(t => t.name.toLowerCase().includes('premium') || t.name.toLowerCase().includes('pro')).length || 1, icon: 'star', badge: 'Alta conversión', colorClass: 'bg-emerald-500 shadow-emerald-500/20 border-emerald-400/20' },
+                    { label: 'Precio Base', value: tiers.length ? `$${Math.min(...tiers.map(t => Number(t.price) || 0))}` : '$0', icon: 'payments', badge: 'Mensualidad mín.', colorClass: 'bg-indigo-600 shadow-indigo-600/20 border-indigo-400/20' },
+                    { label: 'Créditos Máx.', value: tiers.length ? Math.max(...tiers.map(t => Number(t.monthly_credits) || 0)) : 0, icon: 'bolt', badge: 'Horas/mes', colorClass: 'bg-amber-500 shadow-amber-500/20 border-amber-400/20' },
+                ].map((stat, idx) => (
+                    <div key={idx} className={`group relative overflow-hidden flex flex-col justify-between min-h-[140px] sm:min-h-[170px] ${stat.colorClass.split(' ')[0]} text-white rounded-2xl sm:rounded-3xl p-4 sm:p-7 shadow-lg ${stat.colorClass.split(' ')[1]} border ${stat.colorClass.split(' ')[2]} hover:-translate-y-1 hover:shadow-xl transition-all duration-300`}>
+                        <div className="absolute -right-6 top-1/2 -translate-y-1/2 text-white/15 group-hover:text-white/25 group-hover:scale-105 group-hover:rotate-3 transition-all duration-500 pointer-events-none select-none">
+                            <Icon name={stat.icon} size={170} className="leading-none" />
+                        </div>
+                        <p className="text-[9px] sm:text-[10px] font-black uppercase tracking-[0.18em] text-white/85 relative z-10 font-display">{stat.label}</p>
+                        <div className="relative z-10 space-y-2 sm:space-y-3">
+                            <p className="text-3xl sm:text-5xl font-black tracking-tight font-display text-white leading-none">{stat.value}</p>
+                            <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[9px] sm:text-[10px] font-bold tracking-wide shadow-sm">
+                                {stat.badge}
+                            </span>
+                        </div>
+                    </div>
+                ))}
             </div>
 
             {loading ? (

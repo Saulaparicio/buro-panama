@@ -1042,8 +1042,8 @@ const Settings: React.FC = () => {
                         <span className="w-2 h-2 rounded-full bg-[#F59E0B]"></span>
                         GOBERNANZA OPERACIONAL • BURÓ PANAMÁ
                     </div>
-                    <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 font-display">
-                        Configuración Global
+                    <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-[#11171D] uppercase font-display">
+                        CONFIGURACIÓN GLOBAL
                     </h1>
                     <p className="text-xs text-slate-400 font-medium mt-1">
                         Ajustes de marca, sedes físicas, políticas de reserva, cumplimiento fiscal, roles y correo.
