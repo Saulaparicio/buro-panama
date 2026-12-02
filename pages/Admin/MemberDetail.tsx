@@ -236,11 +236,11 @@ const MemberDetail: React.FC = () => {
     );
 
     if (!member) return (
-        <div className="py-32 text-center card-workspace space-y-8 bg-transparent">
-            <div className="size-20 bg-slate-50 rounded-xl flex items-center justify-center mx-auto text-slate-300">
-                <Icon name="person_off" className="!text-4xl font-extralight" />
+        <div className="py-24 text-center bg-white border border-stone-200/80 rounded-3xl shadow-sm space-y-6">
+            <div className="size-16 bg-stone-100 rounded-2xl flex items-center justify-center mx-auto text-stone-400">
+                <Icon name="person_off" className="!text-3xl" />
             </div>
-            <h3 className="text-2xl text-slate-900 mb-2 font-black uppercase tracking-tight">Expediente No Localizado</h3>
+            <h3 className="text-xl text-[#11171D] font-black uppercase tracking-tight font-display">Expediente No Localizado</h3>
         </div>
     );
 

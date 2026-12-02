@@ -92,51 +92,69 @@ const ManageGuests: React.FC = () => {
         (g.host as any)?.name?.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
+    const todayStr = new Date().toISOString().split('T')[0];
+    const todayGuestsCount = guests.filter(g => g.visit_date === todayStr).length;
+    const arrivedCount = guests.filter(g => g.status === 'arrived').length;
+    const pendingCount = guests.filter(g => g.status === 'pending').length;
+
     return (
-        <div className="max-w-[1600px] mx-auto space-y-12 animate-fade pb-32 px-6 md:px-12">
-            {/* SaaS Actions Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-8 mb-10">
-                <div className="flex items-center gap-6">
-                    <div className="flex bg-white p-1.5 rounded-xl border border-slate-100 shadow-sm">
-                        <div className="px-6 py-2 rounded-lg text-xs font-bold uppercase tracking-widest bg-slate-900 text-white shadow-lg flex items-center gap-2">
-                            <Icon name="security" className="!text-lg" />
-                            Invitados
-                        </div>
-                    </div>
-                    
-                    <div className="h-8 w-[1px] bg-slate-200 hidden md:block"></div>
-
-                    <div className="flex items-center gap-4 bg-white px-4 py-2 rounded-xl border border-slate-100 shadow-sm">
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Hoy:</span>
-                        <span className="text-sm font-bold text-slate-900">
-                            {guests.filter(g => g.visit_date === new Date().toISOString().split('T')[0]).length}
-                        </span>
-                    </div>
-
-                    <p className="text-sm text-slate-400 font-medium hidden md:block">
-                        {filteredGuests.length} registros en bitácora
+        <div className="max-w-[1600px] mx-auto space-y-6 sm:space-y-8 animate-fade pb-20 px-1 sm:px-4 md:px-6">
+            {/* Executive Header */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
+                <div>
+                    <p className="text-[10px] font-black uppercase tracking-[0.22em] text-stone-400 mb-1">
+                        RECEPCIÓN • CONTROL DE ACCESOS
+                    </p>
+                    <h1 className="text-2xl sm:text-3xl font-black text-[#11171D] tracking-tight uppercase font-display">
+                        INVITADOS & VISITAS
+                    </h1>
+                    <p className="text-xs text-stone-500 mt-1 font-semibold">
+                        Bitácora de visitantes anunciados, check-in en recepción y anfitriones ({filteredGuests.length} registros)
                     </p>
                 </div>
 
-                <div className="flex items-center gap-4">
-                    <button 
-                        onClick={fetchGuests}
-                        className={`size-12 rounded-xl bg-white border border-slate-100 shadow-sm flex items-center justify-center text-slate-400 hover:text-indigo-600 transition-all ${loading ? 'animate-spin' : ''}`}
-                    >
-                        <Icon name="refresh" className="!text-xl" />
-                    </button>
-                </div>
+                <button 
+                    type="button"
+                    onClick={fetchGuests}
+                    className="w-full sm:w-auto px-5 py-3 bg-[#11171D] hover:bg-black text-[#FDE910] rounded-2xl text-xs font-black uppercase tracking-[0.15em] transition-all flex items-center justify-center gap-2 shadow-md border-none cursor-pointer"
+                >
+                    <Icon name="refresh" className={`!text-base ${loading ? 'animate-spin' : ''}`} />
+                    Actualizar Bitácora
+                </button>
+            </div>
+
+            {/* KPI Strip */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+                {[
+                    { label: 'Visitas Hoy', value: todayGuestsCount, icon: 'today', badge: 'Programadas hoy', colorClass: 'bg-blue-600 shadow-blue-600/20 border-blue-400/20' },
+                    { label: 'En el Cowork', value: arrivedCount, icon: 'how_to_reg', badge: 'En sede ahora', colorClass: 'bg-emerald-500 shadow-emerald-500/20 border-emerald-400/20' },
+                    { label: 'Pendientes', value: pendingCount, icon: 'schedule', badge: 'Por llegar', colorClass: 'bg-amber-500 shadow-amber-500/20 border-amber-400/20' },
+                    { label: 'Total Bitácora', value: guests.length, icon: 'security', badge: 'Histórico', colorClass: 'bg-indigo-600 shadow-indigo-600/20 border-indigo-400/20' },
+                ].map((stat, idx) => (
+                    <div key={idx} className={`group relative overflow-hidden flex flex-col justify-between min-h-[140px] sm:min-h-[170px] ${stat.colorClass.split(' ')[0]} text-white rounded-2xl sm:rounded-3xl p-4 sm:p-7 shadow-lg ${stat.colorClass.split(' ')[1]} border ${stat.colorClass.split(' ')[2]} hover:-translate-y-1 hover:shadow-xl transition-all duration-300`}>
+                        <div className="absolute -right-6 top-1/2 -translate-y-1/2 text-white/15 group-hover:text-white/25 group-hover:scale-105 group-hover:rotate-3 transition-all duration-500 pointer-events-none select-none">
+                            <Icon name={stat.icon} size={170} className="leading-none" />
+                        </div>
+                        <p className="text-[9px] sm:text-[10px] font-black uppercase tracking-[0.18em] text-white/85 relative z-10 font-display">{stat.label}</p>
+                        <div className="relative z-10 space-y-2 sm:space-y-3">
+                            <p className="text-3xl sm:text-5xl font-black tracking-tight font-display text-white leading-none">{stat.value}</p>
+                            <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[9px] sm:text-[10px] font-bold tracking-wide shadow-sm">
+                                {stat.badge}
+                            </span>
+                        </div>
+                    </div>
+                ))}
             </div>
 
             {/* Search Section */}
-            <div className="relative group mb-10">
-                <Icon name="search" className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-indigo-600 transition-colors !text-xl" />
+            <div className="relative group">
+                <Icon name="search" className="absolute left-5 top-1/2 -translate-y-1/2 text-stone-400 group-focus-within:text-[#11171D] transition-colors !text-lg" />
                 <input
                     type="text"
-                    placeholder="BUSCAR POR NOMBRE O ANFITRIÓN..."
+                    placeholder="Buscar por nombre o anfitrión..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full h-16 pl-16 pr-6 bg-white border border-slate-100 rounded-2xl text-xs font-bold uppercase tracking-widest focus:outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-50 shadow-sm transition-all"
+                    className="w-full h-12 sm:h-14 pl-12 pr-5 bg-white border border-stone-200/80 rounded-2xl text-xs sm:text-sm font-medium focus:outline-none focus:border-[#11171D] shadow-sm transition-all text-[#11171D] placeholder:text-stone-400"
                 />
             </div>
 
@@ -166,7 +184,7 @@ const ManageGuests: React.FC = () => {
                                         >
                                             <td className="px-8 py-6">
                                                 <div className="flex items-center gap-4">
-                                                    <div className="size-12 bg-slate-100 rounded-xl flex items-center justify-center text-slate-400 group-hover:text-indigo-600 group-hover:bg-indigo-50 transition-all">
+                                                    <div className="size-12 bg-stone-100 rounded-xl flex items-center justify-center text-stone-500 group-hover:bg-[#11171D] group-hover:text-[#FDE910] transition-all">
                                                         <Icon name="account_circle" className="!text-xl" />
                                                     </div>
                                                     <div>
@@ -178,7 +196,7 @@ const ManageGuests: React.FC = () => {
                                             <td className="px-8 py-6">
                                                 <div>
                                                     <p className="text-[11px] font-bold text-slate-700 uppercase tracking-widest">{(guest.host as any)?.name || 'Anónimo'}</p>
-                                                    <p className="text-[9px] font-bold text-indigo-600 uppercase tracking-widest opacity-60">Socio Buró</p>
+                                                    <p className="text-[9px] font-bold text-stone-400 uppercase tracking-widest">Socio Buró</p>
                                                 </div>
                                             </td>
                                             <td className="px-8 py-6">
@@ -194,16 +212,16 @@ const ManageGuests: React.FC = () => {
                                                 </div>
                                             </td>
                                             <td className="px-8 py-6">
-                                                <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-[9px] font-bold uppercase tracking-widest ${
+                                                <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[9px] font-black uppercase tracking-wider ${
                                                     guest.status === 'arrived' 
-                                                        ? 'bg-indigo-600 text-white' 
+                                                        ? 'bg-[#11171D] text-[#FDE910]' 
                                                         : guest.status === 'pending' 
-                                                            ? 'bg-slate-100 text-slate-600' 
+                                                            ? 'bg-amber-50 text-amber-700' 
                                                             : 'bg-rose-50 text-rose-600'
                                                 }`}>
                                                     <div className={`size-1.5 rounded-full ${
-                                                        guest.status === 'arrived' ? 'bg-white animate-pulse' :
-                                                        guest.status === 'pending' ? 'bg-indigo-600' : 'bg-rose-600'
+                                                        guest.status === 'arrived' ? 'bg-[#FDE910] animate-pulse' :
+                                                        guest.status === 'pending' ? 'bg-amber-500' : 'bg-rose-600'
                                                     }`}></div>
                                                     {guest.status === 'pending' ? 'Programado' :
                                                         guest.status === 'arrived' ? 'En el Cowork' :

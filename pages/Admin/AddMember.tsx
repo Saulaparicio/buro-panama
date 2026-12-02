@@ -68,42 +68,38 @@ const AddMember: React.FC = () => {
     };
 
     return (
-        <div className="max-w-[1600px] mx-auto space-y-12 animate-fade pb-32 px-6 md:px-12">
-            {/* Editorial Header Section */}
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-8 pb-12 border-b-2 border-black/5">
-                <div className="space-y-6">
-                    <div className="flex items-center gap-3">
-                        <span className="w-12 h-[1px] bg-[var(--primary)]"></span>
-                        <p className="label-md uppercase tracking-[0.3em]">Identity Protocol / New Member Enrollment</p>
-                    </div>
-                    <div className="space-y-2">
-                        <h1 className="text-5xl md:text-7xl font-black uppercase tracking-tighter leading-[0.85] text-[var(--on-surface)]">
-                            REGISTRO DE <span className="opacity-30">MIEMBROS</span>
-                        </h1>
-                    </div>
-                    <p className="text-sm text-[var(--on-surface-subtle)] font-medium max-w-md uppercase tracking-wider leading-relaxed">
+        <div className="max-w-[1600px] mx-auto space-y-6 sm:space-y-8 animate-fade pb-20 px-1 sm:px-4 md:px-6">
+            {/* Executive Header Section */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-stone-200/80">
+                <div>
+                    <p className="text-[10px] font-black uppercase tracking-[0.22em] text-stone-400 mb-1">
+                        COMUNIDAD • ALTA DE MIEMBROS
+                    </p>
+                    <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-[#11171D] font-display">
+                        REGISTRO DE MIEMBROS
+                    </h1>
+                    <p className="text-xs text-stone-500 font-semibold mt-1">
                         Generación de identidades digitales y validación de perfiles en el ecosistema BURÓ.
                     </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-6">
-                    <button 
-                        onClick={() => navigate('/admin/members')} 
-                        className="h-16 px-8 rounded-2xl bg-[var(--surface)] shadow-[var(--neu-flat-sm)] hover:shadow-[var(--neu-pressed-sm)] text-[10px] font-black uppercase tracking-[0.3em] text-[var(--on-surface-subtle)] transition-all flex items-center gap-4 group"
-                    >
-                        <Icon name="west" className="!text-xl group-hover:-translate-x-2 transition-transform" />
-                        Volver al Directorio
-                    </button>
-                </div>
+                <button 
+                    type="button"
+                    onClick={() => navigate('/admin/members')} 
+                    className="w-full sm:w-auto px-5 py-3 rounded-2xl bg-white border border-stone-200/80 hover:border-[#11171D] text-[10px] font-black uppercase tracking-[0.18em] text-[#11171D] transition-all flex items-center justify-center gap-2.5 shadow-sm cursor-pointer"
+                >
+                    <Icon name="west" className="!text-base" />
+                    Volver al Directorio
+                </button>
             </div>
 
             <div className="max-w-5xl mx-auto">
-                <article className="card-workspace !p-0 overflow-hidden animate-slide">
-                    <form onSubmit={handleSubmit} className="p-12 md:p-20 space-y-20 relative">
+                <article className="bg-white border border-stone-200/80 rounded-3xl shadow-sm overflow-hidden animate-slide">
+                    <form onSubmit={handleSubmit} className="p-6 sm:p-12 md:p-16 space-y-14 relative">
                         {/* Section: Professional Identity */}
                         <section className="space-y-16 relative z-10">
                             <header className="flex items-center gap-6">
-                                <div className="size-12 bg-[var(--secondary)] text-[var(--primary)] flex items-center justify-center rounded-2xl text-[11px] font-black shadow-2xl">01</div>
+                                <div className="size-11 bg-[#11171D] text-[#FDE910] flex items-center justify-center rounded-xl text-[11px] font-black shadow-md">01</div>
                                 <div className="space-y-1">
                                     <h3 className="text-[11px] font-black uppercase tracking-[0.4em] text-[var(--on-surface)]">Perfil Antropológico</h3>
                                     <p className="text-[8px] font-bold text-[var(--on-surface-subtle)] uppercase tracking-widest opacity-40">Identidad Digital Única</p>
