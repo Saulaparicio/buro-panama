@@ -588,7 +588,7 @@ const AdminLayout: React.FC<{ children: React.ReactNode, profile: any, darkMode:
       {/* Admin Content Area */}
       <div className="flex-1 min-w-0 h-[100dvh] flex flex-col bg-[#FBFBFA] relative">
          {/* SaaS Top Bar */}
-         <header className="h-15 sm:h-20 bg-white/95 backdrop-blur-xl border-b border-stone-200/80 px-3.5 sm:px-6 lg:px-10 flex items-center justify-between gap-2.5 shrink-0">
+         <header className="h-15 sm:h-20 bg-white border-b border-stone-200/80 px-3.5 sm:px-6 lg:px-10 flex items-center justify-between gap-2.5 shrink-0">
             <div className="flex items-center gap-2.5 sm:gap-5 min-w-0">
                 <button
                   onClick={() => setMobileMenuOpen(true)}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type FC, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
@@ -104,49 +105,53 @@ export const CreateNewDisclosure: FC<CreateNewDisclosureProps> = ({
         </div>
       </button>
 
-      <AnimatePresence>
-        {open && (
-          <div 
-            className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/40 backdrop-blur-[2px]"
-            onClick={handleClose}
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ type: 'spring', bounce: 0.1, duration: 0.3 }}
-              style={{
-                borderRadius: 22,
-              }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-80 bg-[#F7F5EE] p-1 dark:bg-neutral-900 shadow-2xl border border-slate-200/20"
-            >
-              <div className="flex items-center justify-between px-4 py-3.5">
-                <p className="text-[15px] sm:text-[16px] font-semibold text-[#5C5A56] dark:text-neutral-400">
-                  Crear Nuevo
-                </p>
-                <button
-                  onClick={handleClose}
-                  className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-[#B8B5B0] dark:bg-neutral-700 border-none"
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {open && (
+              <div 
+                className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/40 backdrop-blur-[2px]"
+                onClick={handleClose}
+              >
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{ type: 'spring', bounce: 0.1, duration: 0.3 }}
+                  style={{
+                    borderRadius: 22,
+                  }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="w-full max-w-80 bg-[#F7F5EE] p-1 dark:bg-neutral-900 shadow-2xl border border-slate-200/20"
                 >
-                  <HugeiconsIcon
-                    icon={Cancel01Icon}
-                    size={16}
-                    color="#ffffff"
-                    strokeWidth={2.5}
-                  />
-                </button>
-              </div>
+                  <div className="flex items-center justify-between px-4 py-3.5">
+                    <p className="text-[15px] sm:text-[16px] font-semibold text-[#5C5A56] dark:text-neutral-400">
+                      Crear Nuevo
+                    </p>
+                    <button
+                      onClick={handleClose}
+                      className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-[#B8B5B0] dark:bg-neutral-700 border-none"
+                    >
+                      <HugeiconsIcon
+                        icon={Cancel01Icon}
+                        size={16}
+                        color="#ffffff"
+                        strokeWidth={2.5}
+                      />
+                    </button>
+                  </div>
 
-              <div className="grid grid-cols-2 gap-1 rounded-t-[20px] rounded-b-[20px] bg-white p-3 sm:p-4 shadow-sm dark:bg-neutral-950">
-                {disclosureItems.map((item, index) => (
-                  <GridItem key={index} icon={item.icon} label={item.label} path={item.path} onClick={handleClose} />
-                ))}
+                  <div className="grid grid-cols-2 gap-1 rounded-t-[20px] rounded-b-[20px] bg-white p-3 sm:p-4 shadow-sm dark:bg-neutral-950">
+                    {disclosureItems.map((item, index) => (
+                      <GridItem key={index} icon={item.icon} label={item.label} path={item.path} onClick={handleClose} />
+                    ))}
+                  </div>
+                </motion.div>
               </div>
-            </motion.div>
-          </div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
     </>
   );
 };
