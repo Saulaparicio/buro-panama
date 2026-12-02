@@ -443,23 +443,28 @@ const ManageReservations: React.FC = () => {
                     </div>
                 </div>
             ) : (
-                <div className="card-workspace p-0 overflow-hidden animate-slide">
-                    <div className="px-12 py-12 border-b border-[var(--outline-variant)]/10 flex flex-col md:flex-row md:items-center justify-between gap-8">
-                        <div className="flex items-center gap-8">
-                            <div className="size-20 rounded-2xl bg-[var(--secondary)] flex items-center justify-center text-[var(--primary)] shadow-xl transform hover:rotate-6 transition-transform">
-                                <Icon name="inventory_2" className="!text-4xl font-light" />
+                <div className="bg-white border border-stone-200/80 rounded-2xl sm:rounded-3xl shadow-sm overflow-hidden animate-slide">
+                    <div className="p-5 sm:p-8 border-b border-stone-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
+                        <div className="flex items-center gap-4">
+                            <div className="size-12 sm:size-14 rounded-2xl bg-[#11171D] flex items-center justify-center text-[#FDE910] shadow-md shrink-0">
+                                <Icon name="inventory_2" className="!text-2xl" />
                             </div>
-                            <div className="space-y-1">
-                                <h2 className="text-3xl font-black text-[var(--on-surface)] tracking-tighter uppercase leading-none">Bitácora de <br/><span className="font-light opacity-40">Operaciones</span></h2>
-                                <p className="text-[9px] font-black text-[var(--on-surface-subtle)] uppercase tracking-[0.4em]">{filteredReservations.length} Registros Activos</p>
+                            <div>
+                                <h2 className="text-xl sm:text-2xl font-black text-[#11171D] tracking-tight uppercase font-display leading-none">
+                                    Bitácora de Operaciones
+                                </h2>
+                                <p className="text-[10px] font-bold text-stone-400 uppercase tracking-[0.2em] mt-1">
+                                    {filteredReservations.length} Registros Activos
+                                </p>
                             </div>
                         </div>
-                        <div className="flex flex-wrap gap-1.5 p-1.5 bg-[#FBFBFA] border border-stone-200/80 rounded-2xl">
+                        <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 p-1.5 bg-[#FBFBFA] border border-stone-200/80 rounded-2xl w-full lg:w-auto">
                             {['all', 'confirmed', 'pending', 'cancelled'].map(status => (
                                 <button
                                     key={status}
+                                    type="button"
                                     onClick={() => setFilterStatus(status)}
-                                    className={`px-4 sm:px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all border-none cursor-pointer ${filterStatus === status ? 'bg-[#11171D] text-[#FDE910] shadow-sm' : 'bg-transparent text-stone-500 hover:text-[#11171D]'}`}
+                                    className={`px-3 sm:px-5 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all border-none cursor-pointer ${filterStatus === status ? 'bg-[#11171D] text-[#FDE910] shadow-sm' : 'bg-transparent text-stone-500 hover:text-[#11171D]'}`}
                                 >
                                     {status === 'all' ? 'Todas' : status === 'confirmed' ? 'Confirmadas' : status === 'pending' ? 'Pendientes' : 'Canceladas'}
                                 </button>
@@ -467,17 +472,63 @@ const ManageReservations: React.FC = () => {
                         </div>
                     </div>
 
-                    <div className="overflow-x-auto no-scrollbar">
+                    {/* Mobile Cards (< 768px) */}
+                    <div className="md:hidden p-4 space-y-3">
+                        {filteredReservations.map((res, i) => {
+                            const space = spaces.find(s => s.id === res.space_id);
+                            const member = members.find(m => m.id === res.member_id);
+                            const startTime = new Date(res.start_time);
+                            const endTime = new Date(res.end_time);
+
+                            return (
+                                <div
+                                    key={res.id}
+                                    onClick={() => {
+                                        setSelectedReservation(res);
+                                        setIsDetailModalOpen(true);
+                                    }}
+                                    className="p-4 rounded-2xl bg-[#FBFBFA] border border-stone-200/80 active:scale-[0.99] transition-all cursor-pointer space-y-3"
+                                >
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="font-mono text-[11px] font-bold text-[#11171D] bg-white border border-stone-200/80 px-2.5 py-1 rounded-lg">
+                                            {startTime.toLocaleDateString('es-ES', { day: '2-digit', month: 'short' }).toUpperCase()} • {startTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                        </span>
+                                        <span className={`px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider shrink-0 ${
+                                            res.status === 'confirmed'
+                                                ? 'bg-emerald-50 text-emerald-700'
+                                                : res.status === 'pending'
+                                                    ? 'bg-amber-50 text-amber-700'
+                                                    : 'bg-rose-50 text-rose-700'
+                                        }`}>
+                                            {res.status === 'confirmed' ? 'Validada' : res.status === 'pending' ? 'Pendiente' : res.status === 'completed' ? 'Completada' : 'Anulada'}
+                                        </span>
+                                    </div>
+                                    <div className="flex items-center gap-3">
+                                        <div className="size-10 rounded-xl overflow-hidden bg-stone-200 shrink-0">
+                                            <img src={getNanoBananaAvatar(i)} className="w-full h-full object-cover" alt="" />
+                                        </div>
+                                        <div className="min-w-0">
+                                            <p className="text-sm font-black text-[#11171D] truncate">{space?.name || 'Espacio no Definido'}</p>
+                                            <p className="text-xs font-medium text-stone-500 truncate">{member?.name || 'Cliente Anónimo'} • <span className="font-mono text-[10px]">#{res.reference_code}</span></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    {/* Desktop Table (>= 768px) */}
+                    <div className="hidden md:block overflow-x-auto no-scrollbar">
                         <table className="w-full text-left border-collapse">
                             <thead>
-                                <tr className="bg-[var(--surface)] text-[10px] uppercase font-black tracking-[0.3em] text-[var(--on-surface-subtle)] border-b border-[var(--outline-variant)]/10">
-                                    <th className="px-12 py-8">Cliente / Identidad</th>
-                                    <th className="px-12 py-8">Activo / Espacio</th>
-                                    <th className="px-12 py-8">Cronograma</th>
-                                    <th className="px-12 py-8 text-right">Estado Actual</th>
+                                <tr className="bg-[#FBFBFA] text-[10px] uppercase font-black tracking-[0.2em] text-stone-400 border-b border-stone-200/80">
+                                    <th className="px-8 py-5">Cliente / Identidad</th>
+                                    <th className="px-8 py-5">Activo / Espacio</th>
+                                    <th className="px-8 py-5">Cronograma</th>
+                                    <th className="px-8 py-5 text-right">Estado Actual</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-[var(--outline-variant)]/5">
+                            <tbody className="divide-y divide-stone-100">
                                 {filteredReservations.map((res, i) => {
                                     const space = spaces.find(s => s.id === res.space_id);
                                     const member = members.find(m => m.id === res.member_id);
@@ -487,39 +538,45 @@ const ManageReservations: React.FC = () => {
                                     return (
                                         <tr
                                             key={res.id}
-                                            className="hover:bg-[var(--surface-container-low)] transition-all duration-500 group cursor-pointer animate-fade"
+                                            className="hover:bg-[#FBFBFA] transition-colors group cursor-pointer"
                                             onClick={() => {
                                                 setSelectedReservation(res);
                                                 setIsDetailModalOpen(true);
                                             }}
                                         >
-                                            <td className="px-12 py-8">
-                                                <div className="flex items-center gap-6">
-                                                    <div className="size-14 rounded-xl shadow-[var(--neu-flat-sm)] overflow-hidden bg-slate-100 flex items-center justify-center group-hover:scale-110 transition-transform duration-500 border border-white/10">
-                                                        <img src={getNanoBananaAvatar(i)} className="w-full h-full object-cover" />
+                                            <td className="px-8 py-5">
+                                                <div className="flex items-center gap-4">
+                                                    <div className="size-11 rounded-xl overflow-hidden bg-stone-100 flex items-center justify-center border border-stone-200/60 shrink-0">
+                                                        <img src={getNanoBananaAvatar(i)} className="w-full h-full object-cover" alt="" />
                                                     </div>
-                                                    <div className="space-y-1">
-                                                        <p className="font-extrabold text-sm text-[var(--on-surface)] tracking-tight uppercase group-hover:text-[var(--primary)] transition-colors">{member?.name || 'Cliente Anónimo'}</p>
-                                                        <p className="text-[9px] font-black text-[var(--on-surface-subtle)] uppercase tracking-[0.2em]">#REF: {res.reference_code}</p>
+                                                    <div className="space-y-0.5 min-w-0">
+                                                        <p className="font-bold text-sm text-[#11171D] tracking-tight truncate">{member?.name || 'Cliente Anónimo'}</p>
+                                                        <p className="text-[10px] font-mono font-bold text-stone-400 uppercase">#REF: {res.reference_code}</p>
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td className="px-12 py-8">
-                                                <span className="text-sm font-bold text-[var(--on-surface)] tracking-tight uppercase">{space?.name || 'Espacio no Definido'}</span>
+                                            <td className="px-8 py-5">
+                                                <span className="text-sm font-bold text-[#11171D] tracking-tight">{space?.name || 'Espacio no Definido'}</span>
                                             </td>
-                                            <td className="px-12 py-8">
-                                                <div className="space-y-1">
-                                                    <p className="text-sm font-black text-[var(--on-surface)] tracking-tighter uppercase">
-                                                        {startTime.toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric' }).toUpperCase()}
+                                            <td className="px-8 py-5">
+                                                <div className="space-y-0.5">
+                                                    <p className="text-xs font-bold text-[#11171D] uppercase">
+                                                        {startTime.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase()}
                                                     </p>
-                                                    <p className="text-[10px] font-black text-[var(--primary)] uppercase tracking-widest flex items-center gap-2">
-                                                        <Icon name="schedule" className="!text-xs font-light" />
+                                                    <p className="text-[11px] font-mono font-medium text-stone-500 flex items-center gap-1.5">
+                                                        <Icon name="schedule" className="!text-xs" />
                                                         {startTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} — {endTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                                     </p>
                                                 </div>
                                             </td>
-                                            <td className="px-12 py-8 text-right">
-                                                <span className={`px-6 py-2.5 rounded-xl text-[9px] font-black uppercase tracking-[0.2em] shadow-sm ${res.status === 'confirmed' ? 'bg-[var(--secondary)] text-white' : res.status === 'pending' ? 'bg-[var(--surface)] text-[var(--tertiary)] shadow-[var(--neu-pressed-sm)]' : 'bg-red-500 text-white'}`}>
+                                            <td className="px-8 py-5 text-right">
+                                                <span className={`px-3.5 py-1.5 rounded-full text-[9px] font-black uppercase tracking-wider ${
+                                                    res.status === 'confirmed'
+                                                        ? 'bg-emerald-50 text-emerald-700'
+                                                        : res.status === 'pending'
+                                                            ? 'bg-amber-50 text-amber-700'
+                                                            : 'bg-rose-50 text-rose-700'
+                                                }`}>
                                                     {res.status === 'confirmed' ? 'Validada' : res.status === 'pending' ? 'Pendiente' : res.status === 'completed' ? 'Completada' : 'Anulada'}
                                                 </span>
                                             </td>
