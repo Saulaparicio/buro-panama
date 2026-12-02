@@ -529,33 +529,24 @@ const AdminLayout: React.FC<{ children: React.ReactNode, profile: any, darkMode:
 
            {/* Nav */}
            <nav className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain pb-2 custom-scrollbar">
-              {categories.map(category => (
-                <div key={category} className="mb-2.5 lg:mb-5">
-                  {!collapsed && (
-                    <h4 className="text-[9px] font-black uppercase tracking-[0.22em] text-white/35 mb-1.5 lg:mb-2 px-3">
-                      {category}
-                    </h4>
-                  )}
-                  <div className="space-y-0.5 lg:space-y-1">
-                    {filteredNavItems.filter(item => item.category === category).map((item) => {
-                       const isActive = isAdminActive(item.path);
-                       return (
-                           <Link
-                              key={item.path}
-                              to={item.path}
-                              onClick={() => setMobileMenuOpen(false)}
-                              onMouseEnter={() => prefetchRoute(item.path)}
-                              title={collapsed ? t(item.labelKey, item.label) : undefined}
-                              className={`flex items-center gap-3.5 h-[38px] lg:h-[42px] rounded-xl px-3 transition-all duration-200 cursor-pointer group ${isActive ? 'bg-[#FDE910] text-[#11171D] shadow-md font-extrabold' : 'text-white/70 hover:bg-white/5 hover:text-white'} ${collapsed ? 'justify-center' : 'w-full'}`}
-                           >
-                              <Icon name={item.icon} className={`!text-[19px] flex-shrink-0 transition-colors ${isActive ? 'text-[#11171D]' : 'text-white/55 group-hover:text-white'}`} />
-                              <span className={`text-[13px] whitespace-nowrap transition-opacity duration-300 ${isActive ? 'font-extrabold' : 'font-medium'} ${collapsed ? 'opacity-0 w-0 hidden' : 'opacity-100 flex-1 overflow-hidden text-ellipsis'}`}>{t(item.labelKey, item.label)}</span>
-                           </Link>
-                       );
-                     })}
-                  </div>
-                </div>
-              ))}
+              <div className="space-y-1">
+                {filteredNavItems.map((item) => {
+                   const isActive = isAdminActive(item.path);
+                   return (
+                       <Link
+                          key={item.path}
+                          to={item.path}
+                          onClick={() => setMobileMenuOpen(false)}
+                          onMouseEnter={() => prefetchRoute(item.path)}
+                          title={collapsed ? t(item.labelKey, item.label) : undefined}
+                          className={`flex items-center gap-3.5 h-[38px] lg:h-[42px] rounded-xl px-3 transition-all duration-200 cursor-pointer group ${isActive ? 'bg-[#FDE910] text-[#11171D] shadow-md font-extrabold' : 'text-white/70 hover:bg-white/5 hover:text-white'} ${collapsed ? 'justify-center' : 'w-full'}`}
+                       >
+                          <Icon name={item.icon} className={`!text-[19px] flex-shrink-0 transition-colors ${isActive ? 'text-[#11171D]' : 'text-white/55 group-hover:text-white'}`} />
+                          <span className={`text-[13px] whitespace-nowrap transition-opacity duration-300 ${isActive ? 'font-extrabold' : 'font-medium'} ${collapsed ? 'opacity-0 w-0 hidden' : 'opacity-100 flex-1 overflow-hidden text-ellipsis'}`}>{t(item.labelKey, item.label)}</span>
+                       </Link>
+                   );
+                 })}
+              </div>
 
               {/* Switch to Member Portal Link */}
               {!collapsed && (
