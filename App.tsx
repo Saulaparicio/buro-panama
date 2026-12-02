@@ -471,11 +471,11 @@ const AdminLayout: React.FC<{ children: React.ReactNode, profile: any, darkMode:
   const isSecondaryAdminRoute = ['/admin/plans', '/admin/events', '/admin/inventory', '/admin/reports', '/admin/quotes', '/admin/settings', '/admin/add-member'].some(p => location.pathname.startsWith(p));
 
   return (
-    <div className="min-h-[100dvh] bg-[#e9e9ec] flex selection:bg-[var(--primary-container)] selection:text-white">
+    <div className="min-h-[100dvh] bg-[#FBFBFA] flex selection:bg-[#FDE910] selection:text-[#11171D]">
       {/* Mobile Sidebar Backdrop */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 bg-black/55 backdrop-blur-[2px] z-[140] lg:hidden transition-opacity"
+          className="fixed inset-0 bg-black/60 backdrop-blur-[2px] z-[140] lg:hidden transition-opacity"
           onClick={() => setMobileMenuOpen(false)}
           aria-hidden="true"
         />
@@ -483,9 +483,7 @@ const AdminLayout: React.FC<{ children: React.ReactNode, profile: any, darkMode:
 
       {/* Sidebar Architectural Style (Drawer on mobile, Sticky on desktop) */}
       <aside
-        className={`h-[100dvh] fixed inset-y-0 left-0 z-[150] lg:sticky lg:top-0 lg:z-10 ${
-          darkMode ? 'bg-[#0f172a] text-slate-300' : 'bg-[#f1f3f2] text-slate-600'
-        } py-4 lg:py-6 px-4 flex flex-col shrink-0 shadow-2xl transition-all duration-300 ease-in-out w-[280px] ${
+        className={`h-[100dvh] fixed inset-y-0 left-0 z-[150] lg:sticky lg:top-0 lg:z-10 bg-[#11171D] text-white/80 py-4 lg:py-6 px-4 flex flex-col shrink-0 shadow-2xl border-r border-white/5 transition-all duration-300 ease-in-out w-[280px] ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         } ${collapsed ? 'lg:w-[88px]' : 'lg:w-[280px]'}`}
       >
@@ -494,23 +492,23 @@ const AdminLayout: React.FC<{ children: React.ReactNode, profile: any, darkMode:
            <div className="flex items-center justify-between px-1 mb-4 lg:mb-7 min-h-[40px]">
              <Link to="/admin" onClick={() => setMobileMenuOpen(false)} className={`flex items-center gap-3 overflow-hidden transition-opacity duration-300 ${collapsed ? 'hidden opacity-0' : 'opacity-100'}`}>
                 {(tenant as any)?.settings?.logo_url ? (
-                  <div className="flex-shrink-0 grid place-items-center size-10 bg-white rounded-xl shadow-md border border-slate-100 overflow-hidden p-1">
+                  <div className="flex-shrink-0 grid place-items-center size-10 bg-white rounded-xl shadow-md overflow-hidden p-1">
                     <img src={(tenant as any).settings.logo_url} alt="Logo" className="w-full h-full object-contain" />
                   </div>
                 ) : (
-                  <div className="flex-shrink-0 grid place-items-center size-10 bg-indigo-600 rounded-xl text-white shadow-md shadow-indigo-600/20">
-                    <Icon name="verified" className="!text-[22px]" />
+                  <div className="flex-shrink-0 grid place-items-center size-10 bg-[#FDE910] rounded-xl text-[#11171D] font-black text-lg shadow-md">
+                    B
                   </div>
                 )}
                 <div className="flex flex-col">
-                    <span className={`text-[15px] font-bold tracking-tight ${darkMode ? 'text-white' : 'text-slate-900'} leading-tight whitespace-nowrap overflow-hidden text-ellipsis max-w-[170px]`}>{tenant?.name || 'Buró Panamá'}</span>
-                    <span className="text-[10px] font-medium text-slate-500">Panel de Control</span>
+                    <span className="text-[14px] font-black uppercase tracking-tight text-white leading-tight whitespace-nowrap overflow-hidden text-ellipsis max-w-[170px] font-display">{tenant?.name || 'BURÓ PANAMÁ'}</span>
+                    <span className="text-[9px] font-extrabold uppercase tracking-[0.22em] text-[#FDE910]">Centro de Control</span>
                 </div>
              </Link>
              
              <button 
                onClick={() => mobileMenuOpen ? setMobileMenuOpen(false) : setIsCollapsed(!isCollapsed)}
-               className={`flex-shrink-0 grid place-items-center size-10 rounded-xl bg-white shadow-sm text-slate-500 hover:text-indigo-600 hover:bg-slate-50 transition-colors border border-slate-200 cursor-pointer ${collapsed ? 'mx-auto' : ''}`}
+               className={`flex-shrink-0 grid place-items-center size-10 rounded-xl bg-[#1A222B] text-white/70 hover:text-[#FDE910] hover:bg-white/10 transition-colors border border-white/10 cursor-pointer ${collapsed ? 'mx-auto' : ''}`}
                aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Alternar barra lateral'}
              >
                <Icon name={mobileMenuOpen ? 'close' : (collapsed ? 'menu' : 'panel_left')} className="!text-[20px]" />
@@ -518,23 +516,23 @@ const AdminLayout: React.FC<{ children: React.ReactNode, profile: any, darkMode:
            </div>
 
            {/* Search */}
-           <div className={`relative flex items-center gap-2.5 h-[40px] px-3 mb-4 lg:mb-6 border rounded-xl shadow-sm transition-opacity duration-300 ${darkMode ? 'bg-slate-800/50 border-slate-700/50 text-slate-400' : 'border-slate-200 bg-white text-slate-400'} ${collapsed ? 'opacity-0 pointer-events-none hidden' : 'opacity-100'}`}>
+           <div className={`relative flex items-center gap-2.5 h-[40px] px-3 mb-4 lg:mb-6 border rounded-xl bg-[#1A222B] border-white/10 text-white/50 transition-opacity duration-300 ${collapsed ? 'opacity-0 pointer-events-none hidden' : 'opacity-100'}`}>
              <Icon name="search" className="!text-[18px]" />
              <input 
                type="text" 
                placeholder="Buscar módulo..." 
                value={sidebarSearch}
                onChange={(e) => setSidebarSearch(e.target.value)}
-               className={`flex-1 min-w-0 bg-transparent border-none outline-none text-[13px] ${darkMode ? 'text-white placeholder-slate-500' : 'text-slate-900 placeholder-slate-400'}`} 
+               className="flex-1 min-w-0 bg-transparent border-none outline-none text-[13px] text-white placeholder-white/40" 
              />
            </div>
 
            {/* Nav */}
            <nav className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain pb-2 custom-scrollbar">
               {categories.map(category => (
-                <div key={category} className="mb-2.5 lg:mb-6">
+                <div key={category} className="mb-2.5 lg:mb-5">
                   {!collapsed && (
-                    <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-1.5 lg:mb-2 px-3">
+                    <h4 className="text-[9px] font-black uppercase tracking-[0.22em] text-white/35 mb-1.5 lg:mb-2 px-3">
                       {category}
                     </h4>
                   )}
@@ -548,10 +546,10 @@ const AdminLayout: React.FC<{ children: React.ReactNode, profile: any, darkMode:
                               onClick={() => setMobileMenuOpen(false)}
                               onMouseEnter={() => prefetchRoute(item.path)}
                               title={collapsed ? t(item.labelKey, item.label) : undefined}
-                              className={`flex items-center gap-3.5 h-[37px] lg:h-[44px] rounded-xl px-3 transition-colors duration-200 cursor-pointer group ${isActive ? (darkMode ? 'bg-indigo-600/20 text-indigo-400' : 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20') : (darkMode ? 'hover:bg-slate-800/50 hover:text-white' : 'text-slate-600 hover:bg-slate-200/50 hover:text-indigo-600')} ${collapsed ? 'justify-center' : 'w-full'}`}
+                              className={`flex items-center gap-3.5 h-[38px] lg:h-[42px] rounded-xl px-3 transition-all duration-200 cursor-pointer group ${isActive ? 'bg-[#FDE910] text-[#11171D] shadow-md font-extrabold' : 'text-white/70 hover:bg-white/5 hover:text-white'} ${collapsed ? 'justify-center' : 'w-full'}`}
                            >
-                              <Icon name={item.icon} className={`!text-[20px] flex-shrink-0 transition-colors ${isActive ? (darkMode ? 'text-indigo-400' : 'text-white') : (darkMode ? 'text-slate-400 group-hover:text-white' : 'text-slate-400 group-hover:text-indigo-600')}`} />
-                              <span className={`text-[13px] font-semibold whitespace-nowrap transition-opacity duration-300 ${collapsed ? 'opacity-0 w-0 hidden' : 'opacity-100 flex-1 overflow-hidden text-ellipsis'}`}>{t(item.labelKey, item.label)}</span>
+                              <Icon name={item.icon} className={`!text-[19px] flex-shrink-0 transition-colors ${isActive ? 'text-[#11171D]' : 'text-white/55 group-hover:text-white'}`} />
+                              <span className={`text-[13px] whitespace-nowrap transition-opacity duration-300 ${isActive ? 'font-extrabold' : 'font-medium'} ${collapsed ? 'opacity-0 w-0 hidden' : 'opacity-100 flex-1 overflow-hidden text-ellipsis'}`}>{t(item.labelKey, item.label)}</span>
                            </Link>
                        );
                      })}
@@ -561,11 +559,11 @@ const AdminLayout: React.FC<{ children: React.ReactNode, profile: any, darkMode:
 
               {/* Switch to Member Portal Link */}
               {!collapsed && (
-                <div className="pt-2 border-t border-slate-200/70 dark:border-slate-800 mt-2">
+                <div className="pt-2 border-t border-white/10 mt-2">
                   <Link
                     to="/"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center gap-3 h-[40px] rounded-xl px-3 text-xs font-bold text-slate-500 hover:text-slate-900 hover:bg-slate-200/50 transition-colors"
+                    className="flex items-center gap-3 h-[40px] rounded-xl px-3 text-xs font-bold text-white/60 hover:text-[#FDE910] hover:bg-white/5 transition-colors"
                   >
                     <Icon name="storefront" className="!text-[18px]" />
                     <span>Ver Portal de Socios</span>
@@ -575,21 +573,21 @@ const AdminLayout: React.FC<{ children: React.ReactNode, profile: any, darkMode:
            </nav>
 
            {/* Profile & Logout */}
-           <div className={`mt-auto pt-3 border-t ${darkMode ? 'border-slate-800' : 'border-slate-200'}`}>
-             <div className={`flex items-center gap-3 p-1.5 rounded-xl transition-all duration-300 ${collapsed ? 'flex-col justify-center' : (darkMode ? 'hover:bg-slate-800/50' : 'hover:bg-slate-200/50')}`}>
-                <Link to="/profile" onClick={() => setMobileMenuOpen(false)} className="flex-shrink-0 size-9 rounded-full overflow-hidden border border-slate-300">
+           <div className="mt-auto pt-3 border-t border-white/10">
+             <div className={`flex items-center gap-3 p-2 rounded-2xl bg-[#1A222B] border border-white/5 transition-all duration-300 ${collapsed ? 'flex-col justify-center' : 'hover:border-white/15'}`}>
+                <Link to="/profile" onClick={() => setMobileMenuOpen(false)} className="flex-shrink-0 size-9 rounded-full overflow-hidden border border-[#FDE910]/40">
                    <img src={profile?.avatar_url || placeholderAvatar('Admin')} className="w-full h-full object-cover rounded-full" alt="Admin" />
                 </Link>
                 <div className={`flex-1 min-w-0 transition-opacity duration-300 ${collapsed ? 'hidden opacity-0' : 'opacity-100'}`}>
-                   <p className={`text-[13px] font-semibold truncate ${darkMode ? 'text-white' : 'text-slate-900'}`}>{profile?.name?.split(' ')[0] || 'Admin'}</p>
-                   <p className="text-[11px] font-medium text-slate-500 truncate">Protocolo Adm</p>
+                   <p className="text-[12px] font-bold truncate text-white">{profile?.name?.split(' ')[0] || 'Admin'}</p>
+                   <p className="text-[10px] font-medium text-white/50 truncate">Súper Admin • Buró</p>
                 </div>
                 <button 
                   onClick={handleLogout}
                   title="Salir a vista socio"
-                  className={`flex-shrink-0 grid place-items-center size-8 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors border-none bg-transparent cursor-pointer ${collapsed ? 'mt-2' : ''}`}
+                  className={`flex-shrink-0 grid place-items-center size-8 rounded-lg text-white/50 hover:text-rose-400 hover:bg-rose-500/10 transition-colors border-none bg-transparent cursor-pointer ${collapsed ? 'mt-2' : ''}`}
                 >
-                   <Icon name="logout" className="!text-[20px]" />
+                   <Icon name="logout" className="!text-[18px]" />
                 </button>
              </div>
            </div>
@@ -597,18 +595,18 @@ const AdminLayout: React.FC<{ children: React.ReactNode, profile: any, darkMode:
       </aside>
 
       {/* Admin Content Area */}
-      <div className="flex-1 min-w-0 h-[100dvh] flex flex-col bg-[var(--surface)] relative">
+      <div className="flex-1 min-w-0 h-[100dvh] flex flex-col bg-[#FBFBFA] relative">
          {/* SaaS Top Bar */}
-         <header className="h-15 sm:h-20 bg-white border-b border-[var(--outline-variant)] px-3.5 sm:px-6 lg:px-10 flex items-center justify-between gap-2.5 shrink-0">
+         <header className="h-15 sm:h-20 bg-white/95 backdrop-blur-xl border-b border-stone-200/80 px-3.5 sm:px-6 lg:px-10 flex items-center justify-between gap-2.5 shrink-0">
             <div className="flex items-center gap-2.5 sm:gap-5 min-w-0">
                 <button
                   onClick={() => setMobileMenuOpen(true)}
-                  className="lg:hidden flex-shrink-0 grid place-items-center size-9 sm:size-10 rounded-xl bg-slate-50 text-slate-700 hover:text-indigo-600 hover:bg-slate-100 transition-colors border border-slate-200 cursor-pointer"
+                  className="lg:hidden flex-shrink-0 grid place-items-center size-9 sm:size-10 rounded-xl bg-stone-100 text-[#11171D] hover:bg-stone-200 transition-colors border border-stone-200/80 cursor-pointer"
                   aria-label="Abrir menú de navegación"
                 >
                   <Icon name="menu" className="!text-[20px]" />
                 </button>
-                <h1 className="text-base sm:text-xl font-bold text-slate-900 tracking-tight capitalize truncate">{getPageTitle().toLowerCase()}</h1>
+                <h1 className="text-base sm:text-xl font-black text-[#11171D] tracking-tight uppercase font-display truncate">{getPageTitle()}</h1>
             </div>
 
             {/* Middle Search */}
@@ -667,17 +665,17 @@ const AdminLayout: React.FC<{ children: React.ReactNode, profile: any, darkMode:
             </Transition>
          </main>
 
-         {/* Mobile Admin Bottom Tab Bar (< 1024px) */}
+         {/* Mobile Admin Bottom Executive Dock (< 1024px) */}
          <nav
            aria-label="Navegación rápida de administración"
-           className="lg:hidden fixed bottom-0 inset-x-0 z-[130] bg-white/95 backdrop-blur-2xl border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] px-1"
-           style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+           className="lg:hidden fixed bottom-0 inset-x-0 z-[130] px-3 pb-2 pointer-events-none"
+           style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
          >
-           <div className="h-16 flex items-center justify-around">
+           <div className="pointer-events-auto h-16 bg-[#11171D]/95 backdrop-blur-2xl border border-white/10 rounded-2xl shadow-2xl px-1.5 flex items-center justify-around">
              {[
-               { path: '/admin', label: 'Panel', icon: 'dashboard' },
-               { path: '/admin/reservations', label: 'Reservas', icon: 'calendar_month' },
-               { path: '/admin/members', label: 'Clientes', icon: 'groups' },
+               { path: '/admin', label: 'Inicio', icon: 'dashboard' },
+               { path: '/admin/reservations', label: 'Agenda', icon: 'calendar_month' },
+               { path: '/admin/members', label: 'Socios', icon: 'groups' },
                { path: '/admin/spaces', label: 'Espacios', icon: 'other_houses' },
              ].map((tab) => {
                const active = isAdminActive(tab.path) && !mobileMenuOpen;
@@ -686,16 +684,12 @@ const AdminLayout: React.FC<{ children: React.ReactNode, profile: any, darkMode:
                    key={tab.path}
                    to={tab.path}
                    onClick={() => setMobileMenuOpen(false)}
-                   className={`flex-1 h-full flex flex-col items-center justify-center gap-0.5 transition-colors ${
-                     active ? 'text-indigo-600' : 'text-slate-500 hover:text-slate-900'
+                   className={`flex-1 h-12 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-all ${
+                     active ? 'bg-[#FDE910] text-[#11171D] shadow-sm' : 'text-white/65 hover:text-white'
                    }`}
                  >
-                   <div className={`px-3 py-1 rounded-xl flex items-center justify-center transition-all ${
-                     active ? 'bg-indigo-600 text-white shadow-sm' : 'bg-transparent'
-                   }`}>
-                     <Icon name={tab.icon} className="!text-[20px]" />
-                   </div>
-                   <span className={`text-[10px] tracking-tight ${active ? 'font-black text-indigo-600' : 'font-semibold text-slate-500'}`}>
+                   <Icon name={tab.icon} className="!text-[19px]" />
+                   <span className={`text-[10px] tracking-tight ${active ? 'font-black text-[#11171D]' : 'font-semibold text-white/70'}`}>
                      {tab.label}
                    </span>
                  </Link>
@@ -705,17 +699,13 @@ const AdminLayout: React.FC<{ children: React.ReactNode, profile: any, darkMode:
              <button
                type="button"
                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-               className={`flex-1 h-full flex flex-col items-center justify-center gap-0.5 bg-transparent border-none cursor-pointer transition-colors ${
-                 mobileMenuOpen || isSecondaryAdminRoute ? 'text-indigo-600' : 'text-slate-500'
+               className={`flex-1 h-12 rounded-xl flex flex-col items-center justify-center gap-0.5 border-none cursor-pointer transition-all ${
+                 mobileMenuOpen || isSecondaryAdminRoute ? 'bg-[#FDE910] text-[#11171D] shadow-sm' : 'bg-transparent text-white/65 hover:text-white'
                }`}
              >
-               <div className={`px-3 py-1 rounded-xl flex items-center justify-center transition-all ${
-                 mobileMenuOpen || isSecondaryAdminRoute ? 'bg-[#11171D] text-[#FDE910] shadow-sm' : 'bg-transparent'
-               }`}>
-                 <Icon name={mobileMenuOpen ? 'close' : 'widgets'} className="!text-[20px]" />
-               </div>
-               <span className={`text-[10px] tracking-tight ${mobileMenuOpen || isSecondaryAdminRoute ? 'font-black text-[#11171D]' : 'font-semibold text-slate-500'}`}>
-                 Módulos
+               <Icon name={mobileMenuOpen ? 'close' : 'widgets'} className="!text-[19px]" />
+               <span className={`text-[10px] tracking-tight ${mobileMenuOpen || isSecondaryAdminRoute ? 'font-black text-[#11171D]' : 'font-semibold text-white/70'}`}>
+                 Más
                </span>
              </button>
            </div>

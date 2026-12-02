@@ -470,18 +470,31 @@ const AdminDashboard: React.FC = () => {
 
   return (
     <div className="max-w-[1440px] mx-auto space-y-6 sm:space-y-8 animate-fade pb-12 px-1 sm:px-4 md:px-6">
-      {/* 1. Header Area matching the image */}
-      <div className="mb-10">
-        <h1 className="text-3xl font-black text-slate-900 tracking-tight uppercase">
-          {t('dashboard_title', { name: adminName.split(' ')[0] })}
-        </h1>
-        <p className="text-xs text-slate-400 mt-1 font-bold uppercase tracking-wider">
-          {new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })} — se espera pico de actividad a las 2:00 pm.
-        </p>
+      {/* 1. Executive Header Area */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
+        <div>
+          <p className="text-[10px] font-black uppercase tracking-[0.22em] text-stone-400 mb-1">
+            PANEL EJECUTIVO • COSTA DEL ESTE & CASCO ANTIGUO
+          </p>
+          <h1 className="text-2xl sm:text-3xl font-black text-[#11171D] tracking-tight uppercase font-display">
+            {t('dashboard_title', { name: adminName.split(' ')[0] })}
+          </h1>
+          <p className="text-xs text-stone-500 mt-1 font-semibold">
+            {new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })} — pico de ocupación esperado a las 2:00 PM.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => openQuickBook('HDMI')}
+          className="w-full sm:w-auto px-5 py-3.5 rounded-2xl bg-[#11171D] hover:bg-black text-[#FDE910] text-xs font-black uppercase tracking-[0.15em] shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 border-none cursor-pointer shrink-0"
+        >
+          <Icon name="add" className="!text-base" />
+          Reserva Rápida
+        </button>
       </div>
  
-      {/* 2. Bento Grid of KPIs */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      {/* 2. Bento Grid of KPIs (2x2 on mobile, 4-col on desktop) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
         {/* Members Onsite */}
         <div className="group relative overflow-hidden flex flex-col justify-between min-h-[170px] bg-blue-600 text-white rounded-3xl p-6 sm:p-7 shadow-lg shadow-blue-600/20 border border-blue-400/20 hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
           <div className="absolute -right-6 top-1/2 -translate-y-1/2 text-white/15 group-hover:text-white/25 group-hover:scale-105 group-hover:rotate-3 transition-all duration-500 pointer-events-none select-none">
@@ -586,7 +599,7 @@ const AdminDashboard: React.FC = () => {
                 <div key={r.id} className="p-4 rounded-xl bg-[var(--surface)] shadow-[var(--neu-flat-sm)] hover:shadow-[var(--neu-pressed-sm)] border-l-4 border-[var(--on-surface-subtle)] transition-all space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">{r.timeLabel}</span>
-                    <span className="text-[9px] font-black uppercase tracking-widest px-2 py-1 bg-indigo-50 text-indigo-600 rounded-md">
+                    <span className="text-[9px] font-black uppercase tracking-widest px-2 py-1 bg-amber-50 text-amber-700 border border-amber-200/60 rounded-md">
                       {r.startsInLabel}
                     </span>
                   </div>
@@ -698,7 +711,7 @@ const AdminDashboard: React.FC = () => {
                 </div>
               </div>
               <div className="flex gap-2">
-                <button onClick={() => openQuickBook('HDMI')} className="flex-1 bg-[var(--primary)] hover:bg-[var(--primary-container)] text-white py-2 rounded-lg text-xs font-bold uppercase tracking-wider block transition-colors">{t('quick_book', "Quick Book")}</button>
+                <button onClick={() => openQuickBook('HDMI')} className="flex-1 bg-[#11171D] hover:bg-black text-[#FDE910] py-2.5 rounded-xl text-[11px] font-black uppercase tracking-wider block transition-colors border-none cursor-pointer">{t('quick_book', "Quick Book")}</button>
                 <button className="p-2 border border-[var(--outline-variant)]/60 rounded-lg hover:bg-slate-50 transition-colors text-slate-400">
                   <Icon name="more_horiz" />
                 </button>
@@ -756,7 +769,7 @@ const AdminDashboard: React.FC = () => {
                 </div>
               </div>
               <div className="flex gap-2">
-                <button onClick={() => openQuickBook('Pod 04')} className="flex-1 bg-[var(--primary)] hover:bg-[var(--primary-container)] text-white py-2 rounded-lg text-xs font-bold uppercase tracking-wider block transition-colors">{t('quick_book', "Quick Book")}</button>
+                <button onClick={() => openQuickBook('Pod 04')} className="flex-1 bg-[#11171D] hover:bg-black text-[#FDE910] py-2.5 rounded-xl text-[11px] font-black uppercase tracking-wider block transition-colors border-none cursor-pointer">{t('quick_book', "Quick Book")}</button>
                 <button className="p-2 border border-[var(--outline-variant)]/60 rounded-lg hover:bg-slate-50 transition-colors text-slate-400">
                   <Icon name="more_horiz" />
                 </button>
@@ -785,7 +798,7 @@ const AdminDashboard: React.FC = () => {
                 </div>
               </div>
               <div className="flex gap-2">
-                <button onClick={() => openQuickBook('Green Creative')} className="flex-1 bg-[var(--primary)] hover:bg-[var(--primary-container)] text-white py-2 rounded-lg text-xs font-bold uppercase tracking-wider block transition-colors">{t('quick_book', "Quick Book")}</button>
+                <button onClick={() => openQuickBook('Green Creative')} className="flex-1 bg-[#11171D] hover:bg-black text-[#FDE910] py-2.5 rounded-xl text-[11px] font-black uppercase tracking-wider block transition-colors border-none cursor-pointer">{t('quick_book', "Quick Book")}</button>
                 <button className="p-2 border border-[var(--outline-variant)]/60 rounded-lg hover:bg-slate-50 transition-colors text-slate-400">
                   <Icon name="more_horiz" />
                 </button>
