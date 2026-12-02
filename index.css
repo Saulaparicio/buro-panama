@@ -484,7 +484,9 @@ body.fc-unselectable .relative {
     box-shadow: 0 25px 60px -15px rgba(17, 23, 29, 0.4), 0 0 0 1px rgba(226, 232, 240, 0.9) !important;
     border: 1px solid #E2E8F0 !important;
     position: relative !important;
-    overflow: hidden !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    max-height: 92dvh !important;
     animation: modalContainerSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
     font-family: 'Manrope', 'Plus Jakarta Sans', sans-serif !important;
 }

@@ -774,12 +774,21 @@ const AdminDashboard: React.FC = () => {
 
         return (
           <div className="modal-backdrop" role="dialog" aria-modal="true">
-            <div className="modal-container max-w-5xl !rounded-[2.5rem] overflow-hidden flex flex-col md:flex-row bg-white border border-slate-200 shadow-2xl">
+            <div className="modal-container max-w-5xl !rounded-[2rem] sm:!rounded-[2.5rem] !overflow-y-auto md:!overflow-hidden flex flex-col md:flex-row bg-white border border-slate-200 shadow-2xl relative">
+              {/* Mobile Floating Close Button (always visible top-right) */}
+              <button
+                type="button"
+                onClick={() => setIsBookingModalOpen(false)}
+                aria-label="Cerrar modal"
+                className="md:hidden absolute top-4 right-4 z-30 size-9 rounded-full bg-white/95 text-[#11171D] shadow-lg border border-stone-200 flex items-center justify-center cursor-pointer"
+              >
+                <Icon name="close" className="!text-lg" />
+              </button>
               
               {/* Left Pane - Space Details */}
-              <div className="w-full md:w-[55%] p-6 md:p-8 space-y-6 flex flex-col justify-between bg-slate-50/50 border-r border-slate-100">
+              <div className="w-full md:w-[55%] p-5 sm:p-6 md:p-8 space-y-5 sm:space-y-6 flex flex-col justify-between bg-slate-50/50 md:border-r border-slate-100 shrink-0">
                 {/* Image Header with Badge & Title Overlay */}
-                <div className="relative rounded-2xl overflow-hidden h-60 shadow-md bg-slate-900 group">
+                <div className="relative rounded-2xl overflow-hidden h-44 sm:h-60 shadow-md bg-slate-900 group">
                   <img 
                     alt={selectedSpace?.name || "Space Preview"} 
                     className="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-500"
@@ -871,7 +880,7 @@ const AdminDashboard: React.FC = () => {
                   <button 
                     type="button" 
                     onClick={() => setIsBookingModalOpen(false)} 
-                    className="modal-close-btn"
+                    className="modal-close-btn hidden md:flex"
                   >
                     <Icon name="close" className="!text-lg" />
                   </button>
