@@ -186,68 +186,103 @@ const ManageMembers: React.FC = () => {
         return matchesSearch && matchesRole;
     });
 
+    const activeCount = members.filter(m => m.status === 'active').length;
+    const totalCredits = members.reduce((sum, m) => sum + (Number(m.credits) || 0), 0);
+    const adminCount = members.filter(m => m.role === 'admin' || m.role === 'staff').length;
+
     return (
-        <div className="space-y-8 sm:space-y-12 animate-fade pb-12 max-w-[1600px] mx-auto px-1 sm:px-4 md:px-6">
-            {/* SaaS Actions Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-8 mb-10">
-                <div className="flex items-center gap-6">
-                    <div className="flex bg-white p-1.5 rounded-xl border border-slate-100 shadow-sm">
-                        <button
-                            onClick={() => setViewMode('grid')}
-                            className={`px-6 py-2 rounded-lg text-xs font-bold uppercase tracking-widest transition-all flex items-center gap-2 ${viewMode === 'grid' ? 'bg-slate-900 text-white shadow-lg' : 'text-slate-400 hover:text-slate-900 hover:bg-slate-50'}`}
-                        >
-                            <Icon name="grid_view" className="!text-lg" />
-                            Retícula
-                        </button>
-                        <button
-                            onClick={() => setViewMode('list')}
-                            className={`px-6 py-2 rounded-lg text-xs font-bold uppercase tracking-widest transition-all flex items-center gap-2 ${viewMode === 'list' ? 'bg-slate-900 text-white shadow-lg' : 'text-slate-400 hover:text-slate-900 hover:bg-slate-50'}`}
-                        >
-                            <Icon name="format_list_bulleted" className="!text-lg" />
-                            Lista
-                        </button>
-                    </div>
-                    
-                    <div className="h-8 w-[1px] bg-slate-200 hidden md:block"></div>
-                    
-                    <p className="text-sm text-slate-400 font-medium hidden md:block">
-                        {filteredMembers.length} identidades registradas
+        <div className="space-y-6 sm:space-y-8 animate-fade pb-12 max-w-[1600px] mx-auto px-1 sm:px-4 md:px-6">
+            {/* Executive Header */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
+                <div>
+                    <p className="text-[10px] font-black uppercase tracking-[0.22em] text-stone-400 mb-1">
+                        COMUNIDAD • DIRECTORIO DE RESIDENTES
+                    </p>
+                    <h1 className="text-2xl sm:text-3xl font-black text-[#11171D] tracking-tight uppercase font-display">
+                        MIEMBROS & SOCIOS
+                    </h1>
+                    <p className="text-xs text-stone-500 mt-1 font-semibold">
+                        Gestión de membresías activas, saldos de créditos y acceso por sede ({filteredMembers.length} identidades)
                     </p>
                 </div>
 
-                <div className="flex items-center gap-4">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <div className="flex bg-white p-1 rounded-xl border border-stone-200/80 shadow-sm self-start sm:self-auto">
+                        <button
+                            type="button"
+                            onClick={() => setViewMode('grid')}
+                            className={`px-3.5 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 border-none cursor-pointer ${viewMode === 'grid' ? 'bg-[#11171D] text-[#FDE910]' : 'bg-transparent text-stone-500 hover:text-[#11171D]'}`}
+                        >
+                            <Icon name="grid_view" className="!text-sm" />
+                            Retícula
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setViewMode('list')}
+                            className={`px-3.5 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 border-none cursor-pointer ${viewMode === 'list' ? 'bg-[#11171D] text-[#FDE910]' : 'bg-transparent text-stone-500 hover:text-[#11171D]'}`}
+                        >
+                            <Icon name="format_list_bulleted" className="!text-sm" />
+                            Lista
+                        </button>
+                    </div>
+
                     <button
+                        type="button"
                         onClick={() => setIsAddModalOpen(true)}
-                        className="px-6 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold uppercase tracking-widest transition-all flex items-center gap-3 shadow-lg shadow-indigo-200 border-none cursor-pointer"
+                        className="w-full sm:w-auto px-5 py-3 bg-[#11171D] hover:bg-black text-[#FDE910] rounded-2xl text-xs font-black uppercase tracking-[0.15em] transition-all flex items-center justify-center gap-2 shadow-md border-none cursor-pointer"
                     >
-                        <Icon name="person_add" className="!text-lg" />
-                        Nuevo Cliente
+                        <Icon name="person_add" className="!text-base" />
+                        Nuevo Miembro
                     </button>
                 </div>
             </div>
 
-            {/* Modern Search & Filters Area */}
-            <section className="bg-white p-4 sm:p-8 rounded-3xl sm:rounded-[2rem] border border-slate-100 shadow-sm space-y-4 sm:space-y-8">
-                <div className="flex flex-col md:flex-row items-stretch md:items-center gap-4 sm:gap-6">
+            {/* KPI Strip (2x2 on mobile, 4-col on desktop) */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+                {[
+                    { label: 'Total Miembros', value: members.length, icon: 'groups', badge: 'Registrados', colorClass: 'bg-blue-600 shadow-blue-600/20 border-blue-400/20' },
+                    { label: 'Membresías Activas', value: activeCount, icon: 'verified', badge: `${members.length ? Math.round((activeCount / members.length) * 100) : 0}% activos`, colorClass: 'bg-emerald-500 shadow-emerald-500/20 border-emerald-400/20' },
+                    { label: 'Créditos Totales', value: totalCredits, icon: 'bolt', badge: 'Saldo disponible', colorClass: 'bg-indigo-600 shadow-indigo-600/20 border-indigo-400/20' },
+                    { label: 'Staff & Admins', value: adminCount, icon: 'admin_panel_settings', badge: 'Autorizados', colorClass: 'bg-amber-500 shadow-amber-500/20 border-amber-400/20' },
+                ].map((stat, idx) => (
+                    <div key={idx} className={`group relative overflow-hidden flex flex-col justify-between min-h-[140px] sm:min-h-[170px] ${stat.colorClass.split(' ')[0]} text-white rounded-2xl sm:rounded-3xl p-4 sm:p-7 shadow-lg ${stat.colorClass.split(' ')[1]} border ${stat.colorClass.split(' ')[2]} hover:-translate-y-1 hover:shadow-xl transition-all duration-300`}>
+                        <div className="absolute -right-6 top-1/2 -translate-y-1/2 text-white/15 group-hover:text-white/25 group-hover:scale-105 group-hover:rotate-3 transition-all duration-500 pointer-events-none select-none">
+                            <Icon name={stat.icon} size={170} className="leading-none" />
+                        </div>
+                        <p className="text-[9px] sm:text-[10px] font-black uppercase tracking-[0.18em] text-white/85 relative z-10 font-display">{stat.label}</p>
+                        <div className="relative z-10 space-y-2 sm:space-y-3">
+                            <p className="text-3xl sm:text-5xl font-black tracking-tight font-display text-white leading-none">{stat.value}</p>
+                            <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[9px] sm:text-[10px] font-bold tracking-wide shadow-sm">
+                                {stat.badge}
+                            </span>
+                        </div>
+                    </div>
+                ))}
+            </div>
+
+            {/* Search & Filters Area */}
+            <section className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-stone-200/80 shadow-sm">
+                <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3 sm:gap-4">
                     <div className="flex-1 relative w-full">
-                        <Icon name="search" className="absolute left-4 sm:left-6 top-1/2 -translate-y-1/2 text-slate-400 !text-lg sm:!text-xl pointer-events-none" />
+                        <Icon name="search" className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400 !text-lg pointer-events-none" />
                         <input
                             type="text"
-                            placeholder="Buscar por nombre, email o empresa..."
+                            placeholder="Buscar por nombre, correo o empresa..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full h-12 sm:h-14 pl-12 sm:pl-16 pr-4 sm:pr-6 bg-slate-50 border border-slate-100 rounded-2xl text-xs sm:text-sm focus:outline-none focus:border-indigo-500 focus:bg-white transition-all text-slate-700 placeholder:text-slate-400"
+                            className="w-full h-11 sm:h-12 pl-11 pr-4 bg-[#FBFBFA] border border-stone-200/80 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-[#11171D] focus:bg-white transition-all text-[#11171D] placeholder:text-stone-400"
                         />
                     </div>
 
-                    <div className="flex p-1 bg-slate-50 rounded-2xl border border-slate-100 w-full md:w-auto">
+                    <div className="flex p-1 bg-[#FBFBFA] rounded-xl border border-stone-200/80 w-full md:w-auto">
                         {['all', 'admin', 'member'].map(role => (
                             <button
                                 key={role}
+                                type="button"
                                 onClick={() => setFilterRole(role)}
-                                className={`flex-1 md:flex-none px-3 sm:px-7 h-10 sm:h-11 rounded-xl text-[10px] font-bold uppercase tracking-wider sm:tracking-widest transition-all cursor-pointer border-none ${filterRole === role
-                                    ? 'bg-white text-slate-900 shadow-md'
-                                    : 'bg-transparent text-slate-500 hover:text-slate-700'
+                                className={`flex-1 md:flex-none px-4 sm:px-5 h-9 sm:h-10 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer border-none ${filterRole === role
+                                    ? 'bg-[#11171D] text-[#FDE910] shadow-sm'
+                                    : 'bg-transparent text-stone-500 hover:text-[#11171D]'
                                     }`}
                             >
                                 {role === 'all' ? 'Todos' : role === 'admin' ? 'Admins' : 'Miembros'}
@@ -293,17 +328,17 @@ const ManageMembers: React.FC = () => {
                                         />
                                     </div>
 
-                                    <div className={`px-3 py-1.5 rounded-lg text-[9px] font-bold tracking-widest uppercase ${
-                                        isAdmin ? 'bg-indigo-50 text-indigo-600' : 
+                                    <div className={`px-3 py-1 rounded-full text-[9px] font-black tracking-wider uppercase ${
+                                        isAdmin ? 'bg-[#11171D] text-[#FDE910]' : 
                                         isPremium ? 'bg-emerald-50 text-emerald-600' : 
-                                        'bg-slate-50 text-slate-400'
+                                        'bg-stone-100 text-stone-600'
                                     }`}>
-                                        {isAdmin ? 'Administrador' : isPremium ? 'Premium' : 'Miembro'}
+                                        {isAdmin ? 'Admin' : isPremium ? 'Premium' : 'Miembro'}
                                     </div>
                                 </div>
 
-                                <div className="space-y-1 mb-8 relative z-10">
-                                    <h3 className="text-xl font-bold text-slate-900 tracking-tight group-hover:text-indigo-600 transition-colors truncate">
+                                <div className="space-y-1 mb-6 relative z-10">
+                                    <h3 className="text-lg font-black text-[#11171D] tracking-tight font-display truncate">
                                         {member.name}
                                     </h3>
                                     <p className="text-xs text-slate-400 font-medium truncate">
@@ -363,7 +398,7 @@ const ManageMembers: React.FC = () => {
                                                     />
                                                 </div>
                                                 <div>
-                                                    <p className="text-sm font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">{member.name}</p>
+                                                    <p className="text-sm font-bold text-[#11171D] transition-colors">{member.name}</p>
                                                     <p className="text-[11px] text-slate-400 font-medium">{member.email}</p>
                                                 </div>
                                             </div>
@@ -372,9 +407,9 @@ const ManageMembers: React.FC = () => {
                                             <span className="text-xs font-bold text-slate-500 uppercase tracking-tight">{member.company || 'Independiente'}</span>
                                         </td>
                                         <td className="px-10 py-6">
-                                            <span className={`px-3 py-1 rounded-lg text-[9px] font-bold uppercase tracking-widest ${
-                                                member.role === 'admin' ? 'bg-indigo-50 text-indigo-600' : 
-                                                'bg-slate-50 text-slate-400'
+                                            <span className={`px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-wider ${
+                                                member.role === 'admin' ? 'bg-[#11171D] text-[#FDE910]' : 
+                                                'bg-stone-100 text-stone-600'
                                             }`}>
                                                 {member.role || 'Miembro'}
                                             </span>

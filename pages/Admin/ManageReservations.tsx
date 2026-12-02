@@ -274,63 +274,67 @@ const ManageReservations: React.FC = () => {
 
     return (
         <div className="space-y-8 sm:space-y-12 pb-12 max-w-[1600px] mx-auto px-1 sm:px-4 md:px-6">
-            {/* SaaS Actions Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-8 mb-10">
-                <div className="flex items-center gap-6">
-                    <div className="flex bg-white p-1.5 rounded-xl border border-slate-100 shadow-sm">
-                        <div className="px-6 py-2 rounded-lg text-xs font-bold uppercase tracking-widest bg-slate-900 text-white shadow-lg flex items-center gap-2">
-                            <Icon name="calendar_month" className="!text-lg" />
-                            Reservas
-                        </div>
-                    </div>
-                    
-                    <div className="flex bg-slate-50 p-1 rounded-xl border border-slate-100">
-                        <button
-                            onClick={() => setViewMode('calendar')}
-                            className={`px-4 py-2 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-all ${viewMode === 'calendar' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
-                        >
-                            <Icon name="calendar_today" className="!text-sm" />
-                        </button>
-                        <button
-                            onClick={() => setViewMode('list')}
-                            className={`px-4 py-2 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-all ${viewMode === 'list' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
-                        >
-                            <Icon name="list_alt" className="!text-sm" />
-                        </button>
-                    </div>
-
-                    <p className="text-sm text-slate-400 font-medium hidden md:block">
-                        {filteredReservations.length} registros activos
+            {/* Executive Header */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
+                <div>
+                    <p className="text-[10px] font-black uppercase tracking-[0.22em] text-stone-400 mb-1">
+                        OPERACIONES • GESTIÓN DE ESPACIOS
+                    </p>
+                    <h1 className="text-2xl sm:text-3xl font-black text-[#11171D] tracking-tight uppercase font-display">
+                        RESERVAS & AGENDA
+                    </h1>
+                    <p className="text-xs text-stone-500 mt-1 font-semibold">
+                        Control maestro de disponibilidad, aprobaciones y calendario en tiempo real ({filteredReservations.length} registros)
                     </p>
                 </div>
 
-                <div className="flex items-center gap-4">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <div className="flex bg-white p-1 rounded-xl border border-stone-200/80 shadow-sm self-start sm:self-auto">
+                        <button
+                            type="button"
+                            onClick={() => setViewMode('calendar')}
+                            className={`px-3.5 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 border-none cursor-pointer ${viewMode === 'calendar' ? 'bg-[#11171D] text-[#FDE910]' : 'bg-transparent text-stone-500 hover:text-[#11171D]'}`}
+                        >
+                            <Icon name="calendar_today" className="!text-sm" />
+                            Calendario
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setViewMode('list')}
+                            className={`px-3.5 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 border-none cursor-pointer ${viewMode === 'list' ? 'bg-[#11171D] text-[#FDE910]' : 'bg-transparent text-stone-500 hover:text-[#11171D]'}`}
+                        >
+                            <Icon name="list_alt" className="!text-sm" />
+                            Lista
+                        </button>
+                    </div>
+
                     <button
+                        type="button"
                         onClick={() => setIsBookingModalOpen(true)}
-                        className="px-6 py-3 bg-slate-900 text-white rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-black transition-all flex items-center gap-3 shadow-lg shadow-slate-200 border-none cursor-pointer"
+                        className="w-full sm:w-auto px-5 py-3 bg-[#11171D] hover:bg-black text-[#FDE910] rounded-2xl text-xs font-black uppercase tracking-[0.15em] transition-all flex items-center justify-center gap-2 shadow-md border-none cursor-pointer"
                     >
-                        <Icon name="add" className="!text-lg" />
+                        <Icon name="add" className="!text-base" />
                         Nueva Reserva
                     </button>
                 </div>
             </div>
 
-            {/* KPI Analytics Strip */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {/* KPI Analytics Strip (2x2 on mobile, 4-col on desktop) */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
                 {[
-                    { label: 'Volumen Total', value: stats.total, icon: 'receipt_long', badge: '+12%', colorClass: 'bg-blue-600 shadow-blue-600/20 border-blue-400/20' },
-                    { label: 'Reservas Confirmadas', value: stats.confirmed, icon: 'verified', badge: '+5%', colorClass: 'bg-rose-500 shadow-rose-500/20 border-rose-400/20' },
-                    { label: 'Reservas Pendientes', value: stats.pending, icon: 'pending', badge: '+8%', colorClass: 'bg-orange-500 shadow-orange-500/20 border-orange-400/20' },
-                    { label: 'Áreas en Uso', value: stats.uniqueSpaces, icon: 'architecture', badge: '-0.5%', colorClass: 'bg-emerald-500 shadow-emerald-500/20 border-emerald-400/20' },
+                    { label: 'Reservas Confirmadas', value: stats.confirmed, icon: 'verified', badge: '+15% este mes', colorClass: 'bg-emerald-500 shadow-emerald-500/20 border-emerald-400/20' },
+                    { label: 'Pendientes', value: stats.pending, icon: 'pending', badge: 'Por aprobar', colorClass: 'bg-amber-500 shadow-amber-500/20 border-amber-400/20' },
+                    { label: 'Volumen Total', value: stats.total, icon: 'receipt_long', badge: 'Registradas', colorClass: 'bg-blue-600 shadow-blue-600/20 border-blue-400/20' },
+                    { label: 'Áreas en Uso', value: stats.uniqueSpaces, icon: 'architecture', badge: 'Espacios activos', colorClass: 'bg-indigo-600 shadow-indigo-600/20 border-indigo-400/20' },
                 ].map((stat, idx) => (
-                    <div key={idx} className={`group relative overflow-hidden flex flex-col justify-between min-h-[170px] ${stat.colorClass.split(' ')[0]} text-white rounded-3xl p-6 sm:p-7 shadow-lg ${stat.colorClass.split(' ')[1]} border ${stat.colorClass.split(' ')[2]} hover:-translate-y-1 hover:shadow-xl transition-all duration-300`}>
+                    <div key={idx} className={`group relative overflow-hidden flex flex-col justify-between min-h-[140px] sm:min-h-[170px] ${stat.colorClass.split(' ')[0]} text-white rounded-2xl sm:rounded-3xl p-4 sm:p-7 shadow-lg ${stat.colorClass.split(' ')[1]} border ${stat.colorClass.split(' ')[2]} hover:-translate-y-1 hover:shadow-xl transition-all duration-300`}>
                         <div className="absolute -right-6 top-1/2 -translate-y-1/2 text-white/15 group-hover:text-white/25 group-hover:scale-105 group-hover:rotate-3 transition-all duration-500 pointer-events-none select-none">
-                            <Icon name={stat.icon} size={190} className="leading-none" />
+                            <Icon name={stat.icon} size={170} className="leading-none" />
                         </div>
-                        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/85 relative z-10 font-display">{stat.label}</p>
-                        <div className="relative z-10 space-y-3">
-                            <p className="text-4xl sm:text-5xl font-black tracking-tight font-display text-white leading-none">{stat.value}</p>
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[10px] font-bold tracking-wide shadow-sm">
+                        <p className="text-[9px] sm:text-[10px] font-black uppercase tracking-[0.18em] text-white/85 relative z-10 font-display">{stat.label}</p>
+                        <div className="relative z-10 space-y-2 sm:space-y-3">
+                            <p className="text-3xl sm:text-5xl font-black tracking-tight font-display text-white leading-none">{stat.value}</p>
+                            <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[9px] sm:text-[10px] font-bold tracking-wide shadow-sm">
                                 {stat.badge}
                             </span>
                         </div>
@@ -346,7 +350,7 @@ const ManageReservations: React.FC = () => {
                     />
                 </div>
             ) : viewMode === 'calendar' ? (
-                <div className="card-workspace group/calendar fc-theme-custom min-h-[500px] sm:min-h-[900px] overflow-x-auto">
+                <div className="bg-white border border-stone-200/80 rounded-2xl sm:rounded-3xl shadow-sm group/calendar fc-theme-custom min-h-[500px] sm:min-h-[820px] overflow-x-auto relative">
                     <div className="p-1 sm:p-6 lg:p-10">
                         <div className="absolute inset-0 bg-[radial-gradient(var(--on-surface)_0.5px,transparent_0.5px)] [background-size:24px_24px] opacity-[0.03] pointer-events-none rounded-[2rem]"></div>
                         <FullCalendar
@@ -450,14 +454,14 @@ const ManageReservations: React.FC = () => {
                                 <p className="text-[9px] font-black text-[var(--on-surface-subtle)] uppercase tracking-[0.4em]">{filteredReservations.length} Registros Activos</p>
                             </div>
                         </div>
-                        <div className="flex p-1.5 bg-[var(--surface)] rounded-2xl shadow-[var(--neu-pressed-sm)]">
+                        <div className="flex flex-wrap gap-1.5 p-1.5 bg-[#FBFBFA] border border-stone-200/80 rounded-2xl">
                             {['all', 'confirmed', 'pending', 'cancelled'].map(status => (
                                 <button
                                     key={status}
                                     onClick={() => setFilterStatus(status)}
-                                    className={`px-8 py-3.5 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all duration-500 ${filterStatus === status ? 'btn-brand-yellow !shadow-sm' : 'text-[var(--on-surface-subtle)] hover:text-[var(--on-surface)] hover:bg-[var(--surface-container-low)]'}`}
+                                    className={`px-4 sm:px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all border-none cursor-pointer ${filterStatus === status ? 'bg-[#11171D] text-[#FDE910] shadow-sm' : 'bg-transparent text-stone-500 hover:text-[#11171D]'}`}
                                 >
-                                    {status === 'all' ? 'Universal' : status === 'confirmed' ? 'Confirmadas' : status === 'pending' ? 'Espera' : 'Bajas'}
+                                    {status === 'all' ? 'Todas' : status === 'confirmed' ? 'Confirmadas' : status === 'pending' ? 'Pendientes' : 'Canceladas'}
                                 </button>
                             ))}
                         </div>
