@@ -244,46 +244,69 @@ const ManageSpaces: React.FC = () => {
   };
 
   return (
-    <div className="max-w-[1600px] mx-auto space-y-8 sm:space-y-12 animate-fade pb-12 px-1 sm:px-4 md:px-6">
-      {/* SaaS Actions Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-8 mb-10">
-        <div className="flex items-center gap-6">
-          <div className="flex bg-white p-1.5 rounded-xl border border-slate-100 shadow-sm">
-            <div className="px-6 py-2 rounded-lg text-xs font-bold uppercase tracking-widest bg-slate-900 text-white shadow-lg flex items-center gap-2">
-              <Icon name="architecture" className="!text-lg" />
-              Espacios
-            </div>
-          </div>
-          
-          <div className="h-8 w-[1px] bg-slate-200 hidden md:block"></div>
-          
-          <p className="text-sm text-slate-400 font-medium hidden md:block">
-            {spaces.length} activos en inventario
+    <div className="max-w-[1600px] mx-auto space-y-6 sm:space-y-8 animate-fade pb-12 px-1 sm:px-4 md:px-6">
+      {/* Executive Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <p className="text-[10px] font-black uppercase tracking-[0.22em] text-stone-400 mb-1">
+            INFRAESTRUCTURA • INVENTARIO DE ESPACIOS
+          </p>
+          <h1 className="text-2xl sm:text-3xl font-black text-[#11171D] tracking-tight uppercase font-display">
+            ESPACIOS & SALAS
+          </h1>
+          <p className="text-xs text-stone-500 mt-1 font-semibold">
+            Administración de tarifas, capacidades, equipamiento y disponibilidad por sede ({spaces.length} activos)
           </p>
         </div>
 
-        <div className="flex items-center gap-4">
-          <div className="flex bg-slate-50 p-1 rounded-xl border border-slate-100 mr-4">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div className="flex bg-white p-1 rounded-xl border border-stone-200/80 shadow-sm self-start sm:self-auto">
             <button
+              type="button"
               onClick={() => setActiveTab('list')}
-              className={`px-4 py-2 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-all ${activeTab === 'list' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}>
+              className={`px-3.5 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all border-none cursor-pointer ${activeTab === 'list' ? 'bg-[#11171D] text-[#FDE910]' : 'bg-transparent text-stone-500 hover:text-[#11171D]'}`}>
               Galería
             </button>
             <button
+              type="button"
               onClick={() => setActiveTab('map')}
-              className={`px-4 py-2 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-all ${activeTab === 'map' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}>
+              className={`px-3.5 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all border-none cursor-pointer ${activeTab === 'map' ? 'bg-[#11171D] text-[#FDE910]' : 'bg-transparent text-stone-500 hover:text-[#11171D]'}`}>
               Plano
             </button>
           </div>
           
           <button
+            type="button"
             onClick={() => handleOpenForm()}
-            className="px-6 py-3 bg-slate-900 text-white rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-black transition-all flex items-center gap-3 shadow-lg shadow-slate-200 border-none cursor-pointer"
+            className="w-full sm:w-auto px-5 py-3 bg-[#11171D] hover:bg-black text-[#FDE910] rounded-2xl text-xs font-black uppercase tracking-[0.15em] transition-all flex items-center justify-center gap-2 shadow-md border-none cursor-pointer"
           >
-            <Icon name="add" className="!text-lg" />
+            <Icon name="add" className="!text-base" />
             Nuevo Espacio
           </button>
         </div>
+      </div>
+
+      {/* KPI Strip (2x2 on mobile, 4-col on desktop) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-8">
+        {[
+          { label: 'Total Espacios', value: spaces.length, icon: 'other_houses', badge: 'En inventario', colorClass: 'bg-blue-600 shadow-blue-600/20 border-blue-400/20' },
+          { label: 'Salas de Reunión', value: spaces.filter(s => s.type === 'meeting').length, icon: 'groups', badge: 'Por hora', colorClass: 'bg-emerald-500 shadow-emerald-500/20 border-emerald-400/20' },
+          { label: 'Oficinas Privadas', value: spaces.filter(s => s.type === 'office').length, icon: 'corporate_fare', badge: 'Mensuales', colorClass: 'bg-rose-500 shadow-rose-500/20 border-rose-400/20' },
+          { label: 'Coworking & Pods', value: spaces.filter(s => s.type === 'desk').length, icon: 'deck', badge: 'Flexibles', colorClass: 'bg-amber-500 shadow-amber-500/20 border-amber-400/20' },
+        ].map((stat, idx) => (
+          <div key={idx} className={`group relative overflow-hidden flex flex-col justify-between min-h-[140px] sm:min-h-[170px] ${stat.colorClass.split(' ')[0]} text-white rounded-2xl sm:rounded-3xl p-4 sm:p-7 shadow-lg ${stat.colorClass.split(' ')[1]} border ${stat.colorClass.split(' ')[2]} hover:-translate-y-1 hover:shadow-xl transition-all duration-300`}>
+            <div className="absolute -right-6 top-1/2 -translate-y-1/2 text-white/15 group-hover:text-white/25 group-hover:scale-105 group-hover:rotate-3 transition-all duration-500 pointer-events-none select-none">
+              <Icon name={stat.icon} size={170} className="leading-none" />
+            </div>
+            <p className="text-[9px] sm:text-[10px] font-black uppercase tracking-[0.18em] text-white/85 relative z-10 font-display">{stat.label}</p>
+            <div className="relative z-10 space-y-2 sm:space-y-3">
+              <p className="text-3xl sm:text-5xl font-black tracking-tight font-display text-white leading-none">{stat.value}</p>
+              <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[9px] sm:text-[10px] font-bold tracking-wide shadow-sm">
+                {stat.badge}
+              </span>
+            </div>
+          </div>
+        ))}
       </div>
 
       {loading ? (
@@ -294,8 +317,8 @@ const ManageSpaces: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-12 h-[800px] animate-slide pt-4">
           <div className="bg-white rounded-[2rem] border border-slate-100 shadow-sm p-8 space-y-10 overflow-y-auto custom-scrollbar">
             <div>
-              <p className="text-[10px] font-bold text-indigo-600 uppercase tracking-widest mb-1">Directorio</p>
-              <h3 className="text-2xl font-bold text-slate-900">Activos</h3>
+              <p className="text-[10px] font-black text-stone-400 uppercase tracking-widest mb-1">Directorio</p>
+              <h3 className="text-2xl font-black text-[#11171D] font-display">Activos</h3>
             </div>
 
             <div className="space-y-3">
@@ -303,14 +326,14 @@ const ManageSpaces: React.FC = () => {
                 <button
                   key={s.id}
                   onClick={() => setSelectedSpaceForMap(s.id)}
-                  className={`w-full p-4 rounded-xl transition-all text-left group border ${selectedSpaceForMap === s.id ? 'bg-indigo-50 border-indigo-100' : 'bg-white border-slate-50 hover:border-slate-200'}`}
+                  className={`w-full p-4 rounded-xl transition-all text-left group border ${selectedSpaceForMap === s.id ? 'bg-[#11171D] border-[#11171D]' : 'bg-white border-stone-200/80 hover:border-stone-300'}`}
                 >
                   <div className="flex items-center gap-4">
-                    <div className={`size-10 rounded-lg flex items-center justify-center transition-all ${selectedSpaceForMap === s.id ? 'bg-indigo-600 text-white' : 'bg-slate-50 text-slate-400'}`}>
+                    <div className={`size-10 rounded-lg flex items-center justify-center transition-all ${selectedSpaceForMap === s.id ? 'bg-[#FDE910] text-[#11171D]' : 'bg-stone-100 text-stone-500'}`}>
                       <Icon name={s.type === 'desk' ? 'deck' : s.type === 'meeting' ? 'groups' : 'corporate_fare'} className="!text-lg" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className={`font-bold text-xs uppercase tracking-tight ${selectedSpaceForMap === s.id ? 'text-indigo-900' : 'text-slate-700'}`}>{s.name}</p>
+                      <p className={`font-bold text-xs uppercase tracking-tight ${selectedSpaceForMap === s.id ? 'text-white' : 'text-[#11171D]'}`}>{s.name}</p>
                       <p className="text-[10px] font-medium text-slate-400 mt-0.5">
                         {s.map_top ? 'Geoposicionado' : 'Sin ubicar'}
                       </p>
@@ -400,7 +423,7 @@ const ManageSpaces: React.FC = () => {
                 <div className="space-y-4">
                   <div className="flex justify-between items-start gap-4">
                     <div className="min-w-0 flex-1">
-                      <h3 className="text-2xl font-bold text-slate-900 tracking-tight group-hover:text-indigo-600 transition-colors">{space.name}</h3>
+                      <h3 className="text-xl sm:text-2xl font-black text-[#11171D] tracking-tight font-display transition-colors">{space.name}</h3>
                       <div className="flex items-center gap-3 mt-1.5">
                         <div className="flex items-center gap-1">
                           <Icon name="person" className="!text-sm text-slate-400" />
