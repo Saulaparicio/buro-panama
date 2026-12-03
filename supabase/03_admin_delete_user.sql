@@ -20,6 +20,8 @@ DECLARE
     caller_tenant UUID;
     target_tenant UUID;
     target_email TEXT;
+    deleted_profiles INT := 0;
+    deleted_auth INT := 0;
 BEGIN
     caller_role := public.get_auth_user_role();
     caller_tenant := public.get_auth_tenant_id();
@@ -51,10 +53,13 @@ BEGIN
     END IF;
 
     DELETE FROM public.profiles WHERE id = target_user_id;
-    DELETE FROM auth.users WHERE id = target_user_id;
+    GET DIAGNOSTICS deleted_profiles = ROW_COUNT;
 
-    IF NOT FOUND THEN
-        RAISE EXCEPTION 'No se encontró el usuario en Supabase Auth.';
+    DELETE FROM auth.users WHERE id = target_user_id;
+    GET DIAGNOSTICS deleted_auth = ROW_COUNT;
+
+    IF deleted_profiles = 0 AND deleted_auth = 0 THEN
+        RAISE EXCEPTION 'No se encontró el usuario en Supabase.';
     END IF;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, auth;
