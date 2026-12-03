@@ -1,6 +1,7 @@
 import React, { useState, useEffect, Suspense, lazy, useRef } from 'react';
 import { HashRouter as Router, Routes, Route, Link, useLocation, Navigate, useNavigate } from 'react-router-dom';
 import { useTenant } from './contexts/TenantContext';
+import { canAccessModule, type ModuleKey } from './utils/rbac';
 import { Toaster } from 'react-hot-toast';
 import { supabase } from './supabase';
 import { useTranslation } from 'react-i18next';
@@ -97,9 +98,13 @@ const Settings = lazy(prefetchMap['/admin/settings']);
 // Simple Auth Context simulation
 export type UserRole = 'member' | 'admin' | 'staff';
 
-const AdminRoute: React.FC<{ children: React.ReactNode, role: UserRole }> = ({ children, role }) => {
+const AdminRoute: React.FC<{ children: React.ReactNode, role: UserRole, profile?: any, moduleKey?: ModuleKey }> = ({ children, role, profile, moduleKey }) => {
+  const { tenant } = useTenant();
   if (role === 'member') {
     return <Navigate to="/admin/login" replace />;
+  }
+  if (moduleKey && profile && !canAccessModule(profile, moduleKey, 'read', tenant?.settings?.role_definitions)) {
+    return <Navigate to="/admin" replace />;
   }
   return <>{children}</>;
 };
@@ -435,18 +440,22 @@ const AdminLayout: React.FC<{ children: React.ReactNode, profile: any, darkMode:
     navigate('/');
   };
 
-  const navItems = [
-    { path: '/admin', labelKey: 'nav_dashboard', label: 'DASHBOARD', icon: 'dashboard', adminOnly: false, category: 'PRINCIPAL' },
-    { path: '/admin/members', labelKey: 'nav_members', label: 'CLIENTES', icon: 'groups', adminOnly: false, category: 'COMUNIDAD' },
-    { path: '/admin/reservations', labelKey: 'nav_reservations', label: 'RESERVAS', icon: 'calendar_month', adminOnly: false, category: 'OPERACIONES' },
-    { path: '/admin/spaces', labelKey: 'nav_spaces', label: 'ESPACIOS', icon: 'other_houses', adminOnly: false, category: 'OPERACIONES' },
-    { path: '/admin/plans', labelKey: 'nav_plans', label: 'PLANES', icon: 'card_membership', adminOnly: true, category: 'OPERACIONES' },
-    { path: '/admin/events', labelKey: 'nav_events', label: 'EVENTOS', icon: 'local_activity', adminOnly: false, category: 'OPERACIONES' },
-    { path: '/admin/inventory', labelKey: 'nav_inventory', label: 'INVENTARIO', icon: 'inventory_2', adminOnly: false, category: 'OPERACIONES' },
-    { path: '/admin/reports', labelKey: 'nav_reports', label: 'ESTADÍSTICAS', icon: 'analytics', adminOnly: true, category: 'ANÁLISIS Y CONFIGURACIÓN' },
-    { path: '/admin/quotes', labelKey: 'nav_quotes', label: 'COTIZACIONES', icon: 'request_quote', adminOnly: false, category: 'ANÁLISIS Y CONFIGURACIÓN' },
-    { path: '/admin/settings', labelKey: 'nav_settings', label: 'CONFIGURACIÓN', icon: 'settings', adminOnly: true, category: 'ANÁLISIS Y CONFIGURACIÓN' },
-  ].filter(item => !item.adminOnly || role === 'admin');
+  const navItems: { path: string; labelKey: string; label: string; icon: string; moduleKey: ModuleKey; adminOnly: boolean; category: string }[] = [
+    { path: '/admin', labelKey: 'nav_dashboard', label: 'DASHBOARD', icon: 'dashboard', moduleKey: 'dashboard', adminOnly: false, category: 'PRINCIPAL' },
+    { path: '/admin/members', labelKey: 'nav_members', label: 'CLIENTES', icon: 'groups', moduleKey: 'members', adminOnly: false, category: 'COMUNIDAD' },
+    { path: '/admin/reservations', labelKey: 'nav_reservations', label: 'RESERVAS', icon: 'calendar_month', moduleKey: 'reservations', adminOnly: false, category: 'OPERACIONES' },
+    { path: '/admin/spaces', labelKey: 'nav_spaces', label: 'ESPACIOS', icon: 'other_houses', moduleKey: 'spaces', adminOnly: false, category: 'OPERACIONES' },
+    { path: '/admin/plans', labelKey: 'nav_plans', label: 'PLANES', icon: 'card_membership', moduleKey: 'plans', adminOnly: true, category: 'OPERACIONES' },
+    { path: '/admin/events', labelKey: 'nav_events', label: 'EVENTOS', icon: 'local_activity', moduleKey: 'events', adminOnly: false, category: 'OPERACIONES' },
+    { path: '/admin/inventory', labelKey: 'nav_inventory', label: 'INVENTARIO', icon: 'inventory_2', moduleKey: 'inventory', adminOnly: false, category: 'OPERACIONES' },
+    { path: '/admin/reports', labelKey: 'nav_reports', label: 'ESTADÍSTICAS', icon: 'analytics', moduleKey: 'reports', adminOnly: true, category: 'ANÁLISIS Y CONFIGURACIÓN' },
+    { path: '/admin/quotes', labelKey: 'nav_quotes', label: 'COTIZACIONES', icon: 'request_quote', moduleKey: 'quotes', adminOnly: false, category: 'ANÁLISIS Y CONFIGURACIÓN' },
+    { path: '/admin/settings', labelKey: 'nav_settings', label: 'CONFIGURACIÓN', icon: 'settings', moduleKey: 'settings', adminOnly: true, category: 'ANÁLISIS Y CONFIGURACIÓN' },
+  ].filter(item =>
+    profile
+      ? canAccessModule(profile, item.moduleKey, 'read', tenant?.settings?.role_definitions)
+      : (!item.adminOnly || role === 'admin')
+  );
 
   const filteredNavItems = navItems.filter(item => t(item.labelKey, item.label).toLowerCase().includes(sidebarSearch.toLowerCase()));
 
@@ -664,11 +673,11 @@ const AdminLayout: React.FC<{ children: React.ReactNode, profile: any, darkMode:
          >
            <div className="pointer-events-auto h-16 bg-[#11171D]/95 backdrop-blur-2xl border border-white/10 rounded-2xl shadow-2xl px-1.5 flex items-center justify-around">
              {[
-               { path: '/admin', label: 'Inicio', icon: 'dashboard' },
-               { path: '/admin/reservations', label: 'Agenda', icon: 'calendar_month' },
-               { path: '/admin/members', label: 'Socios', icon: 'groups' },
-               { path: '/admin/spaces', label: 'Espacios', icon: 'other_houses' },
-             ].map((tab) => {
+               { path: '/admin', label: 'Inicio', icon: 'dashboard', moduleKey: 'dashboard' as ModuleKey },
+               { path: '/admin/reservations', label: 'Agenda', icon: 'calendar_month', moduleKey: 'reservations' as ModuleKey },
+               { path: '/admin/members', label: 'Socios', icon: 'groups', moduleKey: 'members' as ModuleKey },
+               { path: '/admin/spaces', label: 'Espacios', icon: 'other_houses', moduleKey: 'spaces' as ModuleKey },
+             ].filter(tab => !profile || canAccessModule(profile, tab.moduleKey, 'read', tenant?.settings?.role_definitions)).map((tab) => {
                const active = isAdminActive(tab.path) && !mobileMenuOpen;
                return (
                  <Link
@@ -811,20 +820,20 @@ const App: React.FC = () => {
           <Route path="/checkin" element={<MemberRoute profile={profile}><CheckIn /></MemberRoute>} />
           <Route path="/quote/:id" element={<QuoteView />} />
 
-          <Route path="/admin" element={<AdminRoute role={userRole}><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><AdminDashboard /></AdminLayout></AdminRoute>} />
-          <Route path="/admin/add-member" element={<AdminRoute role={userRole}><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><AddMember /></AdminLayout></AdminRoute>} />
-          <Route path="/admin/spaces" element={<AdminRoute role={userRole}><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><ManageSpaces /></AdminLayout></AdminRoute>} />
-          <Route path="/admin/members" element={<AdminRoute role={userRole}><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><ManageMembers /></AdminLayout></AdminRoute>} />
-          <Route path="/admin/reservations" element={<AdminRoute role={userRole}><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><ManageReservations /></AdminLayout></AdminRoute>} />
-          <Route path="/admin/plans" element={<AdminRoute role={userRole}><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><ManagePlans /></AdminLayout></AdminRoute>} />
-          <Route path="/admin/events" element={<AdminRoute role={userRole}><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><ManageEvents /></AdminLayout></AdminRoute>} />
-          <Route path="/admin/inventory" element={<AdminRoute role={userRole}><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><ManageInventory /></AdminLayout></AdminRoute>} />
-          <Route path="/admin/benefits" element={<AdminRoute role={userRole}><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><ManageBenefits /></AdminLayout></AdminRoute>} />
-          <Route path="/admin/reports" element={<AdminRoute role={userRole}><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><AdminReports /></AdminLayout></AdminRoute>} />
-          <Route path="/admin/guests" element={<AdminRoute role={userRole}><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><ManageGuests /></AdminLayout></AdminRoute>} />
-          <Route path="/admin/quotes" element={<AdminRoute role={userRole}><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><ManageQuotes /></AdminLayout></AdminRoute>} />
-          <Route path="/admin/settings" element={<AdminRoute role={userRole}><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><Settings /></AdminLayout></AdminRoute>} />
-          <Route path="/admin/members/:id" element={<AdminRoute role={userRole}><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><MemberDetail /></AdminLayout></AdminRoute>} />
+          <Route path="/admin" element={<AdminRoute role={userRole} profile={profile} moduleKey="dashboard"><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><AdminDashboard /></AdminLayout></AdminRoute>} />
+          <Route path="/admin/add-member" element={<AdminRoute role={userRole} profile={profile} moduleKey="members"><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><AddMember /></AdminLayout></AdminRoute>} />
+          <Route path="/admin/spaces" element={<AdminRoute role={userRole} profile={profile} moduleKey="spaces"><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><ManageSpaces /></AdminLayout></AdminRoute>} />
+          <Route path="/admin/members" element={<AdminRoute role={userRole} profile={profile} moduleKey="members"><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><ManageMembers /></AdminLayout></AdminRoute>} />
+          <Route path="/admin/reservations" element={<AdminRoute role={userRole} profile={profile} moduleKey="reservations"><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><ManageReservations /></AdminLayout></AdminRoute>} />
+          <Route path="/admin/plans" element={<AdminRoute role={userRole} profile={profile} moduleKey="plans"><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><ManagePlans /></AdminLayout></AdminRoute>} />
+          <Route path="/admin/events" element={<AdminRoute role={userRole} profile={profile} moduleKey="events"><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><ManageEvents /></AdminLayout></AdminRoute>} />
+          <Route path="/admin/inventory" element={<AdminRoute role={userRole} profile={profile} moduleKey="inventory"><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><ManageInventory /></AdminLayout></AdminRoute>} />
+          <Route path="/admin/benefits" element={<AdminRoute role={userRole} profile={profile} moduleKey="members"><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><ManageBenefits /></AdminLayout></AdminRoute>} />
+          <Route path="/admin/reports" element={<AdminRoute role={userRole} profile={profile} moduleKey="reports"><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><AdminReports /></AdminLayout></AdminRoute>} />
+          <Route path="/admin/guests" element={<AdminRoute role={userRole} profile={profile} moduleKey="reservations"><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><ManageGuests /></AdminLayout></AdminRoute>} />
+          <Route path="/admin/quotes" element={<AdminRoute role={userRole} profile={profile} moduleKey="quotes"><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><ManageQuotes /></AdminLayout></AdminRoute>} />
+          <Route path="/admin/settings" element={<AdminRoute role={userRole} profile={profile} moduleKey="settings"><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><Settings profile={profile} /></AdminLayout></AdminRoute>} />
+          <Route path="/admin/members/:id" element={<AdminRoute role={userRole} profile={profile} moduleKey="members"><AdminLayout profile={profile} role={userRole} onRoleChange={toggleRole} darkMode={darkMode} toggleDarkMode={toggleDarkMode}><MemberDetail /></AdminLayout></AdminRoute>} />
           <Route path="/landing" element={<LandingPageAlt />} />
           <Route path="/welcome" element={<SplashScreen />} />
 

@@ -5,6 +5,17 @@ import { toast } from 'react-hot-toast';
 import confetti from 'canvas-confetti';
 import { Icon } from '../../components/ui/Icon';
 import { LabeledProgressIndicator } from '../../components/ui/LabeledProgressIndicator';
+import {
+    DEFAULT_ROLES,
+    mergeRolesWithDefaults,
+    isSuperAdmin,
+    canAccessModule,
+    type SystemRoleKey,
+    type ModulePermission,
+    type RoleDefinition,
+} from '../../utils/rbac';
+
+export type { SystemRoleKey, ModulePermission, RoleDefinition };
 
 export interface VenueLocation {
     id: string;
@@ -38,23 +49,6 @@ export interface BillingSettings {
     accountType: string;
     accountNumber: string;
     paymentTerms: string;
-}
-
-export type SystemRoleKey = 'superadmin' | 'community_manager' | 'reception' | 'finance';
-
-export interface ModulePermission {
-    read: boolean;
-    write: boolean;
-    delete: boolean;
-}
-
-export interface RoleDefinition {
-    id: SystemRoleKey;
-    name: string;
-    description: string;
-    badgeColor: string;
-    isSystem: boolean;
-    permissions: Record<string, ModulePermission>;
 }
 
 export interface StaffMember {
@@ -91,84 +85,7 @@ const systemModules = [
     { key: 'settings', label: 'Configuración Global', icon: 'settings', category: 'SISTEMA' },
 ];
 
-const defaultRoles: RoleDefinition[] = [
-    {
-        id: 'superadmin',
-        name: 'Súper Administrador',
-        description: 'Control absoluto sin restricciones sobre finanzas, base de datos, planes y llaves del sistema.',
-        badgeColor: 'bg-black text-[#FDE910]',
-        isSystem: true,
-        permissions: {
-            dashboard: { read: true, write: true, delete: true },
-            members: { read: true, write: true, delete: true },
-            reservations: { read: true, write: true, delete: true },
-            spaces: { read: true, write: true, delete: true },
-            plans: { read: true, write: true, delete: true },
-            events: { read: true, write: true, delete: true },
-            inventory: { read: true, write: true, delete: true },
-            reports: { read: true, write: true, delete: true },
-            quotes: { read: true, write: true, delete: true },
-            settings: { read: true, write: true, delete: true },
-        }
-    },
-    {
-        id: 'community_manager',
-        name: 'Community Manager',
-        description: 'Gestión integral de miembros, eventos, agenda de reservas, cotizaciones y abastecimiento de sede.',
-        badgeColor: 'bg-amber-100 text-amber-800',
-        isSystem: false,
-        permissions: {
-            dashboard: { read: true, write: false, delete: false },
-            members: { read: true, write: true, delete: false },
-            reservations: { read: true, write: true, delete: true },
-            spaces: { read: true, write: true, delete: false },
-            plans: { read: true, write: false, delete: false },
-            events: { read: true, write: true, delete: true },
-            inventory: { read: true, write: true, delete: false },
-            reports: { read: true, write: false, delete: false },
-            quotes: { read: true, write: true, delete: false },
-            settings: { read: false, write: false, delete: false },
-        }
-    },
-    {
-        id: 'reception',
-        name: 'Recepción / Front Desk',
-        description: 'Atención presencial, registro y check-in de invitados, verificación de salas y entrega de insumos.',
-        badgeColor: 'bg-blue-100 text-blue-800',
-        isSystem: false,
-        permissions: {
-            dashboard: { read: true, write: false, delete: false },
-            members: { read: true, write: false, delete: false },
-            reservations: { read: true, write: true, delete: false },
-            spaces: { read: true, write: false, delete: false },
-            plans: { read: false, write: false, delete: false },
-            events: { read: true, write: false, delete: false },
-            inventory: { read: true, write: true, delete: false },
-            reports: { read: false, write: false, delete: false },
-            quotes: { read: false, write: false, delete: false },
-            settings: { read: false, write: false, delete: false },
-        }
-    },
-    {
-        id: 'finance',
-        name: 'Finanzas & Contabilidad',
-        description: 'Auditoría de ingresos, emisión de cotizaciones formales, liquidación de ITBMS y control de cobros.',
-        badgeColor: 'bg-emerald-100 text-emerald-800',
-        isSystem: false,
-        permissions: {
-            dashboard: { read: true, write: false, delete: false },
-            members: { read: true, write: false, delete: false },
-            reservations: { read: true, write: false, delete: false },
-            spaces: { read: true, write: false, delete: false },
-            plans: { read: true, write: true, delete: false },
-            events: { read: false, write: false, delete: false },
-            inventory: { read: true, write: false, delete: false },
-            reports: { read: true, write: true, delete: true },
-            quotes: { read: true, write: true, delete: true },
-            settings: { read: true, write: false, delete: false },
-        }
-    }
-];
+const defaultRoles: RoleDefinition[] = DEFAULT_ROLES;
 
 const defaultStaff: StaffMember[] = [
     {
@@ -253,7 +170,11 @@ const defaultBilling: BillingSettings = {
     paymentTerms: 'Anticipo del 50% para eventos de jornada completa. Facturación neta a 15 días en membresías corporativas y sobreconsumos.'
 };
 
-const Settings: React.FC = () => {
+interface SettingsProps {
+    profile?: any;
+}
+
+const Settings: React.FC<SettingsProps> = ({ profile }) => {
     const { tenant } = useTenant();
     const [activeTab, setActiveTab] = useState<'general' | 'locations' | 'policies' | 'billing' | 'roles' | 'admins' | 'smtp'>('general');
     const [loading, setLoading] = useState(true);
@@ -348,7 +269,7 @@ const Settings: React.FC = () => {
                 }
 
                 if (Array.isArray(settings.role_definitions) && settings.role_definitions.length > 0) {
-                    setRoles(settings.role_definitions);
+                    setRoles(mergeRolesWithDefaults(settings.role_definitions));
                 }
 
                 if (Array.isArray(settings.staff_list) && settings.staff_list.length > 0) {
@@ -436,8 +357,21 @@ const Settings: React.FC = () => {
         }
     };
 
+    const canManageGlobalAdminsAndSmtp = !profile || isSuperAdmin(profile);
+    const canWriteSettings = !profile || canAccessModule(profile, 'settings', 'write', roles);
+
+    useEffect(() => {
+        if (!canManageGlobalAdminsAndSmtp && (activeTab === 'admins' || activeTab === 'smtp')) {
+            setActiveTab('general');
+        }
+    }, [canManageGlobalAdminsAndSmtp, activeTab]);
+
     const saveSettingsSection = async (updatedFields: Record<string, any>, successMessage: string) => {
         if (!tenant?.id) return;
+        if (!canWriteSettings) {
+            toast.error('Tu rol tiene permiso de solo lectura en Configuración Global.');
+            return;
+        }
         setSaving(true);
         try {
             const { data: currentTenant } = await supabase
@@ -1161,22 +1095,35 @@ const Settings: React.FC = () => {
                         <Icon name="verified_user" className="!text-sm" />
                         Roles & Permisos
                     </button>
-                    <button
-                        onClick={() => setActiveTab('admins')}
-                        className={`px-4 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all cursor-pointer border-none font-display flex items-center gap-2 whitespace-nowrap ${activeTab === 'admins' ? 'bg-[#11171D] text-[#FDE910] shadow-sm' : 'text-stone-500 hover:text-[#11171D] hover:bg-stone-50 bg-transparent'}`}
-                    >
-                        <Icon name="admin_panel_settings" className="!text-sm" />
-                        Administradores
-                    </button>
-                    <button
-                        onClick={() => setActiveTab('smtp')}
-                        className={`px-4 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all cursor-pointer border-none font-display flex items-center gap-2 whitespace-nowrap ${activeTab === 'smtp' ? 'bg-[#11171D] text-[#FDE910] shadow-sm' : 'text-stone-500 hover:text-[#11171D] hover:bg-stone-50 bg-transparent'}`}
-                    >
-                        <Icon name="mail" className="!text-sm" />
-                        SMTP
-                    </button>
+                    {canManageGlobalAdminsAndSmtp && (
+                        <>
+                            <button
+                                onClick={() => setActiveTab('admins')}
+                                className={`px-4 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all cursor-pointer border-none font-display flex items-center gap-2 whitespace-nowrap ${activeTab === 'admins' ? 'bg-[#11171D] text-[#FDE910] shadow-sm' : 'text-stone-500 hover:text-[#11171D] hover:bg-stone-50 bg-transparent'}`}
+                            >
+                                <Icon name="admin_panel_settings" className="!text-sm" />
+                                Administradores
+                            </button>
+                            <button
+                                onClick={() => setActiveTab('smtp')}
+                                className={`px-4 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all cursor-pointer border-none font-display flex items-center gap-2 whitespace-nowrap ${activeTab === 'smtp' ? 'bg-[#11171D] text-[#FDE910] shadow-sm' : 'text-stone-500 hover:text-[#11171D] hover:bg-stone-50 bg-transparent'}`}
+                            >
+                                <Icon name="mail" className="!text-sm" />
+                                SMTP
+                            </button>
+                        </>
+                    )}
                 </div>
             </div>
+
+            {!canWriteSettings && (
+                <div className="bg-amber-50 border border-amber-200/80 text-amber-900 rounded-2xl px-5 py-3.5 flex items-center gap-3 text-xs font-semibold">
+                    <Icon name="lock" className="!text-lg text-amber-600 shrink-0" />
+                    <span>
+                        <strong>Modo Solo Lectura:</strong> Tu rol permite consultar la configuración general, pero guardar cambios, gestionar Súper Administradores y configurar SMTP está reservado al Súper Administrador.
+                    </span>
+                </div>
+            )}
 
             {/* TAB 1: General (Brand Identity) */}
             {activeTab === 'general' && (
@@ -1978,6 +1925,7 @@ const Settings: React.FC = () => {
                                                         className="border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800 bg-white focus:outline-none focus:border-[#11171D]"
                                                     >
                                                         <option value="superadmin">Súper Administrador</option>
+                                                        <option value="admin">Administrador</option>
                                                         <option value="community_manager">Community Manager</option>
                                                         <option value="reception">Recepción / Front Desk</option>
                                                         <option value="finance">Finanzas & Contabilidad</option>
@@ -2022,7 +1970,7 @@ const Settings: React.FC = () => {
             )}
 
             {/* TAB: Admins (Usuarios Administradores) */}
-            {activeTab === 'admins' && (
+            {activeTab === 'admins' && canManageGlobalAdminsAndSmtp && (
                 <div className="space-y-8 animate-slide">
                     {/* Header with Title and Create Button */}
                     <div className="bg-white rounded-[2.5rem] border border-slate-200/80 shadow-sm p-8 sm:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -2155,6 +2103,7 @@ const Settings: React.FC = () => {
                                                     className="border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800 bg-white focus:outline-none focus:border-[#11171D] shadow-sm"
                                                 >
                                                     <option value="superadmin">Súper Administrador</option>
+                                                    <option value="admin">Administrador</option>
                                                     <option value="community_manager">Community Manager</option>
                                                     <option value="reception">Recepción / Front Desk</option>
                                                     <option value="finance">Finanzas & Contabilidad</option>
@@ -2177,6 +2126,10 @@ const Settings: React.FC = () => {
                                                 {admin.adminRoleKey === 'superadmin' ? (
                                                     <span className="px-2.5 py-1 bg-[#11171D] text-[#FDE910] rounded-lg text-[10px] font-black uppercase tracking-wider whitespace-nowrap inline-block">
                                                         Acceso Total
+                                                    </span>
+                                                ) : admin.adminRoleKey === 'admin' ? (
+                                                    <span className="px-2.5 py-1 bg-indigo-50 text-indigo-800 border border-indigo-200/70 rounded-lg text-[10px] font-bold whitespace-nowrap inline-block">
+                                                        Operación Completa
                                                     </span>
                                                 ) : admin.adminRoleKey === 'community_manager' ? (
                                                     <span className="px-2.5 py-1 bg-amber-50 text-amber-900 border border-amber-200/60 rounded-lg text-[10px] font-bold whitespace-nowrap inline-block">
@@ -2243,7 +2196,7 @@ const Settings: React.FC = () => {
             )}
 
             {/* TAB 6: SMTP Infrastructure */}
-            {activeTab === 'smtp' && (
+            {activeTab === 'smtp' && canManageGlobalAdminsAndSmtp && (
                 <div className="bg-white rounded-[2.5rem] border border-slate-200/80 shadow-sm p-8 sm:p-12 max-w-3xl mx-auto space-y-8 animate-slide">
                     <div className="flex flex-col sm:flex-row justify-between sm:items-start gap-4 border-b border-slate-100 pb-5">
                         <div>
@@ -2569,6 +2522,7 @@ const Settings: React.FC = () => {
                                         className="w-full border border-slate-200 rounded-xl p-3.5 text-xs font-bold text-slate-800 bg-white focus:outline-none focus:border-[#11171D]"
                                     >
                                         <option value="superadmin">Súper Administrador</option>
+                                        <option value="admin">Administrador</option>
                                         <option value="community_manager">Community Manager</option>
                                         <option value="reception">Recepción / Front Desk</option>
                                         <option value="finance">Finanzas & Contabilidad</option>
