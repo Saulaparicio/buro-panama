@@ -24,7 +24,7 @@ BEGIN
     caller_role := public.get_auth_user_role();
     caller_tenant := public.get_auth_tenant_id();
 
-    IF caller_role NOT IN ('admin', 'staff') THEN
+    IF auth.uid() IS NULL OR caller_role IS NULL OR caller_role NOT IN ('admin', 'staff') THEN
         RAISE EXCEPTION 'Acceso denegado: solo administradores pueden eliminar usuarios.';
     END IF;
 
@@ -36,7 +36,13 @@ BEGIN
     FROM public.profiles
     WHERE id = target_user_id;
 
-    IF target_tenant IS NOT NULL AND target_tenant <> caller_tenant THEN
+    IF target_email IS NULL THEN
+        SELECT email INTO target_email
+        FROM auth.users
+        WHERE id = target_user_id;
+    END IF;
+
+    IF target_tenant IS NOT NULL AND caller_tenant IS NOT NULL AND target_tenant <> caller_tenant THEN
         RAISE EXCEPTION 'Acceso denegado: el usuario pertenece a otro workspace.';
     END IF;
 
@@ -46,8 +52,12 @@ BEGIN
 
     DELETE FROM public.profiles WHERE id = target_user_id;
     DELETE FROM auth.users WHERE id = target_user_id;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'No se encontró el usuario en Supabase Auth.';
+    END IF;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, auth;
 
-REVOKE ALL ON FUNCTION public.admin_delete_user(UUID) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.admin_delete_user(UUID) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.admin_delete_user(UUID) TO authenticated;

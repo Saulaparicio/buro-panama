@@ -870,6 +870,76 @@ const Settings: React.FC = () => {
         }
     };
 
+    const handleDeleteAdmin = async (adminId: string) => {
+        const admin = adminUsers.find(a => a.id === adminId);
+        if (!admin) return;
+        if (admin.email === 'workspace_admin@buropanama.com') {
+            toast.error('No se puede eliminar al Administrador Principal del Workspace.');
+            return;
+        }
+
+        if (!confirm(`¿Está seguro de eliminar permanentemente a ${admin.name} (${admin.email}) de la plataforma y de Supabase Auth? Esta acción no se puede deshacer.`)) return;
+
+        try {
+            setSaving(true);
+            const { error: rpcError } = await supabase.rpc('admin_delete_user', {
+                target_user_id: adminId
+            });
+
+            if (rpcError) {
+                const isMissingRpc = rpcError.code === 'PGRST202' || rpcError.code === '42883' || rpcError.message?.includes('admin_delete_user');
+                if (!isMissingRpc) throw rpcError;
+
+                const { error, count } = await supabase
+                    .from('profiles')
+                    .delete({ count: 'exact' })
+                    .eq('id', adminId);
+                if (error) throw error;
+                if (!count) {
+                    throw new Error('No se pudo eliminar el usuario en Supabase (verifica la migración supabase/03_admin_delete_user.sql).');
+                }
+            }
+
+            setAdminUsers(prev => prev.filter(a => a.id !== adminId));
+            const updatedStaff = staffList.filter(s => s.email !== admin.email && s.id !== adminId);
+            setStaffList(updatedStaff);
+            await saveSettingsSection({ staff_list: updatedStaff }, 'USUARIO ELIMINADO');
+
+            toast.success(`Usuario ${admin.name} eliminado permanentemente de Supabase`);
+        } catch (err: any) {
+            toast.error('Error al eliminar usuario: ' + (err.message || 'Intenta nuevamente.'));
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const handleDeleteStaffMember = async (member: StaffMember) => {
+        if (member.email === 'workspace_admin@buropanama.com') {
+            toast.error('No se puede eliminar al Administrador Principal del Workspace.');
+            return;
+        }
+
+        const linkedAdmin = adminUsers.find(a => a.email?.toLowerCase() === member.email?.toLowerCase() || a.id === member.id);
+
+        if (linkedAdmin) {
+            await handleDeleteAdmin(linkedAdmin.id);
+            return;
+        }
+
+        if (!confirm(`¿Confirma eliminar a ${member.name} de la lista de colaboradores?`)) return;
+
+        try {
+            setSaving(true);
+            const updatedStaff = staffList.filter(s => s.id !== member.id);
+            setStaffList(updatedStaff);
+            await saveSettingsSection({ staff_list: updatedStaff }, 'COLABORADOR ELIMINADO');
+        } catch (err: any) {
+            toast.error('Error al eliminar colaborador: ' + (err.message || 'Intenta nuevamente.'));
+        } finally {
+            setSaving(false);
+        }
+    };
+
     const handleSaveSMTP = async (e: React.FormEvent) => {
         e.preventDefault();
         setSaving(true);
@@ -1929,9 +1999,10 @@ const Settings: React.FC = () => {
                                                     {member.role !== 'superadmin' && (
                                                         <button
                                                             type="button"
-                                                            onClick={() => setStaffList(staffList.filter(s => s.id !== member.id))}
-                                                            className="size-8 rounded-lg hover:bg-red-50 text-slate-400 hover:text-red-500 transition-colors border-none bg-transparent cursor-pointer"
-                                                            title="Eliminar colaborador"
+                                                            onClick={() => handleDeleteStaffMember(member)}
+                                                            disabled={saving}
+                                                            className="size-8 rounded-lg hover:bg-red-50 text-slate-400 hover:text-red-500 transition-colors border-none bg-transparent cursor-pointer disabled:opacity-50"
+                                                            title="Eliminar colaborador permanentemente"
                                                         >
                                                             <Icon name="delete" className="!text-sm" />
                                                         </button>
@@ -2135,15 +2206,28 @@ const Settings: React.FC = () => {
 
                                             <td className="py-4 px-4 text-right">
                                                 {admin.email !== 'workspace_admin@buropanama.com' && (
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => handleRevokeAdmin(admin.id)}
-                                                        className="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all border border-rose-200/60 cursor-pointer flex items-center gap-1 ml-auto"
-                                                        title="Revocar acceso de administrador"
-                                                    >
-                                                        <Icon name="person_remove" className="!text-sm" />
-                                                        Revocar
-                                                    </button>
+                                                    <div className="flex items-center justify-end gap-2">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleRevokeAdmin(admin.id)}
+                                                            disabled={saving}
+                                                            className="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all border border-amber-200/60 cursor-pointer flex items-center gap-1 disabled:opacity-50"
+                                                            title="Revocar acceso de administrador (pasa a miembro regular)"
+                                                        >
+                                                            <Icon name="person_remove" className="!text-sm" />
+                                                            Revocar
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleDeleteAdmin(admin.id)}
+                                                            disabled={saving}
+                                                            className="px-3 py-1.5 bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white rounded-xl text-[10px] font-black uppercase tracking-wider transition-all border border-rose-200/60 cursor-pointer flex items-center gap-1 disabled:opacity-50"
+                                                            title="Eliminar usuario permanentemente de Supabase"
+                                                        >
+                                                            <Icon name="delete" className="!text-sm" />
+                                                            Eliminar
+                                                        </button>
+                                                    </div>
                                                 )}
                                             </td>
                                         </tr>
