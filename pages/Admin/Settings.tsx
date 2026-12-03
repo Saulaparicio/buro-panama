@@ -612,7 +612,10 @@ const Settings: React.FC = () => {
                 {
                     name: newAdminForm.name.trim(),
                     full_name: newAdminForm.name.trim(),
-                    role: 'admin'
+                    role: 'admin',
+                    admin_role: newAdminForm.role,
+                    venue: newAdminForm.venue,
+                    tenant_id: tenant?.id
                 }
             );
 
