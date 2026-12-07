@@ -202,12 +202,12 @@ const ManageBenefits: React.FC = () => {
                             <div className="p-8 space-y-6 flex flex-col flex-1">
                                 <div className="space-y-3">
                                     <div className="flex items-start justify-between gap-4">
-                                        <h3 className="text-xl font-bold text-slate-900 leading-tight group-hover:text-indigo-600 transition-colors">{benefit.title}</h3>
-                                        <div className={`shrink-0 px-3 py-1 rounded-lg text-[9px] font-bold uppercase tracking-widest ${benefit.is_active ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}`}>
+                                        <h3 className="text-xl font-bold text-[#11171D] leading-tight transition-colors">{benefit.title}</h3>
+                                        <div className={`shrink-0 px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-widest ${benefit.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>
                                             {benefit.is_active ? 'Activo' : 'Pausa'}
                                         </div>
                                     </div>
-                                    <p className="text-sm text-slate-400 leading-relaxed line-clamp-3">
+                                    <p className="text-sm text-stone-600 leading-relaxed line-clamp-3">
                                         "{benefit.description}"
                                     </p>
                                 </div>
