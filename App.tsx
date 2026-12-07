@@ -12,6 +12,7 @@ import { CreateNewDisclosure } from './components/ui/create-new-disclosure';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Icon } from './components/ui/Icon';
 import { ConfirmProvider } from './components/ui/ConfirmDialog';
+import { InstallPwaPrompt } from './components/ui/InstallPwaPrompt';
 import {
   Award01Icon,
   Calendar04Icon,
@@ -824,6 +825,7 @@ const App: React.FC = () => {
         </Routes>
       </Suspense>
       <Toaster position="top-right" />
+      <InstallPwaPrompt />
     </Router>
     </ConfirmProvider>
   );
