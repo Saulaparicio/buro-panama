@@ -511,10 +511,10 @@ const AdminDashboard: React.FC = () => {
           </div>
           <div className="space-y-1.5 mt-4">
             <p className="text-3xl sm:text-4xl font-black tracking-tight font-display text-[#11171D] leading-none tabular-nums">
-              {Math.max(spaces.length - liveOccupancy.length, 0)}<span className="text-lg font-bold text-stone-500">/{spaces.length}</span>
+              {Math.max(spaces.length - occupiedSpaces.length, 0)}<span className="text-lg font-bold text-stone-500">/{spaces.length}</span>
             </p>
             <p className="text-xs font-medium text-emerald-700">
-              {liveOccupancy.length > 0 ? `${liveOccupancy.length} en uso ahora` : 'Disponibilidad completa'}
+              {occupiedSpaces.length > 0 ? `${occupiedSpaces.length} en uso ahora` : 'Disponibilidad completa'}
             </p>
           </div>
         </Link>
@@ -687,7 +687,7 @@ const AdminDashboard: React.FC = () => {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {spaces.length > 0 ? (
             spaces.slice(0, 4).map((space) => {
-              const isOccupied = liveOccupancy.some((o) => o.spaceName === space.name);
+              const isOccupied = occupiedSpaces.some((o) => o.spaceName === space.name);
               const available = !isOccupied;
               return (
                 <div key={space.id} className="bg-white border border-stone-200/80 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-3">
