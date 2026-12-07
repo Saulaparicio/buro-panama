@@ -803,6 +803,9 @@ textarea.border-none {
 }
 
 aside :where(a, button, input):focus-visible,
+footer :where(a, button):focus-visible,
+[class*="bg-[#11171D]"] :where(a, button):focus-visible,
+nav[aria-label="Navegación principal"] :where(a, button):focus-visible,
 nav[aria-label="Navegación rápida de administración"] :where(a, button):focus-visible {
     outline-color: #FDE910;
 }
@@ -813,6 +816,7 @@ nav[aria-label="Navegación rápida de administración"] :where(a, button):focus
         scroll-behavior: auto !important;
     }
     .animate-pulse,
+    .animate-ping,
     .animate-bounce,
     .animate-float {
         animation: none !important;

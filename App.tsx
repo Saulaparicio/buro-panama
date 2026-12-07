@@ -118,7 +118,7 @@ const MemberRoute: React.FC<{ children: React.ReactNode, profile: any }> = ({ ch
   return <>{children}</>;
 };
 
-const placeholderAvatar = (name: string) => `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=0284c7&color=ffffff`;
+const placeholderAvatar = (name: string) => `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=11171D&color=FDE910`;
 
 const MemberLayout: React.FC<{ children: React.ReactNode, role: UserRole, onRoleChange: (role: UserRole) => void, profile: any, darkMode: boolean, toggleDarkMode: () => void }> = ({ children, role, onRoleChange, profile, darkMode, toggleDarkMode }) => {
   const { t, i18n } = useTranslation();
@@ -132,6 +132,15 @@ const MemberLayout: React.FC<{ children: React.ReactNode, role: UserRole, onRole
     setMemberMenuOpen(false);
     window.scrollTo({ top: 0 });
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (!memberMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMemberMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [memberMenuOpen]);
 
   const handleAdminAccess = () => {
     if (isAdminUser) {
@@ -165,17 +174,17 @@ const MemberLayout: React.FC<{ children: React.ReactNode, role: UserRole, onRole
   return (
     <div className="min-h-[100dvh] w-full overflow-x-hidden flex flex-col bg-[#FBFBFA] text-[#11171D] selection:bg-[#FDE910] selection:text-[#11171D]">
       {/* Top Editorial Header */}
-      <header className="fixed top-0 left-0 w-full h-16 sm:h-20 z-[100] px-4 sm:px-8 md:px-16 flex items-center justify-between border-b border-stone-200/80 bg-white/95 backdrop-blur-3xl">
+      <header className="fixed top-0 left-0 w-full h-16 sm:h-20 z-[100] px-4 sm:px-8 md:px-16 flex items-center justify-between border-b border-stone-200/80 bg-white/95 backdrop-blur-md">
         <Link to="/" className="flex items-center gap-2.5 sm:gap-3.5 group min-w-0">
             <div className="size-9 sm:size-10 shrink-0 bg-[#11171D] text-[#FDE910] flex items-center justify-center font-black text-base sm:text-lg tracking-tighter rounded-xl group-hover:rotate-12 transition-all duration-500 shadow-sm">
                B
             </div>
             <div className="flex flex-col min-w-0">
               <span className="text-base sm:text-xl font-black uppercase tracking-[-0.04em] leading-none text-[#11171D] truncate">
-                BURÓ <span className="font-light opacity-40">PANAMÁ</span>
+                BURÓ <span className="font-light text-stone-500">PANAMÁ</span>
               </span>
-              <span className="text-[8px] sm:text-[9px] font-bold tracking-[0.2em] sm:tracking-[0.25em] text-[#11171D]/60 uppercase mt-0.5 truncate">
-                Atelier & Workspace
+              <span className="text-[11px] font-bold tracking-[0.18em] text-stone-600 uppercase mt-0.5 truncate">
+                Atelier &amp; Workspace
               </span>
             </div>
         </Link>
@@ -186,39 +195,41 @@ const MemberLayout: React.FC<{ children: React.ReactNode, role: UserRole, onRole
             <button
               type="button"
               onClick={handleAdminAccess}
-              className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-[#11171D] hover:bg-black text-[#FDE910] rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 shadow-sm transition-all cursor-pointer border-none"
+              className="min-h-[40px] px-3 sm:px-3.5 bg-[#11171D] hover:bg-stone-800 text-[#FDE910] rounded-xl text-[11px] font-black uppercase tracking-wider flex items-center gap-1.5 shadow-sm transition-all cursor-pointer border-none"
             >
               <Icon name="admin_panel_settings" className="!text-sm" />
-              <span className="hidden sm:inline">Panel Admin</span>
+              <span className="hidden sm:inline">{t('nav_admin_panel')}</span>
               <span className="sm:hidden">Admin</span>
             </button>
           )}
 
-          {/* Direct Mobile App / PWA Switcher on Desktop/Tablet */}
+          {/* Direct QR Pass Switcher on Desktop/Tablet */}
           <Link
             to="/app"
-            title="Abrir modo App Móvil"
-            className="hidden sm:flex px-3.5 py-2 bg-stone-100 hover:bg-stone-200 text-[#11171D] rounded-xl text-[10px] font-black uppercase tracking-wider items-center gap-1.5 transition-all"
+            title={t('nav_qr_pass')}
+            className="hidden sm:flex min-h-[40px] px-3.5 bg-stone-100 hover:bg-stone-200 text-[#11171D] rounded-xl text-[11px] font-black uppercase tracking-wider items-center gap-1.5 transition-all"
           >
-            <Icon name="smartphone" className="!text-sm" />
-            <span>Modo App</span>
+            <Icon name="qr_code_scanner" className="!text-sm" />
+            <span>{t('nav_qr_pass')}</span>
           </Link>
 
           {/* Language Switcher */}
           <button 
-            onClick={() => i18n.changeLanguage(i18n.language === 'es' ? 'en' : 'es')}
-            className="hidden sm:inline-block text-xs font-bold uppercase tracking-wider text-stone-500 hover:text-stone-900 transition-colors border-none bg-transparent cursor-pointer px-1"
+            type="button"
+            aria-label={i18n.language?.startsWith('en') ? 'Cambiar a Español' : 'Switch to English'}
+            onClick={() => i18n.changeLanguage(i18n.language?.startsWith('en') ? 'es' : 'en')}
+            className="hidden sm:inline-flex items-center justify-center min-h-[40px] min-w-[40px] px-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-stone-700 hover:text-[#11171D] hover:bg-stone-100 transition-colors border-none bg-transparent cursor-pointer"
           >
-            {i18n.language === 'es' ? 'EN' : 'ES'}
+            {i18n.language?.startsWith('en') ? 'ES' : 'EN'}
           </button>
 
           <Link to="/profile" className="flex items-center gap-2.5 group">
             <div className="text-right hidden sm:block">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-stone-500 leading-tight">{t('socio')}</p>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[#11171D] leading-tight">{profile?.name?.split(' ')[0] || 'Member'}</h4>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-stone-600 leading-tight">{t('socio')}</p>
+              <span className="text-xs font-bold uppercase tracking-wider text-[#11171D] leading-tight block">{profile?.name?.split(' ')[0] || t('socio')}</span>
             </div>
-            <div className="size-9 sm:size-10 rounded-xl overflow-hidden border border-stone-200 p-0.5 group-hover:scale-105 transition-transform bg-stone-50">
-              <img src={profile?.avatar_url || placeholderAvatar(profile?.name || 'User')} alt="Avatar" className="w-full h-full object-cover rounded-lg" />
+            <div className="size-10 rounded-xl overflow-hidden border border-stone-200 p-0.5 group-hover:scale-105 transition-transform bg-stone-50">
+              <img src={profile?.avatar_url || placeholderAvatar(profile?.name || 'User')} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover rounded-lg" />
             </div>
           </Link>
 
@@ -227,7 +238,8 @@ const MemberLayout: React.FC<{ children: React.ReactNode, role: UserRole, onRole
             type="button"
             onClick={() => setMemberMenuOpen(!memberMenuOpen)}
             aria-label={memberMenuOpen ? 'Cerrar menú' : 'Abrir menú completo'}
-            className="md:hidden size-9 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-200/80 grid place-items-center text-[#11171D] cursor-pointer transition-colors"
+            aria-expanded={memberMenuOpen}
+            className="md:hidden size-11 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-200/80 grid place-items-center text-[#11171D] cursor-pointer transition-colors"
           >
             <Icon name={memberMenuOpen ? 'close' : 'menu'} className="!text-lg" />
           </button>
@@ -238,24 +250,31 @@ const MemberLayout: React.FC<{ children: React.ReactNode, role: UserRole, onRole
       {memberMenuOpen && (
         <>
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-[2px] z-[105] md:hidden"
+            aria-hidden="true"
+            className="fixed inset-0 bg-[#11171D]/50 backdrop-blur-[2px] z-[105] md:hidden"
             onClick={() => setMemberMenuOpen(false)}
           />
-          <div className="fixed inset-x-0 bottom-16 z-[108] md:hidden bg-white rounded-t-3xl border-t border-stone-200 shadow-2xl p-5 max-h-[78dvh] overflow-y-auto space-y-4 animate-slide">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('nav_secondary')}
+            style={{ bottom: 'calc(4rem + env(safe-area-inset-bottom))' }}
+            className="fixed inset-x-0 z-[108] md:hidden bg-white rounded-t-3xl border-t border-stone-200 shadow-2xl p-5 max-h-[75dvh] overflow-y-auto space-y-4 animate-slide"
+          >
             <div className="flex items-center justify-between pb-3 border-b border-stone-100">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="size-10 rounded-xl overflow-hidden border border-stone-200 shrink-0">
-                  <img src={profile?.avatar_url || placeholderAvatar(profile?.name || 'User')} alt="Avatar" className="w-full h-full object-cover" />
+                  <img src={profile?.avatar_url || placeholderAvatar(profile?.name || 'User')} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
                 </div>
                 <div className="min-w-0">
                   <p className="text-xs font-black uppercase text-[#11171D] truncate">{profile?.name || 'Socio Buró'}</p>
-                  <p className="text-[11px] text-stone-500 truncate">{profile?.email || ''}</p>
+                  <p className="text-xs text-stone-600 truncate">{profile?.email || ''}</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setMemberMenuOpen(false)}
-                className="size-8 rounded-full bg-stone-100 text-stone-600 grid place-items-center border-none cursor-pointer"
+                className="size-11 rounded-full bg-stone-100 text-stone-700 grid place-items-center border-none cursor-pointer"
                 aria-label="Cerrar"
               >
                 <Icon name="close" className="!text-base" />
@@ -347,9 +366,10 @@ const MemberLayout: React.FC<{ children: React.ReactNode, role: UserRole, onRole
               <Link
                 key={tab.path}
                 to={tab.path}
+                aria-current={active ? 'page' : undefined}
                 onClick={() => setMemberMenuOpen(false)}
                 className={`flex-1 h-full flex flex-col items-center justify-center gap-0.5 transition-colors ${
-                  active ? 'text-[#11171D]' : 'text-stone-400 hover:text-stone-700'
+                  active ? 'text-[#11171D]' : 'text-stone-600 hover:text-[#11171D]'
                 }`}
               >
                 <div className={`px-3 py-1 rounded-xl flex items-center justify-center transition-all ${
@@ -361,7 +381,7 @@ const MemberLayout: React.FC<{ children: React.ReactNode, role: UserRole, onRole
                 }`}>
                   <Icon name={tab.icon} className="!text-[20px]" />
                 </div>
-                <span className={`text-[10px] tracking-tight ${active || tab.highlight ? 'font-black text-[#11171D]' : 'font-semibold text-stone-500'}`}>
+                <span className={`text-[11px] tracking-tight ${active || tab.highlight ? 'font-black text-[#11171D]' : 'font-semibold text-stone-600'}`}>
                   {tab.label}
                 </span>
               </Link>
@@ -370,9 +390,10 @@ const MemberLayout: React.FC<{ children: React.ReactNode, role: UserRole, onRole
 
           <button
             type="button"
+            aria-expanded={memberMenuOpen}
             onClick={() => setMemberMenuOpen(!memberMenuOpen)}
             className={`flex-1 h-full flex flex-col items-center justify-center gap-0.5 bg-transparent border-none cursor-pointer transition-colors ${
-              memberMenuOpen || isSecondaryRouteActive ? 'text-[#11171D]' : 'text-stone-400'
+              memberMenuOpen || isSecondaryRouteActive ? 'text-[#11171D]' : 'text-stone-600'
             }`}
           >
             <div className={`px-3 py-1 rounded-xl flex items-center justify-center transition-all ${
@@ -380,37 +401,39 @@ const MemberLayout: React.FC<{ children: React.ReactNode, role: UserRole, onRole
             }`}>
               <Icon name={memberMenuOpen ? 'close' : 'widgets'} className="!text-[20px]" />
             </div>
-            <span className={`text-[10px] tracking-tight ${memberMenuOpen || isSecondaryRouteActive ? 'font-black text-[#11171D]' : 'font-semibold text-stone-500'}`}>
-              Más
+            <span className={`text-[11px] tracking-tight ${memberMenuOpen || isSecondaryRouteActive ? 'font-black text-[#11171D]' : 'font-semibold text-stone-600'}`}>
+              {t('nav_more')}
             </span>
           </button>
         </div>
       </nav>
 
-      {/* Desktop Floating Architecture Nav (>= 768px) */}
-      <div
-        className="hidden md:flex fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] px-2.5 py-1.5 bg-[#11171D]/95 backdrop-blur-xl rounded-2xl border border-white/10 shadow-2xl items-center gap-1 transition-all duration-300"
+      {/* Desktop Floating Architecture Nav (>= 768px, safe scroll on narrow tablets) */}
+      <nav
+        aria-label="Navegación principal"
+        className="hidden md:flex fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] max-w-[calc(100vw-2rem)] overflow-x-auto no-scrollbar px-2 py-1.5 bg-[#11171D]/95 backdrop-blur-xl rounded-2xl border border-white/10 shadow-2xl items-center gap-1 transition-all duration-300"
       >
         {[
           { path: '/', label: t('home', 'INICIO'), icon: 'grid_view' },
           { path: '/reservations', label: t('reservations', 'RESERVAS'), icon: 'calendar_month' },
-          { path: '/community', label: 'COMUNIDAD', icon: 'groups' },
+          { path: '/community', label: t('nav_community', 'COMUNIDAD'), icon: 'groups' },
           { path: '/events', label: t('events', 'EVENTOS'), icon: 'local_activity' },
-          { path: '/plans', label: 'PLANES', icon: 'workspace_premium' },
-          { path: '/benefits', label: 'BENEFICIOS', icon: 'loyalty' },
-          { path: '/guests', label: 'INVITADOS', icon: 'person_add' },
+          { path: '/plans', label: t('nav_plans', 'PLANES'), icon: 'workspace_premium' },
+          { path: '/benefits', label: t('nav_benefits', 'BENEFICIOS'), icon: 'loyalty' },
+          { path: '/guests', label: t('nav_guests', 'INVITADOS'), icon: 'person_add' },
         ].map((item) => (
           <Link 
             key={item.path} 
             to={item.path}
+            aria-current={isActive(item.path) ? 'page' : undefined}
             onMouseEnter={() => prefetchRoute(item.path)}
-            className={`flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl transition-all duration-300 ${isActive(item.path) ? 'bg-[#FDE910] text-[#11171D] font-black shadow-sm' : 'text-stone-300 hover:text-white hover:bg-white/10'}`}
+            className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl transition-all duration-300 shrink-0 ${isActive(item.path) ? 'bg-[#FDE910] text-[#11171D] font-black shadow-sm' : 'text-stone-300 hover:text-white hover:bg-white/10'}`}
           >
             <Icon name={item.icon} className="!text-lg shrink-0" />
-            <span className="text-[11px] font-extrabold tracking-wider whitespace-nowrap">{item.label}</span>
+            <span className="text-[11px] font-extrabold uppercase tracking-wider whitespace-nowrap">{item.label}</span>
           </Link>
         ))}
-      </div>
+      </nav>
     </div>
   );
 };
@@ -782,7 +805,7 @@ const App: React.FC = () => {
           <Route path="/app" element={<MobileApp />} />
           <Route path="/" element={profile ? (
             <MemberLayout role={userRole} onRoleChange={toggleRole} profile={profile} darkMode={darkMode} toggleDarkMode={toggleDarkMode}>
-              <Home />
+              <Home profile={profile} />
             </MemberLayout>
           ) : (
             <LandingPageAlt />
@@ -790,7 +813,7 @@ const App: React.FC = () => {
           <Route path="/home" element={
             <MemberRoute profile={profile}>
               <MemberLayout role={userRole} onRoleChange={toggleRole} profile={profile} darkMode={darkMode} toggleDarkMode={toggleDarkMode}>
-                <Home />
+                <Home profile={profile} />
               </MemberLayout>
             </MemberRoute>
           } />
