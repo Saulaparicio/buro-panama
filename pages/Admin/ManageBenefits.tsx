@@ -6,8 +6,10 @@ import confetti from 'canvas-confetti';
 import PremiumSelect from '../../components/ui/PremiumSelect';
 import { useTenant } from '../../contexts/TenantContext';
 import { Icon } from '../../components/ui/Icon';
+import { useConfirm } from '../../components/ui/ConfirmDialog';
 import { LabeledProgressIndicator } from '../../components/ui/LabeledProgressIndicator';
 const ManageBenefits: React.FC = () => {
+    const confirmAction = useConfirm();
     const { tenant } = useTenant();
     const [benefits, setBenefits] = useState<Benefit[]>([]);
     const [loading, setLoading] = useState(true);
@@ -109,7 +111,13 @@ const ManageBenefits: React.FC = () => {
     };
 
     const handleDelete = async (id: string) => {
-        if (!confirm('¿CONFIRMA LA ELIMINACIÓN DE ESTE ACTIVO?')) return;
+        const ok = await confirmAction({
+            title: 'Eliminar beneficio',
+            message: '¿Confirma la eliminación permanente de este beneficio?',
+            confirmLabel: 'Eliminar',
+            variant: 'danger',
+        });
+        if (!ok) return;
         try {
             const { error } = await supabase.from('benefits').delete().eq('id', id);
             if (error) throw error;

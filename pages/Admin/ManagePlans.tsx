@@ -7,9 +7,11 @@ import { toast } from 'react-hot-toast';
 import PremiumSelect from '../../components/ui/PremiumSelect';
 import { useTenant } from '../../contexts/TenantContext';
 import { Icon } from '../../components/ui/Icon';
+import { useConfirm } from '../../components/ui/ConfirmDialog';
 import { LabeledProgressIndicator } from '../../components/ui/LabeledProgressIndicator';
 
 const ManagePlans: React.FC = () => {
+    const confirmAction = useConfirm();
     const { t } = useTranslation();
     const { tenant } = useTenant();
     const [tiers, setTiers] = useState<MembershipTier[]>([]);
@@ -117,7 +119,13 @@ const ManagePlans: React.FC = () => {
     };
 
     const handleDelete = async (id: string) => {
-        if (!confirm('¿CONFIRMA LA ELIMINACIÓN DE ESTA ESTRUCTURA?')) return;
+        const ok = await confirmAction({
+            title: 'Eliminar plan',
+            message: '¿Confirma la eliminación permanente de esta membresía/plan?',
+            confirmLabel: 'Eliminar plan',
+            variant: 'danger',
+        });
+        if (!ok) return;
         try {
             const { error } = await supabase.from('membership_tiers').delete().eq('id', id);
             if (error) throw error;

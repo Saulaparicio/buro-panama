@@ -11,6 +11,7 @@ import { Transition } from './components/ui/Transition';
 import { CreateNewDisclosure } from './components/ui/create-new-disclosure';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Icon } from './components/ui/Icon';
+import { ConfirmProvider } from './components/ui/ConfirmDialog';
 import {
   Award01Icon,
   Calendar04Icon,
@@ -760,6 +761,7 @@ const App: React.FC = () => {
   if (loading) return null;
 
   return (
+    <ConfirmProvider>
     <Router>
       <Suspense fallback={
         <div className="min-h-screen flex flex-col items-center justify-center gap-8 bg-white dark:bg-buro-black transition-colors duration-1000">
@@ -823,6 +825,7 @@ const App: React.FC = () => {
       </Suspense>
       <Toaster position="top-right" />
     </Router>
+    </ConfirmProvider>
   );
 };
 

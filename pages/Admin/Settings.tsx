@@ -4,6 +4,7 @@ import { useTenant } from '../../contexts/TenantContext';
 import { toast } from 'react-hot-toast';
 import confetti from 'canvas-confetti';
 import { Icon } from '../../components/ui/Icon';
+import { useConfirm } from '../../components/ui/ConfirmDialog';
 import { LabeledProgressIndicator } from '../../components/ui/LabeledProgressIndicator';
 import {
     DEFAULT_ROLES,
@@ -176,6 +177,7 @@ interface SettingsProps {
 
 const Settings: React.FC<SettingsProps> = ({ profile }) => {
     const { tenant } = useTenant();
+    const confirmAction = useConfirm();
     const [activeTab, setActiveTab] = useState<'general' | 'locations' | 'policies' | 'billing' | 'roles' | 'admins' | 'smtp'>('general');
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -284,41 +286,20 @@ const Settings: React.FC<SettingsProps> = ({ profile }) => {
                     .order('created_at', { ascending: true });
 
                 if (adminProfiles && adminProfiles.length > 0) {
-                    const mapped: AdminUser[] = adminProfiles.map((p, idx) => ({
+                    const mapped: AdminUser[] = adminProfiles.map((p) => ({
                         id: p.id,
-                        name: p.name || (p.email.includes('admin') ? 'Administrador Principal' : p.email.split('@')[0]),
+                        name: p.name || (p.email?.includes('admin') ? 'Administrador Principal' : (p.email || 'admin').split('@')[0]),
                         email: p.email,
                         phone: p.phone || '',
                         role: p.role,
-                        adminRoleKey: (p.settings?.admin_role as SystemRoleKey) || (p.email.includes('admin') || p.email === 'sapaser@gmail.com' ? 'superadmin' : 'community_manager'),
-                        venue: p.settings?.venue || (p.email === 'sapaser@gmail.com' ? 'Sede Costa del Este • MMG Tower' : 'Todas las Sedes'),
+                        adminRoleKey: (p.settings?.admin_role as SystemRoleKey) || (p.email === 'workspace_admin@buropanama.com' || p.role === 'admin' ? 'superadmin' : 'community_manager'),
+                        venue: p.settings?.venue || 'Todas las Sedes',
                         status: p.status === 'suspended' ? 'suspended' : 'active',
                         created_at: p.created_at
                     }));
                     setAdminUsers(mapped);
                 } else {
-                    setAdminUsers([
-                        {
-                            id: 'admin-1',
-                            name: 'Administrador Principal',
-                            email: 'workspace_admin@buropanama.com',
-                            role: 'admin',
-                            adminRoleKey: 'superadmin',
-                            venue: 'Todas las Sedes',
-                            status: 'active',
-                            created_at: new Date().toISOString()
-                        },
-                        {
-                            id: 'admin-2',
-                            name: 'Saul Aparicio Serrano',
-                            email: 'sapaser@gmail.com',
-                            role: 'admin',
-                            adminRoleKey: 'superadmin',
-                            venue: 'Sede Costa del Este • MMG Tower',
-                            status: 'active',
-                            created_at: new Date().toISOString()
-                        }
-                    ]);
+                    setAdminUsers([]);
                 }
 
                 // Load secure SMTP credentials from tenant_secrets
@@ -785,7 +766,13 @@ const Settings: React.FC<SettingsProps> = ({ profile }) => {
             return;
         }
 
-        if (!confirm(`¿Confirma revocar privilegios administrativos a ${admin.name}? La cuenta pasará a rol de cliente regular.`)) return;
+        const okRevoke = await confirmAction({
+            title: 'Revocar privilegios',
+            message: `¿Confirma revocar privilegios administrativos a ${admin.name}? La cuenta pasará a rol de socio regular.`,
+            confirmLabel: 'Revocar acceso',
+            variant: 'warning',
+        });
+        if (!okRevoke) return;
 
         try {
             setSaving(true);
@@ -815,7 +802,13 @@ const Settings: React.FC<SettingsProps> = ({ profile }) => {
             return;
         }
 
-        if (!confirm(`¿Está seguro de eliminar permanentemente a ${admin.name} (${admin.email}) de la plataforma y de Supabase Auth? Esta acción no se puede deshacer.`)) return;
+        const okDelete = await confirmAction({
+            title: 'Eliminar administrador',
+            message: `¿Está seguro de eliminar permanentemente a ${admin.name} (${admin.email}) de la plataforma y de Supabase Auth? Esta acción no se puede deshacer.`,
+            confirmLabel: 'Eliminar cuenta',
+            variant: 'danger',
+        });
+        if (!okDelete) return;
 
         try {
             setSaving(true);
@@ -863,7 +856,13 @@ const Settings: React.FC<SettingsProps> = ({ profile }) => {
             return;
         }
 
-        if (!confirm(`¿Confirma eliminar a ${member.name} de la lista de colaboradores?`)) return;
+        const okStaff = await confirmAction({
+            title: 'Eliminar colaborador',
+            message: `¿Confirma eliminar a ${member.name} de la lista de colaboradores?`,
+            confirmLabel: 'Eliminar',
+            variant: 'danger',
+        });
+        if (!okStaff) return;
 
         try {
             setSaving(true);
@@ -1879,12 +1878,70 @@ const Settings: React.FC<SettingsProps> = ({ profile }) => {
                             <h2 className="text-xl font-black text-slate-900 uppercase tracking-tight font-display">
                                 Directorio del Staff & Asignación de Roles
                             </h2>
-                            <p className="text-xs text-slate-400 font-medium mt-0.5">
+                            <p className="text-xs text-stone-600 font-medium mt-0.5">
                                 Miembros del equipo con credenciales de acceso al panel de administración y sus respectivas sedes.
                             </p>
                         </div>
 
-                        <div className="overflow-x-auto">
+                        {/* Mobile Staff Cards (< 768px) */}
+                        <div className="md:hidden space-y-3">
+                            {staffList.map((member, sIdx) => (
+                                <div key={member.id} className="p-4 rounded-2xl border border-stone-200/80 bg-stone-50/50 space-y-3">
+                                    <div className="flex items-start justify-between gap-3">
+                                        <div className="min-w-0">
+                                            <p className="font-bold text-[#11171D] text-sm truncate">{member.name}</p>
+                                            <p className="text-xs text-stone-600 font-mono truncate">{member.email}</p>
+                                            <p className="text-xs text-stone-500 mt-0.5">{member.venue}</p>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                const copy = [...staffList];
+                                                copy[sIdx].active = !copy[sIdx].active;
+                                                setStaffList(copy);
+                                            }}
+                                            className={`px-3 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider border-none cursor-pointer shrink-0 ${
+                                                member.active ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-200 text-stone-600'
+                                            }`}
+                                        >
+                                            {member.active ? 'Activo' : 'Suspendido'}
+                                        </button>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <select
+                                            aria-label={`Rol de ${member.name}`}
+                                            value={member.role}
+                                            onChange={e => {
+                                                const copy = [...staffList];
+                                                copy[sIdx].role = e.target.value as SystemRoleKey;
+                                                setStaffList(copy);
+                                            }}
+                                            disabled={member.role === 'superadmin' && staffList.filter(s => s.role === 'superadmin').length <= 1}
+                                            className="flex-1 min-h-[44px] border border-stone-200 rounded-xl px-3 text-xs font-bold text-[#11171D] bg-white"
+                                        >
+                                            <option value="superadmin">Súper Administrador</option>
+                                            <option value="admin">Administrador</option>
+                                            <option value="community_manager">Community Manager</option>
+                                            <option value="reception">Recepción / Front Desk</option>
+                                            <option value="finance">Finanzas & Contabilidad</option>
+                                        </select>
+                                        {member.role !== 'superadmin' && (
+                                            <button
+                                                type="button"
+                                                aria-label={`Eliminar a ${member.name}`}
+                                                onClick={() => handleDeleteStaffMember(member)}
+                                                disabled={saving}
+                                                className="size-11 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white transition-colors border border-rose-200/70 cursor-pointer flex items-center justify-center shrink-0 disabled:opacity-50"
+                                            >
+                                                <Icon name="delete" className="!text-base" />
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="hidden md:block overflow-x-auto">
                             <table className="w-full text-left text-xs">
                                 <thead>
                                     <tr className="border-b border-slate-100 text-[10px] font-black uppercase tracking-widest text-slate-400">
@@ -2062,7 +2119,85 @@ const Settings: React.FC<SettingsProps> = ({ profile }) => {
                             </div>
                         </div>
 
-                        <div className="overflow-x-auto">
+                        {/* Mobile Admin Cards (< 768px) */}
+                        <div className="md:hidden space-y-3">
+                            {adminUsers.map((admin) => (
+                                <div key={admin.id} className="p-4 rounded-2xl border border-stone-200/80 bg-stone-50/50 space-y-3.5">
+                                    <div className="flex items-start justify-between gap-3">
+                                        <div className="flex items-center gap-3 min-w-0">
+                                            <div className="size-10 rounded-xl bg-[#11171D] text-[#FDE910] font-black flex items-center justify-center font-display text-xs shrink-0">
+                                                {admin.name.substring(0, 2).toUpperCase() || 'AD'}
+                                            </div>
+                                            <div className="min-w-0">
+                                                <p className="font-bold text-[#11171D] text-sm truncate">{admin.name}</p>
+                                                <p className="text-xs text-stone-600 font-mono truncate">{admin.email}</p>
+                                            </div>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => handleToggleAdminStatus(admin.id)}
+                                            className={`px-3 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider border-none cursor-pointer shrink-0 ${
+                                                admin.status === 'active'
+                                                    ? 'bg-emerald-100 text-emerald-800'
+                                                    : 'bg-stone-200 text-stone-600'
+                                            }`}
+                                        >
+                                            {admin.status === 'active' ? 'Activo' : 'Suspendido'}
+                                        </button>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 gap-2.5">
+                                        <select
+                                            aria-label={`Rol de ${admin.name}`}
+                                            value={admin.adminRoleKey}
+                                            onChange={e => handleUpdateAdminRole(admin.id, e.target.value as SystemRoleKey)}
+                                            className="w-full min-h-[44px] border border-stone-200 rounded-xl px-3 text-xs font-bold text-[#11171D] bg-white"
+                                        >
+                                            <option value="superadmin">Súper Administrador</option>
+                                            <option value="admin">Administrador</option>
+                                            <option value="community_manager">Community Manager</option>
+                                            <option value="reception">Recepción / Front Desk</option>
+                                            <option value="finance">Finanzas & Contabilidad</option>
+                                        </select>
+                                        <select
+                                            aria-label={`Sede de ${admin.name}`}
+                                            value={admin.venue}
+                                            onChange={e => handleUpdateAdminVenue(admin.id, e.target.value)}
+                                            className="w-full min-h-[44px] border border-stone-200 rounded-xl px-3 text-xs font-bold text-stone-700 bg-white"
+                                        >
+                                            <option value="Todas las Sedes">Todas las Sedes</option>
+                                            <option value="Sede Costa del Este • MMG Tower">Costa del Este (MMG Tower)</option>
+                                            <option value="Sede Casco Antiguo">Casco Antiguo</option>
+                                        </select>
+                                    </div>
+
+                                    {admin.email !== 'workspace_admin@buropanama.com' && (
+                                        <div className="flex items-center gap-2 pt-1">
+                                            <button
+                                                type="button"
+                                                onClick={() => handleRevokeAdmin(admin.id)}
+                                                disabled={saving}
+                                                className="flex-1 min-h-[44px] px-3 bg-amber-50 hover:bg-amber-100 text-amber-800 rounded-xl text-xs font-bold uppercase tracking-wider border border-amber-200/70 cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50"
+                                            >
+                                                <Icon name="person_remove" className="!text-sm" />
+                                                Revocar
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => handleDeleteAdmin(admin.id)}
+                                                disabled={saving}
+                                                className="flex-1 min-h-[44px] px-3 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white rounded-xl text-xs font-bold uppercase tracking-wider border border-rose-200/70 cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50"
+                                            >
+                                                <Icon name="delete" className="!text-sm" />
+                                                Eliminar
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="hidden md:block overflow-x-auto">
                             <table className="w-full text-left text-xs">
                                 <thead>
                                     <tr className="border-b border-slate-100 text-[10px] font-black uppercase tracking-widest text-slate-400">

@@ -4,6 +4,7 @@ import confetti from 'canvas-confetti';
 import { supabase } from '../../supabase';
 import { useTenant } from '../../contexts/TenantContext';
 import { Icon } from '../../components/ui/Icon';
+import { useConfirm } from '../../components/ui/ConfirmDialog';
 import { LabeledProgressIndicator } from '../../components/ui/LabeledProgressIndicator';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
@@ -163,6 +164,7 @@ const CATEGORY_LABELS: Record<InventoryItem['category'], { label: string; icon: 
 };
 
 const ManageInventory: React.FC = () => {
+  const confirmAction = useConfirm();
   const { tenant } = useTenant();
   const [items, setItems] = useState<InventoryItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -361,8 +363,14 @@ const ManageInventory: React.FC = () => {
     setShowItemModal(false);
   };
 
-  const handleDeleteItem = (id: string, name: string) => {
-    if (window.confirm(`¿Estás seguro de dar de baja o eliminar "${name}" del inventario?`)) {
+  const handleDeleteItem = async (id: string, name: string) => {
+    const ok = await confirmAction({
+      title: 'Dar de baja activo',
+      message: `¿Está seguro de dar de baja o eliminar "${name}" del inventario?`,
+      confirmLabel: 'Eliminar',
+      variant: 'danger',
+    });
+    if (ok) {
       const newItems = items.filter(i => i.id !== id);
       persistItems(newItems);
       toast.success('ACTIVO DADO DE BAJA');

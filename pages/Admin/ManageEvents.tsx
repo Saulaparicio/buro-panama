@@ -5,9 +5,11 @@ import { toast } from 'react-hot-toast';
 import confetti from 'canvas-confetti';
 import { supabase, sendRsvpEmail } from '../../supabase';
 import { Icon } from '../../components/ui/Icon';
+import { useConfirm } from '../../components/ui/ConfirmDialog';
 import { LabeledProgressIndicator } from '../../components/ui/LabeledProgressIndicator';
 
 const ManageEvents: React.FC = () => {
+    const confirmAction = useConfirm();
     const { tenant } = useTenant();
     const [events, setEvents] = useState<CommunityEvent[]>([]);
     const [loading, setLoading] = useState(true);
@@ -201,7 +203,13 @@ const ManageEvents: React.FC = () => {
     };
 
     const handleDelete = async (id: string) => {
-        if (!confirm('¿CONFIRMA LA ELIMINACIÓN PERMANENTE DE ESTE EVENTO?')) return;
+        const ok = await confirmAction({
+            title: 'Eliminar evento',
+            message: '¿Confirma la eliminación permanente de este evento?',
+            confirmLabel: 'Eliminar evento',
+            variant: 'danger',
+        });
+        if (!ok) return;
         try {
             const { error } = await supabase.from('events').delete().eq('id', id);
             if (error) throw error;

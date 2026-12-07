@@ -13,9 +13,11 @@ import { sendReservationEmail } from '../../supabase';
 import PremiumSelect from '../../components/ui/PremiumSelect';
 import { useTenant } from '../../contexts/TenantContext';
 import { Icon } from '../../components/ui/Icon';
+import { useConfirm } from '../../components/ui/ConfirmDialog';
 import { LabeledProgressIndicator } from '../../components/ui/LabeledProgressIndicator';
 
 const ManageReservations: React.FC = () => {
+    const confirmAction = useConfirm();
     const { tenant } = useTenant();
     const navigate = useNavigate();
     const [viewMode, setViewMode] = useState<'list' | 'calendar'>('calendar');
@@ -197,7 +199,13 @@ const ManageReservations: React.FC = () => {
     };
 
     const handleCancelReservation = async (id: string) => {
-        if (!window.confirm('¿Desea anular esta reserva?')) return;
+        const ok = await confirmAction({
+            title: 'Anular reserva',
+            message: '¿Desea anular esta reserva? Esta acción liberará el espacio en el calendario.',
+            confirmLabel: 'Anular reserva',
+            variant: 'danger',
+        });
+        if (!ok) return;
         setSubmitLoading(true);
         try {
             const { error } = await supabase

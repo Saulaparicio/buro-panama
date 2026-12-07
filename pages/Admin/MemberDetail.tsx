@@ -6,6 +6,7 @@ import confetti from 'canvas-confetti';
 import { toast } from 'react-hot-toast';
 import { useTenant } from '../../contexts/TenantContext';
 import { Icon } from '../../components/ui/Icon';
+import { useConfirm } from '../../components/ui/ConfirmDialog';
 import { LabeledProgressIndicator } from '../../components/ui/LabeledProgressIndicator';
 
 interface ExtendedMembership extends Membership {
@@ -13,6 +14,7 @@ interface ExtendedMembership extends Membership {
 }
 
 const MemberDetail: React.FC = () => {
+    const confirmAction = useConfirm();
     const { tenant } = useTenant();
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
@@ -159,7 +161,13 @@ const MemberDetail: React.FC = () => {
 
     const handleDeleteMember = async () => {
         if (!id) return;
-        if (!window.confirm('¿Está seguro de que desea eliminar permanentemente este usuario de la plataforma y de Supabase Auth?')) return;
+        const ok = await confirmAction({
+            title: 'Eliminar usuario permanentemente',
+            message: '¿Está seguro de eliminar permanentemente este usuario de la plataforma y de Supabase Auth? Esta acción no se puede deshacer.',
+            confirmLabel: 'Eliminar usuario',
+            variant: 'danger',
+        });
+        if (!ok) return;
         setSaving(true);
         try {
             const { error: rpcError } = await supabase.rpc('admin_delete_user', {

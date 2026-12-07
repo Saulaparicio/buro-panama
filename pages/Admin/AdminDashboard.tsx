@@ -8,6 +8,7 @@ import { toast } from 'react-hot-toast';
 import PremiumSelect from '../../components/ui/PremiumSelect';
 import { useTenant } from '../../contexts/TenantContext';
 import { Icon } from '../../components/ui/Icon';
+import { useConfirm } from '../../components/ui/ConfirmDialog';
 
 
 
@@ -22,6 +23,7 @@ interface TableStatus {
 const AdminDashboard: React.FC = () => {
   const { t } = useTranslation();
   const { tenant } = useTenant();
+  const confirmAction = useConfirm();
   const [dbStatus, setDbStatus] = useState<'checking' | 'connected' | 'error'>('checking');
   const [adminName, setAdminName] = useState<string>('Admin');
 
@@ -333,7 +335,13 @@ const AdminDashboard: React.FC = () => {
   };
 
   const handleCancelReservation = async (id: string) => {
-    if (!confirm('¿CONFIRMA LA ANULACIÓN DE ESTE EXPEDIENTE?')) return;
+    const ok = await confirmAction({
+      title: 'Anular reserva',
+      message: '¿Confirma la anulación de este expediente de reserva?',
+      confirmLabel: 'Anular reserva',
+      variant: 'danger',
+    });
+    if (!ok) return;
     try {
       const { error } = await supabase
         .from('reservations')

@@ -7,6 +7,7 @@ import PremiumSelect from '../../components/ui/PremiumSelect';
 import { useTenant } from '../../contexts/TenantContext';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Icon } from '../../components/ui/Icon';
+import { useConfirm } from '../../components/ui/ConfirmDialog';
 import { LabeledProgressIndicator } from '../../components/ui/LabeledProgressIndicator';
 import {
   Award01Icon,
@@ -42,6 +43,7 @@ const parseMetadata = (notesStr?: string): QuoteMetadata => {
 };
 
 const ManageQuotes: React.FC = () => {
+  const confirmAction = useConfirm();
   const { tenant } = useTenant();
   const [quotes, setQuotes] = useState<Quote[]>([]);
   const [members, setMembers] = useState<Member[]>([]);
@@ -400,7 +402,13 @@ const ManageQuotes: React.FC = () => {
 
   const handleDeleteDraft = async () => {
     if (!selectedQuote) return;
-    if (window.confirm('¿Eliminar este borrador permanentemente?')) {
+    const ok = await confirmAction({
+      title: 'Eliminar borrador',
+      message: '¿Eliminar este borrador de cotización permanentemente?',
+      confirmLabel: 'Eliminar',
+      variant: 'danger',
+    });
+    if (ok) {
       try {
         const { error } = await supabase.from('quotes').delete().eq('id', selectedQuote.id);
         if (error) throw error;
@@ -757,7 +765,13 @@ const ManageQuotes: React.FC = () => {
 
                           <button
                             onClick={async () => {
-                              if (window.confirm('¿Anular esta cotización permanentemente?')) {
+                              const ok = await confirmAction({
+                                title: 'Anular cotización',
+                                message: '¿Anular esta cotización permanentemente?',
+                                confirmLabel: 'Anular',
+                                variant: 'danger',
+                              });
+                              if (ok) {
                                 try {
                                   const { error } = await supabase.from('quotes').delete().eq('id', quote.id);
                                   if (error) throw error;
