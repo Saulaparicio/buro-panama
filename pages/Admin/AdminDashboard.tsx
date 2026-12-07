@@ -3,23 +3,8 @@ import { supabase } from '../../supabase';
 import { Member, Space, Reservation } from '../../types';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import FullCalendar from '@fullcalendar/react';
-import dayGridPlugin from '@fullcalendar/daygrid';
-import timeGridPlugin from '@fullcalendar/timegrid';
-import interactionPlugin from '@fullcalendar/interaction';
-import listPlugin from '@fullcalendar/list';
-import esLocale from '@fullcalendar/core/locales/es';
 import moment from 'moment';
 import { toast } from 'react-hot-toast';
-import { 
-  ResponsiveContainer, 
-  AreaChart, 
-  Area, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip 
-} from 'recharts';
 import PremiumSelect from '../../components/ui/PremiumSelect';
 import { useTenant } from '../../contexts/TenantContext';
 import { Icon } from '../../components/ui/Icon';
@@ -70,7 +55,6 @@ const AdminDashboard: React.FC = () => {
   const [resLoading, setResLoading] = useState(false);
   const [selectedRes, setSelectedRes] = useState<Reservation | null>(null);
   const [realChartData, setRealChartData] = useState<any[]>([]);
-  const calendarRef = useRef<FullCalendar>(null);
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [viewMode, setViewMode] = useState<'list' | 'calendar'>('calendar');
 
@@ -493,64 +477,67 @@ const AdminDashboard: React.FC = () => {
         </button>
       </div>
  
-      {/* 2. Bento Grid of KPIs (2x2 on mobile, 4-col on desktop) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-        {/* Members Onsite */}
-        <div className="group relative overflow-hidden flex flex-col justify-between min-h-[170px] bg-blue-600 text-white rounded-3xl p-6 sm:p-7 shadow-lg shadow-blue-600/20 border border-blue-400/20 hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
-          <div className="absolute -right-6 top-1/2 -translate-y-1/2 text-white/15 group-hover:text-white/25 group-hover:scale-105 group-hover:rotate-3 transition-all duration-500 pointer-events-none select-none">
-            <Icon name="groups" size={190} className="leading-none" />
+      {/* 2. Bento Grid of Real Live KPIs (Buró Editorial Palette) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+        {/* Miembros Registrados */}
+        <Link to="/admin/members" className="group bg-[#11171D] text-white rounded-2xl p-5 sm:p-6 shadow-sm border border-[#11171D] hover:-translate-y-0.5 transition-all flex flex-col justify-between min-h-[144px]">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/70 font-display">{t('members_onsite', 'Socios Activos')}</p>
+            <div className="size-9 rounded-xl bg-[#FDE910]/15 text-[#FDE910] flex items-center justify-center shrink-0">
+              <Icon name="groups" className="!text-lg" />
+            </div>
           </div>
-          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/85 relative z-10 font-display">{t('members_onsite', "Miembros en Sede")}</p>
-          <div className="relative z-10 space-y-3">
-            <p className="text-4xl sm:text-5xl font-black tracking-tight font-display text-white leading-none">{tables[0].count > 0 ? `${tables[0].count}/88` : '3/88'}</p>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[10px] font-bold tracking-wide shadow-sm">
-              +12% En planilla
-            </span>
+          <div className="space-y-1.5 mt-4">
+            <p className="text-3xl sm:text-4xl font-black tracking-tight font-display text-white leading-none tabular-nums">{tables[0].count}</p>
+            <p className="text-xs font-medium text-white/70">Miembros en comunidad</p>
           </div>
-        </div>
- 
-        {/* Unpaid Invoices */}
-        <div className="group relative overflow-hidden flex flex-col justify-between min-h-[170px] bg-rose-500 text-white rounded-3xl p-6 sm:p-7 shadow-lg shadow-rose-500/20 border border-rose-400/20 hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
-          <div className="absolute -right-6 top-1/2 -translate-y-1/2 text-white/15 group-hover:text-white/25 group-hover:scale-105 group-hover:rotate-3 transition-all duration-500 pointer-events-none select-none">
-            <Icon name="error" size={190} className="leading-none" />
+        </Link>
+
+        {/* Espacios Disponibles Ahora */}
+        <Link to="/admin/spaces" className="group bg-white text-[#11171D] rounded-2xl p-5 sm:p-6 shadow-sm border border-stone-200/80 hover:border-stone-300 hover:-translate-y-0.5 transition-all flex flex-col justify-between min-h-[144px]">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-stone-500 font-display">{t('available_spaces_kpi', 'Espacios Libres')}</p>
+            <div className="size-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+              <Icon name="meeting_room" className="!text-lg" />
+            </div>
           </div>
-          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/85 relative z-10 font-display">{t('unpaid_invoices', "Facturas Impagadas")}</p>
-          <div className="relative z-10 space-y-3">
-            <p className="text-4xl sm:text-5xl font-black tracking-tight font-display text-white leading-none">4</p>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[10px] font-black tracking-wider shadow-sm uppercase">
-              URGENT
-            </span>
+          <div className="space-y-1.5 mt-4">
+            <p className="text-3xl sm:text-4xl font-black tracking-tight font-display text-[#11171D] leading-none tabular-nums">
+              {Math.max(spaces.length - liveOccupancy.length, 0)}<span className="text-lg font-bold text-stone-500">/{spaces.length}</span>
+            </p>
+            <p className="text-xs font-medium text-emerald-700">
+              {liveOccupancy.length > 0 ? `${liveOccupancy.length} en uso ahora` : 'Disponibilidad completa'}
+            </p>
           </div>
-        </div>
- 
-        {/* Unread Messages */}
-        <div className="group relative overflow-hidden flex flex-col justify-between min-h-[170px] bg-orange-500 text-white rounded-3xl p-6 sm:p-7 shadow-lg shadow-orange-500/20 border border-orange-400/20 hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
-          <div className="absolute -right-6 top-1/2 -translate-y-1/2 text-white/15 group-hover:text-white/25 group-hover:scale-105 group-hover:rotate-3 transition-all duration-500 pointer-events-none select-none">
-            <Icon name="mail" size={190} className="leading-none" />
+        </Link>
+
+        {/* Reservas de Hoy */}
+        <Link to="/admin/reservations" className="group bg-white text-[#11171D] rounded-2xl p-5 sm:p-6 shadow-sm border border-stone-200/80 hover:border-stone-300 hover:-translate-y-0.5 transition-all flex flex-col justify-between min-h-[144px]">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-stone-500 font-display">{t('today_bookings', 'Reservas de Hoy')}</p>
+            <div className="size-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+              <Icon name="calendar_today" className="!text-lg" />
+            </div>
           </div>
-          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/85 relative z-10 font-display">{t('unread_messages', "Mensajes Sin Leer")}</p>
-          <div className="relative z-10 space-y-3">
-            <p className="text-4xl sm:text-5xl font-black tracking-tight font-display text-white leading-none">2</p>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[10px] font-bold tracking-wide shadow-sm">
-              <span className="size-2 bg-white rounded-full animate-pulse" />
-              Nuevos
-            </span>
+          <div className="space-y-1.5 mt-4">
+            <p className="text-3xl sm:text-4xl font-black tracking-tight font-display text-[#11171D] leading-none tabular-nums">{todayReservations.length}</p>
+            <p className="text-xs font-medium text-stone-600">{upcomingReservations.length} próximas agendadas</p>
           </div>
-        </div>
- 
-        {/* Active Bookings */}
-        <div className="group relative overflow-hidden flex flex-col justify-between min-h-[170px] bg-emerald-500 text-white rounded-3xl p-6 sm:p-7 shadow-lg shadow-emerald-500/20 border border-emerald-400/20 hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
-          <div className="absolute -right-6 top-1/2 -translate-y-1/2 text-white/15 group-hover:text-white/25 group-hover:scale-105 group-hover:rotate-3 transition-all duration-500 pointer-events-none select-none">
-            <Icon name="calendar_today" size={190} className="leading-none" />
+        </Link>
+
+        {/* Total Reservas Registradas */}
+        <Link to="/admin/reservations" className="group bg-white text-[#11171D] rounded-2xl p-5 sm:p-6 shadow-sm border border-stone-200/80 hover:border-stone-300 hover:-translate-y-0.5 transition-all flex flex-col justify-between min-h-[144px]">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-stone-500 font-display">{t('active_bookings', 'Reservas Totales')}</p>
+            <div className="size-9 rounded-xl bg-stone-100 text-[#11171D] flex items-center justify-center shrink-0">
+              <Icon name="event_available" className="!text-lg" />
+            </div>
           </div>
-          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/85 relative z-10 font-display">{t('active_bookings', "Reservas Activas")}</p>
-          <div className="relative z-10 space-y-3">
-            <p className="text-4xl sm:text-5xl font-black tracking-tight font-display text-white leading-none">{tables[2].count > 0 ? tables[2].count : '4'}</p>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[10px] font-bold tracking-wide shadow-sm">
-              En el día
-            </span>
+          <div className="space-y-1.5 mt-4">
+            <p className="text-3xl sm:text-4xl font-black tracking-tight font-display text-[#11171D] leading-none tabular-nums">{tables[2].count}</p>
+            <p className="text-xs font-medium text-stone-600">Historial en plataforma</p>
           </div>
-        </div>
+        </Link>
       </div>
  
       {/* 3. Asymmetric Operations Grid (65% Agenda / 35% Live Capacity + Events) */}
@@ -690,43 +677,50 @@ const AdminDashboard: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          {[
-            { key: 'HDMI', name: 'HDMI Room', meta: '6 puestos • 4K Display', available: true },
-            { key: 'RJ-45', name: 'RJ-45 Boardroom', meta: '8 puestos • Video Conf', available: false },
-            { key: 'Pod 04', name: 'Focus Pod 04', meta: '1 puesto • Cabina Acústica', available: true },
-            { key: 'Green Creative', name: 'Green Creative', meta: '12 puestos • Estudio', available: true },
-          ].map((res) => (
-            <div key={res.key} className="bg-white border border-stone-200/80 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-3">
-              <div className="space-y-1.5">
-                <div className="flex items-start justify-between gap-2">
-                  <h4 className="text-xs sm:text-sm font-black text-[#11171D] font-display leading-tight">{res.name}</h4>
-                  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider shrink-0 ${
-                    res.available ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'
-                  }`}>
-                    <span className={`size-1.5 rounded-full ${res.available ? 'bg-emerald-500' : 'bg-rose-500'}`} />
-                    {res.available ? 'Libre' : 'Ocupada'}
-                  </span>
+          {spaces.length > 0 ? (
+            spaces.slice(0, 4).map((space) => {
+              const isOccupied = liveOccupancy.some((o) => o.spaceName === space.name);
+              const available = !isOccupied;
+              return (
+                <div key={space.id} className="bg-white border border-stone-200/80 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-3">
+                  <div className="space-y-1.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <h4 className="text-xs sm:text-sm font-black text-[#11171D] font-display leading-tight">{space.name}</h4>
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider shrink-0 ${
+                        available ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
+                      }`}>
+                        <span className={`size-1.5 rounded-full ${available ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+                        {available ? 'Libre' : 'Ocupada'}
+                      </span>
+                    </div>
+                    <p className="text-xs font-medium text-stone-600">
+                      {space.capacity} puestos • ${space.price}/hr
+                    </p>
+                  </div>
+                  {available ? (
+                    <button
+                      type="button"
+                      onClick={() => openQuickBook(space.name)}
+                      className="w-full py-2.5 px-3 rounded-xl bg-[#11171D] hover:bg-stone-800 text-[#FDE910] text-[11px] font-black uppercase tracking-wider transition-colors border-none cursor-pointer"
+                    >
+                      Reserva Rápida
+                    </button>
+                  ) : (
+                    <Link
+                      to="/admin/reservations"
+                      className="w-full py-2.5 px-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-[11px] font-black uppercase tracking-wider text-center transition-colors block"
+                    >
+                      Ver Horarios
+                    </Link>
+                  )}
                 </div>
-                <p className="text-[11px] font-medium text-stone-500">{res.meta}</p>
-              </div>
-              {res.available ? (
-                <button
-                  type="button"
-                  onClick={() => openQuickBook(res.key)}
-                  className="w-full py-2.5 px-3 rounded-xl bg-[#11171D] hover:bg-black text-[#FDE910] text-[10px] font-black uppercase tracking-wider transition-colors border-none cursor-pointer"
-                >
-                  Reserva Rápida
-                </button>
-              ) : (
-                <Link
-                  to="/admin/reservations"
-                  className="w-full py-2.5 px-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600 text-[10px] font-black uppercase tracking-wider text-center transition-colors block"
-                >
-                  Ver Horarios
-                </Link>
-              )}
+              );
+            })
+          ) : (
+            <div className="col-span-2 lg:col-span-4 bg-white border border-stone-200/80 rounded-2xl p-6 text-center text-xs font-medium text-stone-600">
+              No hay espacios registrados aún. <Link to="/admin/spaces" className="font-bold text-[#11171D] underline">Crear primer espacio</Link>
             </div>
-          ))}
+          )}
         </div>
       </section>
 
@@ -741,8 +735,9 @@ const AdminDashboard: React.FC = () => {
         const durationMinutes = (endH * 60 + endM) - (startH * 60 + startM);
         const durationHours = durationMinutes > 0 ? durationMinutes / 60 : 1;
         
+        const itbmsRate = Number(tenant?.settings?.billing?.itbmsRate ?? 7);
         const subtotal = hourlyRate * durationHours;
-        const tax = subtotal * 0.16;
+        const tax = subtotal * (itbmsRate / 100);
         const total = subtotal + tax;
 
         const handleTimePillClick = (time: string) => {
@@ -977,18 +972,18 @@ const AdminDashboard: React.FC = () => {
 
                   {/* Pricing Breakdown & Action Buttons */}
                   <div className="space-y-4 pt-4 border-t border-slate-100 mt-4">
-                    <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-100 space-y-1.5 text-xs">
-                      <div className="flex justify-between text-slate-400 font-bold uppercase tracking-wider text-[10px]">
+                    <div className="bg-stone-50 p-3.5 rounded-2xl border border-stone-200/70 space-y-1.5 text-xs">
+                      <div className="flex justify-between text-stone-600 font-bold uppercase tracking-wider text-[11px]">
                         <span>Subtotal ({durationHours} hrs × ${hourlyRate})</span>
-                        <span className="text-slate-700 font-mono font-bold">${subtotal.toFixed(2)}</span>
+                        <span className="text-[#11171D] font-mono font-bold tabular-nums">${subtotal.toFixed(2)}</span>
                       </div>
-                      <div className="flex justify-between text-slate-400 font-bold uppercase tracking-wider text-[10px]">
-                        <span>ITBMS (7%)</span>
-                        <span className="text-slate-700 font-mono font-bold">${tax.toFixed(2)}</span>
+                      <div className="flex justify-between text-stone-600 font-bold uppercase tracking-wider text-[11px]">
+                        <span>ITBMS ({itbmsRate}%)</span>
+                        <span className="text-[#11171D] font-mono font-bold tabular-nums">${tax.toFixed(2)}</span>
                       </div>
-                      <div className="flex justify-between items-baseline pt-1.5 border-t border-slate-200/60">
+                      <div className="flex justify-between items-baseline pt-1.5 border-t border-stone-200">
                         <span className="text-xs font-black text-[#11171D] uppercase font-display">Total Liquidado</span>
-                        <span className="text-lg font-black text-[#11171D] font-mono">${total.toFixed(2)}</span>
+                        <span className="text-lg font-black text-[#11171D] font-mono tabular-nums">${total.toFixed(2)}</span>
                       </div>
                     </div>
 

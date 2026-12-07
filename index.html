@@ -11,15 +11,17 @@
     <link rel="manifest" href="/manifest.json">
     <title>BURÓ Panamá | Workspace</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body {
-            font-family: 'Manrope', sans-serif;
-            background-color: #ffffff;
-            color: #000000;
+            font-family: 'Plus Jakarta Sans', 'Manrope', sans-serif;
+            background-color: #FBFBFA;
+            color: #11171D;
         }
         h1, h2, h3, h4, h5, h6 {
-            font-family: 'Manrope', sans-serif;
+            font-family: 'Manrope', 'Plus Jakarta Sans', sans-serif;
         }
         .dark body {
             background-color: #11171D;
@@ -53,18 +55,19 @@
                         "on-surface-subtle": "rgb(var(--on-surface-subtle-rgb) / <alpha-value>)",
                         "outline-variant": "rgb(var(--outline-variant-rgb) / <alpha-value>)",
                         
-                        accent: "#3d4ad8",
-                        "buro-teal": "#0EA5E9",
-                        "buro-black": "#1b1a23",
-                        "buro-secondary": "#454655",
-                        "buro-sand": "#fbf8ff",
-                        "buro-olive": "#3d4ad8",
-                        "background-light": "#fbf8ff"
+                        accent: "#FDE910",
+                        "buro-teal": "#10B981",
+                        "buro-black": "#11171D",
+                        "buro-secondary": "#57534E",
+                        "buro-sand": "#FBFBFA",
+                        "buro-olive": "#11171D",
+                        "background-light": "#FBFBFA"
                     },
                     fontFamily: {
-                        sans: ['Manrope', 'sans-serif'],
-                        heading: ['Manrope', 'sans-serif'],
-                        mono: ['ui-monospace', 'monospace'],
+                        sans: ['Plus Jakarta Sans', 'Manrope', 'sans-serif'],
+                        display: ['Manrope', 'Plus Jakarta Sans', 'sans-serif'],
+                        heading: ['Manrope', 'Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
                     },
                     transitionDuration: {
                         '500': '200ms',

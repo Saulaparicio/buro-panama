@@ -1,28 +1,29 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800;900&display=swap');
-
 :root {
-    /* Palette: Coworking Management Dashboard (Proton Workspace) */
-    --primary: #3d4ad8;           /* Blue - Primary Action */
-    --primary-rgb: 61, 74, 216;
-    --primary-container: #13202E; /* Navy Blue */
-    --primary-container-rgb: 19, 32, 46;
-    --secondary: #11171D;         /* Charcoal Foundation */
+    /* Palette: Buró Panamá Editorial Architecture (DESIGN.md) */
+    --primary: #11171D;
+    --primary-rgb: 17, 23, 29;
+    --primary-container: #1C252E;
+    --primary-container-rgb: 28, 37, 46;
+    --secondary: #11171D;
     --secondary-rgb: 17, 23, 29;
-    --secondary-container: #FDE910; /* Buró Yellow Accent */
+    --secondary-container: #FDE910;
     --secondary-container-rgb: 253, 233, 16;
-    --tertiary: #006a48;          /* Emerald - Available / Success */
-    --tertiary-rgb: 0, 106, 72;
-    --tertiary-container: #00865c;
-    --tertiary-container-rgb: 0, 134, 92;
+    --tertiary: #10B981;
+    --tertiary-rgb: 16, 185, 129;
+    --tertiary-container: #059669;
+    --tertiary-container-rgb: 5, 150, 105;
     
     /* Base Colors */
-    --surface: #f1f3f2;
-    --surface-rgb: 241, 243, 242;
+    --surface: #FBFBFA;
+    --surface-rgb: 251, 251, 250;
+    --surface-container-rgb: 245, 245, 244;
+    --surface-container-low: #F5F5F4;
+    --surface-container-lowest: #FFFFFF;
     --card: #FFFFFF;
     --card-rgb: 255, 255, 255;
     
     /* Text */
-    --on-surface: #1a1b23;
+    --on-surface: #11171D;
     --on-surface-rgb: 26, 27, 35;
     --on-surface-variant: #454655;
     --on-surface-variant-rgb: 69, 70, 85;
@@ -783,7 +784,7 @@ input:-webkit-autofill:active {
     }
 }
 
-/* Override @tailwindcss/forms inner border & focus ring on wrapped transparent inputs */
+/* Override @tailwindcss/forms inner border on wrapped transparent inputs while preserving keyboard focus */
 input.bg-transparent,
 textarea.bg-transparent,
 input.border-none,
@@ -791,9 +792,36 @@ textarea.border-none {
     border-width: 0 !important;
     border-color: transparent !important;
     box-shadow: none !important;
-    outline: none !important;
     --tw-ring-shadow: 0 0 #0000 !important;
     --tw-ring-offset-shadow: 0 0 #0000 !important;
+}
+
+/* Global keyboard focus-visible ring (WCAG 2.4.7) */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid #11171D;
+    outline-offset: 2px;
+}
+
+aside :where(a, button, input):focus-visible,
+nav[aria-label="Navegación rápida de administración"] :where(a, button):focus-visible {
+    outline-color: #FDE910;
+}
+
+/* Respect user motion preferences while preserving clear state transitions */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto !important;
+    }
+    .animate-pulse,
+    .animate-bounce,
+    .animate-float {
+        animation: none !important;
+    }
+    .animate-fade,
+    .animate-slide {
+        animation-duration: 0.15s !important;
+        transition-duration: 0.15s !important;
+    }
 }
 
 input.bg-transparent:-webkit-autofill,

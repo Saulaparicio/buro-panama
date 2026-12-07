@@ -752,8 +752,9 @@ const ManageReservations: React.FC = () => {
                 const durationMinutes = (endH * 60 + endM) - (startH * 60 + startM);
                 const durationHours = durationMinutes > 0 ? durationMinutes / 60 : 1;
                 
+                const itbmsRate = Number(tenant?.settings?.billing?.itbmsRate ?? 7);
                 const subtotal = hourlyRate * durationHours;
-                const tax = subtotal * 0.16;
+                const tax = subtotal * (itbmsRate / 100);
                 const total = subtotal + tax;
 
                 const handleTimePillClick = (time: string) => {
@@ -988,18 +989,18 @@ const ManageReservations: React.FC = () => {
 
                                     {/* Pricing Breakdown & Action Buttons */}
                                     <div className="space-y-4 pt-4 border-t border-slate-100 mt-4">
-                                        <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-100 space-y-1.5 text-xs">
-                                            <div className="flex justify-between text-slate-400 font-bold uppercase tracking-wider text-[10px]">
+                                        <div className="bg-stone-50 p-3.5 rounded-2xl border border-stone-200/70 space-y-1.5 text-xs">
+                                            <div className="flex justify-between text-stone-600 font-bold uppercase tracking-wider text-[11px]">
                                                 <span>Subtotal ({durationHours} hrs × ${hourlyRate})</span>
-                                                <span className="text-slate-700 font-mono font-bold">${subtotal.toFixed(2)}</span>
+                                                <span className="text-[#11171D] font-mono font-bold tabular-nums">${subtotal.toFixed(2)}</span>
                                             </div>
-                                            <div className="flex justify-between text-slate-400 font-bold uppercase tracking-wider text-[10px]">
-                                                <span>ITBMS (7%)</span>
-                                                <span className="text-slate-700 font-mono font-bold">${tax.toFixed(2)}</span>
+                                            <div className="flex justify-between text-stone-600 font-bold uppercase tracking-wider text-[11px]">
+                                                <span>ITBMS ({itbmsRate}%)</span>
+                                                <span className="text-[#11171D] font-mono font-bold tabular-nums">${tax.toFixed(2)}</span>
                                             </div>
-                                            <div className="flex justify-between items-baseline pt-1.5 border-t border-slate-200/60">
+                                            <div className="flex justify-between items-baseline pt-1.5 border-t border-stone-200">
                                                 <span className="text-xs font-black text-[#11171D] uppercase font-display">Total Liquidado</span>
-                                                <span className="text-lg font-black text-[#11171D] font-mono">${total.toFixed(2)}</span>
+                                                <span className="text-lg font-black text-[#11171D] font-mono tabular-nums">${total.toFixed(2)}</span>
                                             </div>
                                         </div>
 

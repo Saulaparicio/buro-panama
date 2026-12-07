@@ -433,188 +433,233 @@ const ManageMembers: React.FC = () => {
                 </div>
             )}
 
-            {/* Create New User Modal (Split-Pane - Screenshot 3) */}
+            {/* Modal: Nuevo Socio Buró Panamá */}
             {isAddModalOpen && (
-                <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-6 animate-fade">
-                    <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setIsAddModalOpen(false)}></div>
-                    <div className="relative w-full max-w-5xl bg-white rounded-3xl overflow-hidden shadow-2xl flex flex-col md:flex-row border border-slate-100 max-h-[90vh]">
-                        {/* Left Side: General Profile Form */}
-                        <div className="flex-1 p-8 sm:p-12 overflow-y-auto no-scrollbar space-y-8">
-                            <div className="flex justify-between items-start">
+                <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="create-member-title"
+                    className="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-6 animate-fade"
+                >
+                    <div className="absolute inset-0 bg-[#11171D]/50 backdrop-blur-sm" onClick={() => setIsAddModalOpen(false)}></div>
+                    <form
+                        onSubmit={handleAddMember}
+                        className="relative w-full max-w-5xl bg-white rounded-2xl overflow-hidden shadow-2xl flex flex-col md:flex-row border border-stone-200 max-h-[90vh]"
+                    >
+                        {/* Columna Izquierda: Datos del Socio */}
+                        <div className="flex-1 p-6 sm:p-10 overflow-y-auto no-scrollbar space-y-6">
+                            <div className="flex justify-between items-start gap-4">
                                 <div>
-                                    <h3 className="text-3xl font-black text-slate-900 tracking-tight leading-none mb-2">Create New User</h3>
-                                    <p className="text-xs text-slate-400 font-medium">Onboard a new member to the Hub Central workspace.</p>
+                                    <h3 id="create-member-title" className="text-2xl sm:text-3xl font-black text-[#11171D] tracking-tight leading-none mb-2 font-display">
+                                        Nuevo Socio
+                                    </h3>
+                                    <p className="text-xs text-stone-600 font-medium">
+                                        Registra un nuevo miembro en el ecosistema de Buró Panamá.
+                                    </p>
                                 </div>
-                                <button 
+                                <button
+                                    type="button"
+                                    aria-label="Cerrar modal"
                                     onClick={() => setIsAddModalOpen(false)}
-                                    className="md:hidden size-10 rounded-full hover:bg-slate-50 flex items-center justify-center text-slate-400"
+                                    className="md:hidden size-11 rounded-full hover:bg-stone-100 flex items-center justify-center text-stone-600 border-none bg-transparent cursor-pointer shrink-0"
                                 >
                                     <Icon name="close" />
                                 </button>
                             </div>
 
-                            {/* Profile Picture Upload Zone */}
-                            <div className="flex items-center gap-6 p-4 rounded-2xl bg-slate-50/50 border border-slate-100">
-                                <div className="size-20 rounded-full border-2 border-dashed border-slate-200 flex flex-col items-center justify-center bg-white text-slate-400 cursor-pointer hover:border-indigo-500 hover:text-indigo-600 transition-all shrink-0">
-                                    <Icon name="add_a_photo" className="!text-2xl mb-1" />
-                                    <span className="text-[9px] font-bold uppercase tracking-wider">UPLOAD</span>
+                            {/* Avatar Preview */}
+                            <div className="flex items-center gap-5 p-4 rounded-2xl bg-stone-50 border border-stone-200/80">
+                                <div className="size-16 rounded-full border-2 border-dashed border-stone-300 flex flex-col items-center justify-center bg-white text-stone-500 overflow-hidden shrink-0">
+                                    {customAvatarUrl ? (
+                                        <img src={customAvatarUrl} alt="Vista previa de avatar" className="size-full object-cover" />
+                                    ) : (
+                                        <Icon name="person" className="!text-2xl" />
+                                    )}
                                 </div>
                                 <div className="space-y-1">
-                                    <p className="text-xs font-bold text-slate-500">Profile Picture</p>
-                                    <p className="text-[10px] text-slate-400 leading-normal">Recommended: 400x400px JPG or PNG. Max size 2MB.</p>
-                                    <button 
+                                    <p className="text-xs font-bold text-[#11171D]">Avatar del Perfil</p>
+                                    <p className="text-xs text-stone-600 leading-normal">Opcional: genera un avatar ilustrado para identificar al socio.</p>
+                                    <button
                                         type="button"
                                         onClick={() => setCustomAvatarUrl(`https://api.dicebear.com/7.x/adventurer/svg?seed=${Math.random()}`)}
-                                        className="text-[10px] font-bold text-indigo-600 hover:underline border-none bg-transparent p-0 cursor-pointer"
+                                        className="text-xs font-bold text-[#11171D] underline hover:opacity-75 border-none bg-transparent p-0 cursor-pointer"
                                     >
-                                        Import from LinkedIn
+                                        Generar avatar aleatorio
                                     </button>
                                 </div>
                             </div>
 
-                            <form onSubmit={handleAddMember} className="space-y-6">
-                                <div className="space-y-1">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Full Name</label>
-                                    <input 
-                                        type="text" 
+                            <div className="space-y-5">
+                                <div className="space-y-1.5">
+                                    <label htmlFor="member-full-name" className="block text-[11px] font-bold text-stone-600 uppercase tracking-wider">
+                                        Nombre Completo *
+                                    </label>
+                                    <input
+                                        id="member-full-name"
+                                        type="text"
                                         required
-                                        placeholder="e.g. Julian Casablancas"
+                                        placeholder="Ej. Julián Mendoza"
                                         value={formData.name}
                                         onChange={e => setFormData({ ...formData, name: e.target.value })}
-                                        className="w-full h-12 px-4 rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-500 text-sm"
+                                        className="w-full h-12 px-4 rounded-xl border border-stone-200 focus:border-[#11171D] text-sm text-[#11171D]"
                                     />
                                 </div>
 
-                                <div className="space-y-1">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Email Address</label>
-                                    <input 
-                                        type="email" 
+                                <div className="space-y-1.5">
+                                    <label htmlFor="member-email" className="block text-[11px] font-bold text-stone-600 uppercase tracking-wider">
+                                        Correo Electrónico *
+                                    </label>
+                                    <input
+                                        id="member-email"
+                                        type="email"
                                         required
-                                        placeholder="julian@company.com"
+                                        placeholder="julian@empresa.com"
                                         value={formData.email}
                                         onChange={e => setFormData({ ...formData, email: e.target.value })}
-                                        className="w-full h-12 px-4 rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-500 text-sm"
+                                        className="w-full h-12 px-4 rounded-xl border border-stone-200 focus:border-[#11171D] text-sm text-[#11171D]"
                                     />
                                 </div>
 
-                                <div className="grid grid-cols-2 gap-4">
-                                    <div className="space-y-1">
-                                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Phone Number</label>
-                                        <input 
-                                            type="text" 
-                                            placeholder="+1 (555) 000-0000"
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div className="space-y-1.5">
+                                        <label htmlFor="member-phone" className="block text-[11px] font-bold text-stone-600 uppercase tracking-wider">
+                                            Teléfono
+                                        </label>
+                                        <input
+                                            id="member-phone"
+                                            type="text"
+                                            placeholder="+507 6000-0000"
                                             value={formData.phone}
                                             onChange={e => setFormData({ ...formData, phone: e.target.value })}
-                                            className="w-full h-12 px-4 rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-500 text-sm"
+                                            className="w-full h-12 px-4 rounded-xl border border-stone-200 focus:border-[#11171D] text-sm text-[#11171D]"
                                         />
                                     </div>
-                                    <div className="space-y-1">
-                                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Company</label>
-                                        <input 
-                                            type="text" 
-                                            placeholder="Agency Inc."
+                                    <div className="space-y-1.5">
+                                        <label htmlFor="member-company" className="block text-[11px] font-bold text-stone-600 uppercase tracking-wider">
+                                            Empresa
+                                        </label>
+                                        <input
+                                            id="member-company"
+                                            type="text"
+                                            placeholder="Nombre de la empresa"
                                             value={formData.company}
                                             onChange={e => setFormData({ ...formData, company: e.target.value })}
-                                            className="w-full h-12 px-4 rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-500 text-sm"
+                                            className="w-full h-12 px-4 rounded-xl border border-stone-200 focus:border-[#11171D] text-sm text-[#11171D]"
                                         />
                                     </div>
                                 </div>
 
-                                <div className="space-y-1">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Designation / Role</label>
-                                    <input 
-                                        type="text" 
-                                        placeholder="Creative Director"
+                                <div className="space-y-1.5">
+                                    <label htmlFor="member-role" className="block text-[11px] font-bold text-stone-600 uppercase tracking-wider">
+                                        Cargo / Posición
+                                    </label>
+                                    <input
+                                        id="member-role"
+                                        type="text"
+                                        placeholder="Director Creativo"
                                         value={formData.role}
                                         onChange={e => setFormData({ ...formData, role: e.target.value })}
-                                        className="w-full h-12 px-4 rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-500 text-sm"
+                                        className="w-full h-12 px-4 rounded-xl border border-stone-200 focus:border-[#11171D] text-sm text-[#11171D]"
                                     />
                                 </div>
-                            </form>
+                            </div>
                         </div>
 
-                        {/* Right Side: Account Settings & Perks Form */}
-                        <div className="w-full md:w-[420px] bg-slate-50 border-l border-slate-100 p-8 sm:p-12 overflow-y-auto no-scrollbar space-y-8 flex flex-col justify-between">
-                            <button 
+                        {/* Columna Derecha: Plan y Permisos */}
+                        <div className="w-full md:w-[400px] bg-stone-50 border-t md:border-t-0 md:border-l border-stone-200/80 p-6 sm:p-10 overflow-y-auto no-scrollbar space-y-6 flex flex-col justify-between">
+                            <button
+                                type="button"
+                                aria-label="Cerrar modal"
                                 onClick={() => setIsAddModalOpen(false)}
-                                className="hidden md:flex size-10 rounded-full hover:bg-slate-200 items-center justify-center text-slate-400 self-end transition-all"
+                                className="hidden md:flex size-11 rounded-full hover:bg-stone-200 items-center justify-center text-stone-600 self-end transition-all border-none bg-transparent cursor-pointer"
                             >
                                 <Icon name="close" />
                             </button>
 
-                            <div className="space-y-8">
-                                {/* Active Account Switcher */}
-                                <div className="flex items-center justify-between p-4 bg-white rounded-2xl border border-slate-100 shadow-sm">
+                            <div className="space-y-6">
+                                {/* Cuenta Activa */}
+                                <div className="flex items-center justify-between p-4 bg-white rounded-2xl border border-stone-200/80 shadow-sm">
                                     <div>
-                                        <p className="text-xs font-bold text-slate-700">Active Account</p>
-                                        <p className="text-[10px] text-slate-400">Enable immediate access to tools.</p>
+                                        <p className="text-xs font-bold text-[#11171D]">Cuenta Activa</p>
+                                        <p className="text-xs text-stone-600">Habilita el acceso inmediato al portal.</p>
                                     </div>
-                                    <button 
+                                    <button
                                         type="button"
+                                        role="switch"
+                                        aria-checked={activeAccount}
+                                        aria-label="Activar cuenta inmediatamente"
                                         onClick={() => setActiveAccount(!activeAccount)}
-                                        className={`w-12 h-6 rounded-full p-1 transition-all ${activeAccount ? 'bg-indigo-600' : 'bg-slate-300'}`}
+                                        className={`w-12 h-6 rounded-full p-1 transition-all border-none cursor-pointer ${activeAccount ? 'bg-[#11171D]' : 'bg-stone-300'}`}
                                     >
-                                        <div className={`size-4 bg-white rounded-full transition-transform ${activeAccount ? 'translate-x-6' : ''}`}></div>
+                                        <div className={`size-4 rounded-full transition-transform ${activeAccount ? 'translate-x-6 bg-[#FDE910]' : 'bg-white'}`}></div>
                                     </button>
                                 </div>
 
-                                {/* Membership Plan Selector */}
-                                <div className="space-y-2">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Membership Plan</label>
-                                    <select 
+                                {/* Plan de Membresía */}
+                                <div className="space-y-1.5">
+                                    <label htmlFor="member-plan" className="block text-[11px] font-bold text-stone-600 uppercase tracking-wider">
+                                        Plan de Membresía
+                                    </label>
+                                    <select
+                                        id="member-plan"
                                         value={selectedPlanId}
                                         onChange={e => setSelectedPlanId(e.target.value)}
-                                        className="w-full h-12 px-4 bg-white rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-500 text-sm appearance-none cursor-pointer"
+                                        className="w-full h-12 px-4 bg-white rounded-xl border border-stone-200 focus:border-[#11171D] text-sm text-[#11171D] cursor-pointer"
                                     >
-                                        <option value="">No Plan (Guest)</option>
+                                        <option value="">Sin Plan (Invitado)</option>
                                         {tiers.map(tier => (
-                                            <option key={tier.id} value={tier.id}>{tier.name} - ${tier.price}/mo</option>
+                                            <option key={tier.id} value={tier.id}>{tier.name} — ${tier.price}/mes</option>
                                         ))}
                                     </select>
                                 </div>
 
-                                {/* Permissions & Access Checklist */}
+                                {/* Permisos */}
                                 <div className="space-y-3">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Permissions & Access</label>
-                                    
-                                    <div className="flex items-start gap-4 p-4 bg-white rounded-2xl border border-slate-100 shadow-sm">
-                                        <input 
-                                            type="checkbox" 
-                                            checked={permissions.booking} 
-                                            onChange={e => setPermissions({ ...permissions, booking: e.target.checked })}
-                                            className="size-5 rounded border-slate-300 text-indigo-600 mt-0.5"
-                                        />
-                                        <div>
-                                            <p className="text-xs font-bold text-slate-700">Meeting Room Booking</p>
-                                            <p className="text-[10px] text-slate-400">Allow user to reserve shared spaces.</p>
-                                        </div>
-                                    </div>
+                                    <span className="block text-[11px] font-bold text-stone-600 uppercase tracking-wider">Permisos y Acceso</span>
 
-                                    <div className="flex items-start gap-4 p-4 bg-white rounded-2xl border border-slate-100 shadow-sm">
-                                        <input 
-                                            type="checkbox" 
-                                            checked={permissions.guest} 
-                                            onChange={e => setPermissions({ ...permissions, guest: e.target.checked })}
-                                            className="size-5 rounded border-slate-300 text-indigo-600 mt-0.5"
+                                    <label htmlFor="perm-booking" className="flex items-start gap-3.5 p-4 bg-white rounded-2xl border border-stone-200/80 shadow-sm cursor-pointer">
+                                        <input
+                                            id="perm-booking"
+                                            type="checkbox"
+                                            checked={permissions.booking}
+                                            onChange={e => setPermissions({ ...permissions, booking: e.target.checked })}
+                                            className="size-5 rounded border-stone-300 accent-[#11171D] mt-0.5"
                                         />
                                         <div>
-                                            <p className="text-xs font-bold text-slate-700">Guest Invitations</p>
-                                            <p className="text-[10px] text-slate-400">Permission to invite external guests.</p>
+                                            <p className="text-xs font-bold text-[#11171D]">Reserva de Salas</p>
+                                            <p className="text-xs text-stone-600">Permite reservar salas y espacios compartidos.</p>
                                         </div>
-                                    </div>
+                                    </label>
+
+                                    <label htmlFor="perm-guest" className="flex items-start gap-3.5 p-4 bg-white rounded-2xl border border-stone-200/80 shadow-sm cursor-pointer">
+                                        <input
+                                            id="perm-guest"
+                                            type="checkbox"
+                                            checked={permissions.guest}
+                                            onChange={e => setPermissions({ ...permissions, guest: e.target.checked })}
+                                            className="size-5 rounded border-stone-300 accent-[#11171D] mt-0.5"
+                                        />
+                                        <div>
+                                            <p className="text-xs font-bold text-[#11171D]">Registro de Invitados</p>
+                                            <p className="text-xs text-stone-600">Permite invitar visitantes externos a sede.</p>
+                                        </div>
+                                    </label>
                                 </div>
 
-                                {/* Interests / Tags */}
+                                {/* Etiquetas */}
                                 <div className="space-y-3">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Interests / Tags</label>
+                                    <label htmlFor="member-tag-input" className="block text-[11px] font-bold text-stone-600 uppercase tracking-wider">
+                                        Intereses / Etiquetas
+                                    </label>
                                     <div className="flex flex-wrap gap-2">
                                         {tags.map(tag => (
-                                            <span key={tag} className="flex items-center gap-1.5 px-3 py-1 bg-indigo-50 text-indigo-600 rounded-lg text-xs font-bold uppercase tracking-wide">
+                                            <span key={tag} className="flex items-center gap-1.5 pl-3 pr-1.5 py-1 bg-stone-200/80 text-[#11171D] rounded-lg text-xs font-bold uppercase tracking-wide">
                                                 {tag}
-                                                <button 
-                                                    type="button" 
+                                                <button
+                                                    type="button"
+                                                    aria-label={`Quitar etiqueta ${tag}`}
                                                     onClick={() => handleRemoveTag(tag)}
-                                                    className="size-4 hover:bg-indigo-100 rounded-full flex items-center justify-center border-none bg-transparent cursor-pointer"
+                                                    className="size-6 hover:bg-stone-300 rounded-full flex items-center justify-center border-none bg-transparent cursor-pointer text-stone-700"
                                                 >
                                                     <Icon name="close" className="!text-xs" />
                                                 </button>
@@ -622,52 +667,52 @@ const ManageMembers: React.FC = () => {
                                         ))}
                                     </div>
                                     <div className="flex gap-2">
-                                        <input 
-                                            type="text" 
-                                            placeholder="Add custom tag..."
+                                        <input
+                                            id="member-tag-input"
+                                            type="text"
+                                            placeholder="Agregar etiqueta..."
                                             value={newTagInput}
                                             onChange={e => setNewTagInput(e.target.value)}
                                             onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleAddTag(); } }}
-                                            className="flex-1 h-9 px-3 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-indigo-500"
+                                            className="flex-1 h-10 px-3 rounded-xl border border-stone-200 text-xs text-[#11171D] focus:border-[#11171D]"
                                         />
-                                        <button 
-                                            type="button" 
+                                        <button
+                                            type="button"
                                             onClick={handleAddTag}
-                                            className="h-9 px-4 bg-slate-900 hover:bg-black text-white text-xs font-bold uppercase tracking-wider rounded-lg border-none cursor-pointer"
+                                            className="h-10 px-4 bg-[#11171D] hover:bg-stone-800 text-white text-xs font-bold uppercase tracking-wider rounded-xl border-none cursor-pointer"
                                         >
-                                            + Add
+                                            + Añadir
                                         </button>
                                     </div>
                                 </div>
                             </div>
 
-                            {/* Modal Action Buttons */}
-                            <div className="flex items-center gap-4 pt-8">
+                            {/* Botones de Acción */}
+                            <div className="flex items-center gap-3 pt-6">
                                 <button
                                     type="button"
                                     onClick={() => setIsAddModalOpen(false)}
-                                    className="flex-1 h-12 bg-slate-200 text-slate-500 hover:bg-slate-300 hover:text-slate-700 rounded-xl text-xs font-bold uppercase tracking-widest transition-all border-none cursor-pointer"
+                                    className="flex-1 h-12 bg-stone-200 text-stone-700 hover:bg-stone-300 rounded-xl text-xs font-bold uppercase tracking-widest transition-all border-none cursor-pointer"
                                 >
-                                    Cancel
+                                    Cancelar
                                 </button>
                                 <button
-                                    type="button"
-                                    onClick={handleAddMember}
+                                    type="submit"
                                     disabled={adding}
-                                    className="flex-1 h-12 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold uppercase tracking-widest transition-all shadow-md flex items-center justify-center gap-2 border-none cursor-pointer"
+                                    className="flex-1 h-12 bg-[#11171D] hover:bg-stone-800 text-[#FDE910] rounded-xl text-xs font-black uppercase tracking-widest transition-all shadow-md flex items-center justify-center gap-2 border-none cursor-pointer disabled:opacity-50"
                                 >
                                     {adding ? (
-                                        <div className="size-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                                        <div className="size-5 border-2 border-[#FDE910] border-t-transparent rounded-full animate-spin"></div>
                                     ) : (
                                         <>
-                                            <span>Create User</span>
+                                            <span>Crear Socio</span>
                                             <Icon name="arrow_forward" className="!text-sm" />
                                         </>
                                     )}
                                 </button>
                             </div>
                         </div>
-                    </div>
+                    </form>
                 </div>
             )}
         </div>

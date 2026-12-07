@@ -609,32 +609,13 @@ const AdminLayout: React.FC<{ children: React.ReactNode, profile: any, darkMode:
                 <h1 className="text-base sm:text-xl font-black text-[#11171D] tracking-tight uppercase font-display truncate">{getPageTitle()}</h1>
             </div>
 
-            {/* Middle Search */}
-            <div className="hidden lg:flex items-center flex-1 max-w-sm mx-10">
-                <div className="relative w-full flex items-center">
-                    <Icon name="search" className="absolute left-4 text-slate-400 !text-xl pointer-events-none select-none z-10" />
-                    <input 
-                        type="text" 
-                        placeholder="Search here..." 
-                        defaultValue=""
-                        className="w-full h-10 pr-4 bg-slate-50 border border-slate-100 rounded-lg text-sm focus:outline-none focus:border-[var(--primary)] focus:bg-white transition-all"
-                        style={{ paddingLeft: '3rem' }}
-                    />
-                </div>
-            </div>
-
             {/* Right Actions */}
-            <div className="flex items-center gap-2 sm:gap-4 lg:gap-6 shrink-0">
-                <button 
-                  onClick={toggleDarkMode}
-                  className="flex-shrink-0 grid place-items-center size-9 sm:size-10 rounded-xl bg-slate-50 text-slate-500 hover:text-indigo-600 hover:bg-slate-100 transition-colors border border-slate-200 cursor-pointer"
-                  title={darkMode ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
-                >
-                  <Icon name={darkMode ? "light_mode" : "dark_mode"} className="!text-[18px] sm:!text-[20px]" />
-                </button>
-                <button 
+            <div className="flex items-center gap-2 sm:gap-4 lg:gap-5 shrink-0">
+                <button
+                  type="button"
                   onClick={() => i18n.changeLanguage(i18n.language === 'es' ? 'en' : 'es')}
-                  className="text-xs font-bold text-slate-500 hover:text-slate-900 transition-colors border-none bg-transparent cursor-pointer uppercase tracking-wider px-1"
+                  aria-label="Cambiar idioma"
+                  className="min-h-[40px] px-2.5 rounded-xl text-xs font-bold text-stone-600 hover:text-[#11171D] hover:bg-stone-100 transition-colors border-none bg-transparent cursor-pointer uppercase tracking-wider"
                 >
                   {i18n.language === 'es' ? 'EN' : 'ES'}
                 </button>

@@ -15,7 +15,6 @@ const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
   const [error, setError] = useState<string | null>(null);
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberSession, setRememberSession] = useState(true);
   const [needsOtp, setNeedsOtp] = useState(false);
   const [otpToken, setOtpToken] = useState('');
 
@@ -145,14 +144,9 @@ const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
           </Link>
 
           <div className="flex items-center gap-4">
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-stone-100 border border-stone-200 text-stone-600 text-xs font-semibold">
-              <Icon name="lock" className="!text-sm text-[#11171D]" />
-              <span className="text-[11px] font-mono tracking-wider text-stone-700">PROTOCOLO SHA-512</span>
-            </div>
-
             <Link
               to="/login"
-              className="text-xs font-bold text-stone-500 hover:text-[#11171D] uppercase tracking-wider transition-colors flex items-center gap-1.5"
+              className="text-xs font-bold text-stone-600 hover:text-[#11171D] uppercase tracking-wider transition-colors flex items-center gap-1.5"
             >
               <Icon name="arrow_back" className="!text-sm" />
               Portal Miembros
@@ -267,15 +261,15 @@ const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
 
               {/* Info Message */}
               {infoMessage && (
-                <div className="p-4 bg-amber-50 border border-amber-200 text-amber-800 rounded-2xl text-xs font-semibold flex items-center gap-3 animate-fade">
-                  <Icon name="mark_email_read" className="!text-lg shrink-0 text-amber-600" />
+                <div role="status" aria-live="polite" className="p-4 bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl text-xs font-semibold flex items-center gap-3 animate-fade">
+                  <Icon name="mark_email_read" className="!text-lg shrink-0 text-amber-700" />
                   <span className="flex-1">{infoMessage}</span>
                 </div>
               )}
 
               {/* Error Message */}
               {error && (
-                <div className="p-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-2xl text-xs font-semibold flex items-center gap-3 animate-fade">
+                <div role="alert" aria-live="assertive" className="p-4 bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl text-xs font-semibold flex items-center gap-3 animate-fade">
                   <Icon name="error" className="!text-lg shrink-0 text-rose-600" />
                   <span className="flex-1">{error}</span>
                 </div>
@@ -416,29 +410,6 @@ const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess }) => {
                     </div>
                   </div>
                   <Icon name="verified" className="!text-lg text-emerald-600" />
-                </div>
-
-                {/* Session Checkbox Switch */}
-                <div className="flex items-center justify-between pt-1">
-                  <div className="text-left">
-                    <span className="text-xs font-bold text-[#11171D] uppercase tracking-wide block">
-                      Mantener Sesión Cifrada
-                    </span>
-                    <span className="text-[11px] text-stone-400">Recomendado en terminales seguras de la firma</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setRememberSession(!rememberSession)}
-                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out ${
-                      rememberSession ? 'bg-[#11171D]' : 'bg-stone-300'
-                    }`}
-                  >
-                    <span
-                      className={`pointer-events-none inline-block size-5 transform rounded-full bg-[#FDE910] shadow-md ring-0 transition duration-200 ease-in-out mt-0.5 ${
-                        rememberSession ? 'translate-x-5' : 'translate-x-0.5'
-                      }`}
-                    />
-                  </button>
                 </div>
 
                 {/* Primary Action Button */}
