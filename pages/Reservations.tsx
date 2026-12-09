@@ -20,6 +20,7 @@ import confetti from 'canvas-confetti';
 import { useTenant } from '../contexts/TenantContext';
 import { Icon } from '../components/ui/Icon';
 import { LabeledProgressIndicator } from '../components/ui/LabeledProgressIndicator';
+import { ReuiBookingCalendar } from '../components/ui/ReuiBookingCalendar';
 
 type UserRole = 'admin' | 'member' | 'staff';
 
@@ -729,9 +730,9 @@ const Reservations: React.FC<ReservationsProps> = ({ role }) => {
 
       {/* MODAL: Nueva Reserva */}
       {isBookingModalOpen && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade">
-          <div className="bg-white rounded-3xl max-w-xl w-full border border-stone-200 shadow-2xl overflow-hidden animate-scale-up">
-            <div className="p-6 sm:p-8 border-b border-stone-100 flex items-center justify-between bg-stone-50/60">
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-[#11171D]/60 backdrop-blur-sm animate-fade">
+          <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[90dvh] flex flex-col border border-stone-200 shadow-2xl overflow-hidden animate-scale-up">
+            <div className="p-6 sm:p-8 border-b border-stone-100 flex items-center justify-between bg-stone-50/60 shrink-0">
               <div className="flex items-center gap-3">
                 <div className="size-10 bg-[#11171D] text-[#FDE910] rounded-xl flex items-center justify-center shadow-sm">
                   <Icon name="add_circle" className="!text-xl" />
@@ -742,14 +743,16 @@ const Reservations: React.FC<ReservationsProps> = ({ role }) => {
                 </div>
               </div>
               <button
+                type="button"
+                aria-label="Cerrar modal"
                 onClick={() => setIsBookingModalOpen(false)}
-                className="size-9 rounded-xl border border-stone-200 text-stone-400 hover:text-stone-700 hover:bg-stone-100 flex items-center justify-center transition-all"
+                className="size-11 rounded-xl border border-stone-200 text-stone-500 hover:text-stone-800 hover:bg-stone-100 flex items-center justify-center transition-all"
               >
                 <Icon name="close" className="!text-lg" />
               </button>
             </div>
 
-            <form onSubmit={handleCreateReservation} className="p-6 sm:p-8 space-y-6">
+            <form onSubmit={handleCreateReservation} className="p-6 sm:p-8 space-y-6 overflow-y-auto">
               {/* Space Picker */}
               <div className="space-y-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-stone-700 flex items-center justify-between">
@@ -772,67 +775,29 @@ const Reservations: React.FC<ReservationsProps> = ({ role }) => {
                 </select>
               </div>
 
-              {/* Date */}
+              {/* ReUI-Style Date + Time-Slot Picker */}
               <div className="space-y-2">
-                <label className="text-xs font-bold uppercase tracking-wider text-stone-700">Fecha</label>
-                <input
-                  type="date"
-                  value={bookingDate}
-                  onChange={(e) => setBookingDate(e.target.value)}
-                  className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#11171D] focus:bg-white transition-all"
-                  required
+                <label className="text-xs font-bold uppercase tracking-wider text-stone-700">
+                  Fecha y Horario Disponible
+                </label>
+                <ReuiBookingCalendar
+                  date={bookingDate}
+                  startTime={bookingStartTime}
+                  durationHours={(() => {
+                    const [sh, sm] = bookingStartTime.split(':').map(Number);
+                    const [eh, em] = bookingEndTime.split(':').map(Number);
+                    const diff = Math.round(((eh * 60 + em) - (sh * 60 + sm)) / 60);
+                    return Number.isFinite(diff) && diff >= 1 ? diff : 2;
+                  })()}
+                  bookedRanges={reservations
+                    .filter((r) => r.space_id === bookingSpaceId && r.status !== 'cancelled')
+                    .map((r) => ({ start: r.start_time, end: r.end_time }))}
+                  onChange={({ date, startTime, endTime }) => {
+                    setBookingDate(date);
+                    setBookingStartTime(startTime);
+                    setBookingEndTime(endTime);
+                  }}
                 />
-              </div>
-
-              {/* Time Slots */}
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="text-xs font-bold uppercase tracking-wider text-stone-700">Hora Inicio</label>
-                  <input
-                    type="time"
-                    value={bookingStartTime}
-                    onChange={(e) => setBookingStartTime(e.target.value)}
-                    className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#11171D] focus:bg-white transition-all"
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-xs font-bold uppercase tracking-wider text-stone-700">Hora Fin</label>
-                  <input
-                    type="time"
-                    value={bookingEndTime}
-                    onChange={(e) => setBookingEndTime(e.target.value)}
-                    className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#11171D] focus:bg-white transition-all"
-                    required
-                  />
-                </div>
-              </div>
-
-              {/* Quick Hours Presets */}
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400">Atajos:</span>
-                {[
-                  { label: '09:00 - 11:00', start: '09:00', end: '11:00' },
-                  { label: '11:00 - 13:00', start: '11:00', end: '13:00' },
-                  { label: '14:00 - 16:00', start: '14:00', end: '16:00' },
-                  { label: '16:00 - 18:00', start: '16:00', end: '18:00' }
-                ].map(preset => (
-                  <button
-                    key={preset.label}
-                    type="button"
-                    onClick={() => {
-                      setBookingStartTime(preset.start);
-                      setBookingEndTime(preset.end);
-                    }}
-                    className={`px-3 py-1 text-[10px] font-bold uppercase rounded-lg border transition-all ${
-                      bookingStartTime === preset.start && bookingEndTime === preset.end
-                        ? 'bg-[#11171D] text-white border-[#11171D]'
-                        : 'bg-stone-50 text-stone-600 border-stone-200 hover:bg-stone-100'
-                    }`}
-                  >
-                    {preset.label}
-                  </button>
-                ))}
               </div>
 
               {/* Notes */}

@@ -14,6 +14,7 @@ import PremiumSelect from '../../components/ui/PremiumSelect';
 import { useTenant } from '../../contexts/TenantContext';
 import { Icon } from '../../components/ui/Icon';
 import { useConfirm } from '../../components/ui/ConfirmDialog';
+import { ReuiBookingCalendar } from '../../components/ui/ReuiBookingCalendar';
 import { LabeledProgressIndicator } from '../../components/ui/LabeledProgressIndicator';
 
 const ManageReservations: React.FC = () => {
@@ -940,59 +941,23 @@ const ManageReservations: React.FC = () => {
                                             </select>
                                         </div>
 
-                                        {/* Date Picker */}
-                                        <div>
-                                            <label className="block text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">Fecha de Sesión</label>
-                                            <div className="relative">
-                                                <input 
-                                                    type="date" 
-                                                    value={newReservation.date} 
-                                                    onChange={(e) => setNewReservation({ ...newReservation, date: e.target.value })} 
-                                                    required 
-                                                    className="w-full border border-slate-200 rounded-xl p-3 text-xs bg-slate-50/50 font-bold uppercase tracking-wider text-slate-900 focus:bg-white focus:border-[#11171D]" 
-                                                />
-                                            </div>
-                                        </div>
-
-                                        {/* Start Time Select (Time Pills) */}
-                                        <div>
-                                            <label className="block text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1.5">Hora de Inicio</label>
-                                            <div className="grid grid-cols-4 gap-2">
-                                                {['09:00', '11:00', '14:00', '16:00'].map((time) => {
-                                                    const isSelected = newReservation.startTime === time;
-                                                    return (
-                                                        <button
-                                                            key={time}
-                                                            type="button"
-                                                            onClick={() => handleTimePillClick(time)}
-                                                            className={`py-2 px-1 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all border ${
-                                                                isSelected 
-                                                                    ? 'bg-[#11171D] text-[#FDE910] border-[#11171D] shadow-md font-display' 
-                                                                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-                                                            }`}
-                                                        >
-                                                            {time}
-                                                        </button>
-                                                    );
-                                                })}
-                                            </div>
-                                        </div>
-
-                                        {/* Duration Select */}
-                                        <div>
-                                            <label className="block text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">Duración de la Sesión</label>
-                                            <select 
-                                                value={durationHours} 
-                                                onChange={(e) => handleDurationChange(Number(e.target.value))} 
-                                                className="w-full border border-slate-200 rounded-xl p-3 text-xs bg-slate-50/50 font-bold text-slate-900 focus:bg-white focus:border-[#11171D]"
-                                            >
-                                                <option value={1}>1 Hora (Básico)</option>
-                                                <option value={2}>2 Horas (Recomendado)</option>
-                                                <option value={3}>3 Horas</option>
-                                                <option value={4}>Media Jornada (4 Horas)</option>
-                                                <option value={8}>Jornada Completa (8 Horas)</option>
-                                            </select>
-                                        </div>
+                                        {/* ReUI Calendar + Live Time-Slot Picker */}
+                                        <ReuiBookingCalendar
+                                            date={newReservation.date}
+                                            startTime={newReservation.startTime}
+                                            durationHours={durationHours}
+                                            bookedRanges={reservations
+                                                .filter((r) => r.space_id === (selectedSpace?.id || newReservation.spaceId) && r.status !== 'cancelled')
+                                                .map((r) => ({ start: r.start_time, end: r.end_time }))}
+                                            onChange={({ date: nextDate, startTime: nextStart, endTime: nextEnd }) =>
+                                                setNewReservation((prev) => ({
+                                                    ...prev,
+                                                    date: nextDate,
+                                                    startTime: nextStart,
+                                                    endTime: nextEnd,
+                                                }))
+                                            }
+                                        />
                                     </div>
 
                                     {/* Pricing Breakdown & Action Buttons */}
