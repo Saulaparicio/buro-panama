@@ -1,12 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { supabase } from '../../supabase';
 import { Space, Member, Reservation } from '../../types';
 import { useNavigate } from 'react-router-dom';
-import FullCalendar from '@fullcalendar/react';
-import dayGridPlugin from '@fullcalendar/daygrid';
-import timeGridPlugin from '@fullcalendar/timegrid';
-import interactionPlugin from '@fullcalendar/interaction';
-import listPlugin from '@fullcalendar/list';
 import { toast } from 'react-hot-toast';
 import confetti from 'canvas-confetti';
 import { sendReservationEmail } from '../../supabase';
@@ -15,6 +10,7 @@ import { useTenant } from '../../contexts/TenantContext';
 import { Icon } from '../../components/ui/Icon';
 import { useConfirm } from '../../components/ui/ConfirmDialog';
 import { ReuiBookingCalendar } from '../../components/ui/ReuiBookingCalendar';
+import { ReuiAdminCalendarWorkspace } from '../../components/ui/ReuiAdminCalendarWorkspace';
 import { LabeledProgressIndicator } from '../../components/ui/LabeledProgressIndicator';
 
 const ManageReservations: React.FC = () => {
@@ -22,7 +18,6 @@ const ManageReservations: React.FC = () => {
     const { tenant } = useTenant();
     const navigate = useNavigate();
     const [viewMode, setViewMode] = useState<'list' | 'calendar'>('calendar');
-    const calendarRef = useRef<FullCalendar>(null);
 
     const [reservations, setReservations] = useState<Reservation[]>([]);
     const [spaces, setSpaces] = useState<Space[]>([]);
@@ -172,33 +167,6 @@ const ManageReservations: React.FC = () => {
         }
     };
 
-    const handleEventChange = async (changeInfo: any) => {
-        const { event } = changeInfo;
-        const id = event.id;
-        const start = event.start.toISOString();
-        const end = event.end ? event.end.toISOString() : start;
-
-        setReservations(prev => prev.map(res => 
-            res.id === id ? { ...res, start_time: start, end_time: end } : res
-        ));
-
-        try {
-            const { error } = await supabase
-                .from('reservations')
-                .update({ 
-                    start_time: start, 
-                    end_time: end 
-                })
-                .eq('id', id);
-
-            if (error) throw error;
-            toast.success('MOVIMIENTO SINCRONIZADO');
-        } catch (err) {
-            toast.error('ERROR DE SINCRONIZACIÓN');
-            fetchData();
-        }
-    };
-
     const handleCancelReservation = async (id: string) => {
         const ok = await confirmAction({
             title: 'Anular reserva',
@@ -248,38 +216,6 @@ const ManageReservations: React.FC = () => {
 
     const filteredReservations = reservations.filter(res => {
         return filterStatus === 'all' || res.status === filterStatus;
-    });
-
-    const events = filteredReservations.map(res => {
-        const space = spaces.find(s => s.id === res.space_id);
-        const member = members.find(m => m.id === res.member_id);
-        
-        const isConfirmed = res.status === 'confirmed';
-        const isPending = res.status === 'pending';
-        const isCancelled = res.status === 'cancelled';
-
-        // Buró Architectural Palette: high-contrast, bold, readable
-        const bg = isConfirmed ? '#11171D' : isPending ? '#D97706' : '#DC2626';
-        const border = isConfirmed ? '#11171D' : isPending ? '#B45309' : '#B91C1C';
-        const text = '#FFFFFF';
-
-        return {
-            id: res.id,
-            title: `${space?.name || 'Espacio'} - ${member?.name || member?.email || 'Cliente'}`,
-            start: res.start_time,
-            end: res.end_time,
-            backgroundColor: bg,
-            borderColor: border,
-            textColor: text,
-            display: 'block',
-            extendedProps: { 
-                ...res,
-                spaceName: space?.name || 'Espacio',
-                memberName: member?.name || member?.email || 'Cliente',
-                spaceCapacity: space?.capacity || 10,
-                spacePrice: space?.price || 45,
-            }
-        };
     });
 
     return (
@@ -360,249 +296,29 @@ const ManageReservations: React.FC = () => {
                     />
                 </div>
             ) : viewMode === 'calendar' ? (
-                <>
-                    {/* Mobile Day-Strip Agenda (< 768px) matching Figma Mobile */}
-                    <div className="md:hidden bg-white border border-stone-200/80 rounded-2xl shadow-sm p-4 space-y-4">
-                        {(() => {
-                            const baseDate = new Date(`${selectedMobileDate}T12:00:00`);
-                            const dayOfWeek = baseDate.getDay();
-                            const sunday = new Date(baseDate);
-                            sunday.setDate(baseDate.getDate() - dayOfWeek);
-
-                            const weekDays = Array.from({ length: 7 }, (_, i) => {
-                                const d = new Date(sunday);
-                                d.setDate(sunday.getDate() + i);
-                                const iso = d.toISOString().split('T')[0];
-                                const dayLabel = d.toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', '').toUpperCase();
-                                const dayNum = d.getDate();
-                                const hasEvents = reservations.some(r => r.start_time.split('T')[0] === iso);
-                                return { iso, dayLabel, dayNum, hasEvents };
-                            });
-
-                            const shiftWeek = (deltaDays: number) => {
-                                const next = new Date(baseDate);
-                                next.setDate(baseDate.getDate() + deltaDays);
-                                setSelectedMobileDate(next.toISOString().split('T')[0]);
-                            };
-
-                            const dayReservations = filteredReservations
-                                .filter(r => r.start_time.split('T')[0] === selectedMobileDate)
-                                .sort((a, b) => new Date(a.start_time).getTime() - new Date(b.start_time).getTime());
-
-                            return (
-                                <>
-                                    <div className="flex items-center justify-between gap-2">
-                                        <p className="text-xs font-black uppercase tracking-wider text-[#11171D] font-display">
-                                            {baseDate.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}
-                                        </p>
-                                        <div className="flex items-center gap-1.5">
-                                            <button
-                                                type="button"
-                                                onClick={() => shiftWeek(-7)}
-                                                className="size-8 rounded-lg bg-[#FBFBFA] border border-stone-200/80 flex items-center justify-center text-[#11171D] cursor-pointer"
-                                                aria-label="Semana anterior"
-                                            >
-                                                <Icon name="chevron_left" className="!text-base" />
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => setSelectedMobileDate(new Date().toISOString().split('T')[0])}
-                                                className="px-2.5 h-8 rounded-lg bg-[#FBFBFA] border border-stone-200/80 text-[10px] font-black uppercase tracking-wider text-[#11171D] cursor-pointer"
-                                            >
-                                                Hoy
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => shiftWeek(7)}
-                                                className="size-8 rounded-lg bg-[#FBFBFA] border border-stone-200/80 flex items-center justify-center text-[#11171D] cursor-pointer"
-                                                aria-label="Semana siguiente"
-                                            >
-                                                <Icon name="chevron_right" className="!text-base" />
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                    <div className="grid grid-cols-7 gap-1.5">
-                                        {weekDays.map((wd) => {
-                                            const isSelected = wd.iso === selectedMobileDate;
-                                            return (
-                                                <button
-                                                    key={wd.iso}
-                                                    type="button"
-                                                    onClick={() => setSelectedMobileDate(wd.iso)}
-                                                    className={`py-2.5 rounded-xl flex flex-col items-center justify-center gap-1 transition-all border cursor-pointer ${
-                                                        isSelected
-                                                            ? 'bg-[#11171D] text-[#FDE910] border-[#11171D] shadow-sm'
-                                                            : 'bg-[#FBFBFA] text-[#11171D] border-stone-200/80'
-                                                    }`}
-                                                >
-                                                    <span className={`text-[9px] font-black tracking-wider ${isSelected ? 'text-[#FDE910]/80' : 'text-stone-400'}`}>
-                                                        {wd.dayLabel}
-                                                    </span>
-                                                    <span className="text-xs font-black font-display">{wd.dayNum}</span>
-                                                    <span className={`size-1.5 rounded-full ${wd.hasEvents ? (isSelected ? 'bg-[#FDE910]' : 'bg-emerald-500') : 'bg-transparent'}`} />
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-
-                                    <div className="space-y-3 pt-1">
-                                        {dayReservations.length > 0 ? (
-                                            dayReservations.map((res) => {
-                                                const space = spaces.find(s => s.id === res.space_id);
-                                                const member = members.find(m => m.id === res.member_id);
-                                                const start = new Date(res.start_time);
-                                                const end = new Date(res.end_time);
-                                                const isPending = res.status === 'pending';
-                                                const isCancelled = res.status === 'cancelled';
-
-                                                return (
-                                                    <div
-                                                        key={res.id}
-                                                        onClick={() => {
-                                                            setSelectedReservation(res);
-                                                            setIsDetailModalOpen(true);
-                                                        }}
-                                                        className={`p-4 rounded-2xl bg-[#FBFBFA] border border-stone-200/80 border-l-4 active:scale-[0.99] transition-all cursor-pointer space-y-2 ${
-                                                            isPending ? 'border-l-amber-500' : isCancelled ? 'border-l-rose-500' : 'border-l-[#11171D]'
-                                                        }`}
-                                                    >
-                                                        <div className="flex items-center justify-between gap-2">
-                                                            <span className="font-mono text-[11px] font-bold text-[#11171D] bg-white border border-stone-200/80 px-2.5 py-1 rounded-lg">
-                                                                {start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} — {end.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                                                            </span>
-                                                            <span className={`px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider ${
-                                                                isPending ? 'bg-amber-50 text-amber-700' : isCancelled ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'
-                                                            }`}>
-                                                                {isPending ? 'Pendiente' : isCancelled ? 'Anulada' : 'Confirmada'}
-                                                            </span>
-                                                        </div>
-                                                        <p className="text-sm font-black text-[#11171D] leading-tight">
-                                                            {space?.name || 'Espacio'}
-                                                        </p>
-                                                        <p className="text-xs font-medium text-stone-500 truncate">
-                                                            {member?.name || member?.email || 'Cliente'} • <span className="font-mono text-[10px]">#{res.reference_code}</span>
-                                                        </p>
-                                                    </div>
-                                                );
-                                            })
-                                        ) : (
-                                            <div className="py-10 px-4 rounded-2xl bg-[#FBFBFA] border border-dashed border-stone-200 text-center space-y-3">
-                                                <p className="text-xs font-bold text-stone-400 uppercase tracking-wider">
-                                                    Sin reservas para este día
-                                                </p>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => {
-                                                        setNewReservation(prev => ({ ...prev, date: selectedMobileDate }));
-                                                        setIsBookingModalOpen(true);
-                                                    }}
-                                                    className="px-4 py-2.5 rounded-xl bg-[#11171D] text-[#FDE910] text-[10px] font-black uppercase tracking-wider border-none cursor-pointer"
-                                                >
-                                                    + Programar este día
-                                                </button>
-                                            </div>
-                                        )}
-                                    </div>
-                                </>
-                            );
-                        })()}
-                    </div>
-
-                    {/* Desktop FullCalendar (>= 768px) */}
-                    <div className="hidden md:block bg-white border border-stone-200/80 rounded-2xl sm:rounded-3xl shadow-sm group/calendar fc-theme-custom min-h-[500px] sm:min-h-[820px] overflow-x-auto relative">
-                    <div className="p-1 sm:p-6 lg:p-10">
-                        <div className="absolute inset-0 bg-[radial-gradient(var(--on-surface)_0.5px,transparent_0.5px)] [background-size:24px_24px] opacity-[0.03] pointer-events-none rounded-[2rem]"></div>
-                        <FullCalendar
-                            ref={calendarRef}
-                            plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin, listPlugin]}
-                            initialView={typeof window !== 'undefined' && window.innerWidth < 768 ? 'listWeek' : 'timeGridWeek'}
-                            events={events}
-                            editable={true}
-                            selectable={false}
-                            selectMirror={true}
-                            dayMaxEvents={true}
-                            navLinks={true}
-                            navLinkDayClick={(date) => {
-                                const dateStr = date.toISOString().split('T')[0];
-                                setNewReservation({
-                                    ...newReservation,
-                                    date: dateStr,
-                                    startTime: '09:00',
-                                    endTime: '10:00'
-                                });
-                                setIsBookingModalOpen(true);
-                            }}
-                            headerToolbar={{
-                                left: 'prev,next today',
-                                center: 'title',
-                                right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek'
-                            }}
-                            eventClick={(info) => {
-                                setSelectedReservation(info.event.extendedProps as Reservation);
-                                setIsDetailModalOpen(true);
-                            }}
-                            eventDrop={handleEventChange}
-                            eventResize={handleEventChange}
-                            dragRevertDuration={0}
-                            eventDragMinDistance={5}
-                            height="auto"
-                            slotMinTime="07:00:00"
-                            slotMaxTime="22:00:00"
-                            allDaySlot={false}
-                            eventTimeFormat={{
-                                hour: '2-digit',
-                                minute: '2-digit',
-                                meridiem: false,
-                                hour12: false
-                            }}
-                            eventDisplay="block"
-                            eventContent={(eventInfo) => {
-                                const status = eventInfo.event.extendedProps?.status || 'confirmed';
-                                const isPending = status === 'pending';
-                                const isCancelled = status === 'cancelled';
-                                const isConfirmed = !isPending && !isCancelled;
-                                
-                                const spaceName = eventInfo.event.extendedProps?.spaceName || 'Espacio';
-                                const memberName = eventInfo.event.extendedProps?.memberName || '';
-
-                                const cardBg = isConfirmed 
-                                    ? 'bg-[#11171D] text-white border-l-[3.5px] border-l-[#FDE910]'
-                                    : isPending 
-                                    ? 'bg-[#D97706] text-white border-l-[3.5px] border-l-[#FDE68A]'
-                                    : 'bg-[#DC2626] text-white border-l-[3.5px] border-l-rose-200';
-
-                                const badgeStyle = isConfirmed
-                                    ? 'bg-[#FDE910] text-[#11171D]'
-                                    : 'bg-white/25 text-white';
-
-                                const statusText = isConfirmed ? 'CONFIRMADA' : isPending ? 'PENDIENTE' : 'ANULADA';
-
-                                return (
-                                    <div className={`w-full h-full p-2 rounded-xl flex flex-col justify-between overflow-hidden shadow-md transition-all hover:scale-[1.01] hover:shadow-lg cursor-pointer select-none ${cardBg}`}>
-                                        <div className="flex items-center justify-between gap-1.5 leading-none">
-                                            <span className="text-[10px] font-black uppercase tracking-tight truncate font-display">
-                                                {spaceName}
-                                            </span>
-                                            <span className={`text-[7px] font-black uppercase px-1.5 py-0.5 rounded-full tracking-wider shrink-0 ${badgeStyle}`}>
-                                                {statusText}
-                                            </span>
-                                        </div>
-                                        {memberName && (
-                                            <div className="text-[8px] font-bold text-white/85 truncate leading-tight mt-1">
-                                                {memberName}
-                                            </div>
-                                        )}
-                                        <div className="text-[8px] font-mono font-bold tracking-tight mt-1 text-[#FDE910] flex items-center gap-1 opacity-90">
-                                            <span>⏱ {eventInfo.timeText}</span>
-                                        </div>
-                                    </div>
-                                );
-                            }}
-                        />
-                    </div>
-                </div>
-                </>
+                <ReuiAdminCalendarWorkspace
+                    reservations={reservations}
+                    spaces={spaces}
+                    members={members}
+                    selectedDate={selectedMobileDate}
+                    onSelectDate={setSelectedMobileDate}
+                    filterStatus={filterStatus}
+                    onFilterStatusChange={setFilterStatus}
+                    onSelectReservation={(res) => {
+                        setSelectedReservation(res);
+                        setIsDetailModalOpen(true);
+                    }}
+                    onQuickBookSlot={({ date, startTime, endTime, spaceId }) => {
+                        setNewReservation((prev) => ({
+                            ...prev,
+                            date,
+                            startTime,
+                            endTime,
+                            spaceId: spaceId ?? prev.spaceId,
+                        }));
+                        setIsBookingModalOpen(true);
+                    }}
+                />
             ) : (
                 <div className="bg-white border border-stone-200/80 rounded-2xl sm:rounded-3xl shadow-sm overflow-hidden animate-slide">
                     <div className="p-5 sm:p-8 border-b border-stone-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
