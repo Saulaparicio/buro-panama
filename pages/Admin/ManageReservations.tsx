@@ -11,13 +11,14 @@ import { Icon } from '../../components/ui/Icon';
 import { useConfirm } from '../../components/ui/ConfirmDialog';
 import { ReuiBookingCalendar } from '../../components/ui/ReuiBookingCalendar';
 import { ReuiAdminCalendarWorkspace } from '../../components/ui/ReuiAdminCalendarWorkspace';
+import { ReuiEventCalendar } from '../../components/ui/ReuiEventCalendar';
 import { LabeledProgressIndicator } from '../../components/ui/LabeledProgressIndicator';
 
 const ManageReservations: React.FC = () => {
     const confirmAction = useConfirm();
     const { tenant } = useTenant();
     const navigate = useNavigate();
-    const [viewMode, setViewMode] = useState<'list' | 'calendar'>('calendar');
+    const [viewMode, setViewMode] = useState<'calendar' | 'events' | 'list'>('calendar');
 
     const [reservations, setReservations] = useState<Reservation[]>([]);
     const [spaces, setSpaces] = useState<Space[]>([]);
@@ -235,19 +236,27 @@ const ManageReservations: React.FC = () => {
                 </div>
 
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                    <div className="flex bg-white p-1 rounded-xl border border-stone-200/80 shadow-sm self-start sm:self-auto">
+                    <div className="flex flex-wrap bg-white p-1 rounded-xl border border-stone-200/80 shadow-sm self-start sm:self-auto">
                         <button
                             type="button"
                             onClick={() => setViewMode('calendar')}
-                            className={`px-3.5 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 border-none cursor-pointer ${viewMode === 'calendar' ? 'bg-[#11171D] text-[#FDE910]' : 'bg-transparent text-stone-500 hover:text-[#11171D]'}`}
+                            className={`px-3 sm:px-3.5 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 border-none cursor-pointer ${viewMode === 'calendar' ? 'bg-[#11171D] text-[#FDE910]' : 'bg-transparent text-stone-500 hover:text-[#11171D]'}`}
                         >
                             <Icon name="calendar_today" className="!text-sm" />
-                            Calendario
+                            Disponibilidad
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setViewMode('events')}
+                            className={`px-3 sm:px-3.5 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 border-none cursor-pointer ${viewMode === 'events' ? 'bg-[#11171D] text-[#FDE910]' : 'bg-transparent text-stone-500 hover:text-[#11171D]'}`}
+                        >
+                            <Icon name="calendar_view_week" className="!text-sm" />
+                            Event Calendar
                         </button>
                         <button
                             type="button"
                             onClick={() => setViewMode('list')}
-                            className={`px-3.5 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 border-none cursor-pointer ${viewMode === 'list' ? 'bg-[#11171D] text-[#FDE910]' : 'bg-transparent text-stone-500 hover:text-[#11171D]'}`}
+                            className={`px-3 sm:px-3.5 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 border-none cursor-pointer ${viewMode === 'list' ? 'bg-[#11171D] text-[#FDE910]' : 'bg-transparent text-stone-500 hover:text-[#11171D]'}`}
                         >
                             <Icon name="list_alt" className="!text-sm" />
                             Lista
@@ -302,6 +311,28 @@ const ManageReservations: React.FC = () => {
                     members={members}
                     selectedDate={selectedMobileDate}
                     onSelectDate={setSelectedMobileDate}
+                    filterStatus={filterStatus}
+                    onFilterStatusChange={setFilterStatus}
+                    onSelectReservation={(res) => {
+                        setSelectedReservation(res);
+                        setIsDetailModalOpen(true);
+                    }}
+                    onQuickBookSlot={({ date, startTime, endTime, spaceId }) => {
+                        setNewReservation((prev) => ({
+                            ...prev,
+                            date,
+                            startTime,
+                            endTime,
+                            spaceId: spaceId ?? prev.spaceId,
+                        }));
+                        setIsBookingModalOpen(true);
+                    }}
+                />
+            ) : viewMode === 'events' ? (
+                <ReuiEventCalendar
+                    reservations={reservations}
+                    spaces={spaces}
+                    members={members}
                     filterStatus={filterStatus}
                     onFilterStatusChange={setFilterStatus}
                     onSelectReservation={(res) => {
